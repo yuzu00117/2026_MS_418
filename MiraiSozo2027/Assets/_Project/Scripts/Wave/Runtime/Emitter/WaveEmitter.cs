@@ -35,6 +35,10 @@ namespace Aura.Wave
         private const float DefaultFanHalfAngle = 20.0f;         ///< 「扇の半角（度）」の初期値（泡の輪の見た目に合わせた、押している間ずっと輪を出す出し方）
         private const float DefaultFanCooldownSeconds = 0.12f;   ///< 「扇のクールタイム（秒）」の初期値（同じ出し方）
         private const float DefaultFanShotSpeed = 4.0f;          ///< 「扇の波の速さ（m/s）」の初期値（同じ出し方）
+        private const float DefaultFanNarrowDelaySeconds = 2.0f;  ///< 「しぼみ始めるまで（秒）」の初期値
+        private const float DefaultFanNarrowSeconds = 2.0f;       ///< 「しぼみきるまで（秒）」の初期値
+        private const float DefaultFanNarrowedHalfAngle = 5.0f;   ///< 「しぼみきった半角（度）」の初期値
+        private const float DefaultFanNarrowedRange = 15.0f;      ///< 「しぼみきった届く距離（m）」の初期値
 
         [Header("ビームの種類")]
         [InspectorLabel("ビームの情報")]
@@ -113,6 +117,33 @@ namespace Aura.Wave
                  "1 発ごとに「扇の 1 発の量（秒分）」を渡すので、受け手にはビームを当て続けるより速く溜まる（「1 発の量 ÷ 撃つ間隔」倍）\n" +
                  "オフなら、引き金を引いた瞬間に 1 発だけ撃つ。次を撃つには引き直す")]
         [SerializeField] private bool _isFanAutoRepeat = true;  ///< 引き金を引いている間、扇を撃ち続けるか
+
+        [InspectorLabel("長押しでしぼむ")]
+        [Tooltip("オンにすると、引き金を押し続けている間に撃つ扇が、だんだん細く・遠くまで届くようになる\n" +
+                 "押し始めから「しぼみ始めるまで（秒）」の間は、これまでと同じ（「扇の半角（度）」「扇の届く距離（m）」）。" +
+                 "その後「しぼみきるまで（秒）」をかけて、撃つ 1 発ごとに半角が「しぼみきった半角（度）」へ狭まり、届く距離が「しぼみきった届く距離（m）」へ伸びる\n" +
+                 "1 発の形は撃った瞬間に決まる（撃った後の輪は、その形のまま進む）。離すと元に戻り、次に押したときはまた最初から\n" +
+                 "押している間に撃ち続けるのは「押し続けると連射」がオンのとき（オフなら、押した瞬間の 1 発だけなので、しぼまない）\n" +
+                 "オフなら、これまでと同じ")]
+        [SerializeField] private bool _isFanNarrowingOnHold;  ///< 押し続けると、扇をしぼませて届く距離を伸ばすか
+
+        [InspectorLabel("しぼみ始めるまで（秒）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、押し始めてから、しぼみ始めるまでの時間（秒）。この間は、これまでと同じ形で撃つ")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowDelaySeconds = DefaultFanNarrowDelaySeconds;  ///< 押し始めてから、しぼみ始めるまでの時間（秒）
+
+        [InspectorLabel("しぼみきるまで（秒）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみ始めてから、しぼみきる（「しぼみきった半角（度）」「しぼみきった届く距離（m）」になる）までの時間（秒）\n" +
+                 "その間は、時間に合わせて一定の割合で変わる。0 なら、しぼみ始める時に一気に変わる。しぼみきった後は、離すまでその形のまま")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowSeconds = DefaultFanNarrowSeconds;  ///< しぼみ始めてから、しぼみきるまでの時間（秒）
+
+        [InspectorLabel("しぼみきった半角（度）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった扇の半角（度）。当たる向きも、泡の輪の大きさも、この角度に合わせる")]
+        [SerializeField, Range(1.0f, 89.0f)] private float _fanNarrowedHalfAngle = DefaultFanNarrowedHalfAngle;  ///< しぼみきった扇の半角（度）
+
+        [InspectorLabel("しぼみきった届く距離（m）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった扇の届く距離（m）。当たる距離も、泡の輪が消える所も、この距離に合わせる\n" +
+                 "遠くまで届く 1 発ほど長く残るので、輪が同時に 64 個を超えるほど長くすると、古い輪から消える（目安: 届く距離 ÷ 扇の波の速さ ÷ 扇のクールタイム が 60 以下）")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowedRange = DefaultFanNarrowedRange;  ///< しぼみきった扇の届く距離（m）
 
         [Header("狙い")]
         [InspectorLabel("ビームが出る位置")]
@@ -254,6 +285,7 @@ namespace Aura.Wave
         private bool _isTriggerHeld;         ///< 引き金を引いているか
         private bool _isFanShotRequested;    ///< 引き金を引いた瞬間か。扇では、次の LateUpdate で 1 発撃つ
         private float _lastFanShotTime = float.NegativeInfinity;  ///< 扇を最後に撃った時刻
+        private float _triggerHeldStartTime; ///< 引き金を引き始めた時刻（「長押しでしぼむ」で、押している時間を数える）
 
         /// @brief （古い形）出せるビームを選び直した後に起きる
         public event Action<BeamSourceInfo> SourceChanged;
@@ -423,6 +455,7 @@ namespace Aura.Wave
             if (isHeld)
             {
                 MarkSourceKind();
+                _triggerHeldStartTime = Time.time;
                 // 扇は、次の LateUpdate で（カメラと手が動いた後の狙いで）撃つ。それまでに離しても撃つ
                 // 無効な間に引いた分は、有効になったときに撃たない
                 _isFanShotRequested = isActiveAndEnabled;
@@ -685,6 +718,25 @@ namespace Aura.Wave
             return Mathf.Min(scheduled, now);
         }
 
+        /// @brief 「長押しでしぼむ」で、撃つ 1 発がどれだけしぼんでいるかを返す
+        /// オフのとき、引き金を引いていないとき、押し始めから「しぼみ始めるまで（秒）」の間は 0（これまでと同じ形）。
+        /// その後「しぼみきるまで（秒）」をかけて 1 まで一定の割合で増え、1 になったらそのまま
+        /// @param shotTime 撃った時刻（GetFanShotStartTime で決めた物）
+        /// @return 0（これまでの形）〜 1（しぼみきった形）
+        private float GetFanNarrowRate(float shotTime)
+        {
+            if (!_isFanNarrowingOnHold || !_isTriggerHeld)
+            {
+                return 0.0f;
+            }
+            float narrowingTime = shotTime - _triggerHeldStartTime - _fanNarrowDelaySeconds;
+            if (narrowingTime <= 0.0f)
+            {
+                return 0.0f;
+            }
+            return _fanNarrowSeconds > 0.0f ? Mathf.Clamp01(narrowingTime / _fanNarrowSeconds) : 1.0f;
+        }
+
         /// @brief 扇を 1 発撃つ。撃った瞬間の狙いで、扇の中で当たる物を集めておく。波を渡すのは、波面が届いたとき（UpdateFanShots）
         /// 見た目の部品には、撃った 1 発の情報を渡す（その後の見た目は、部品が自分で進める）
         /// @param startTime 撃った時刻（GetFanShotStartTime で決めた物）
@@ -692,8 +744,11 @@ namespace Aura.Wave
         {
             BeamSourceInfo source = CurrentSource;
             Transform muzzle = Muzzle;
-            Vector3 direction = GetAimDirection(muzzle, _fanRange);
-            var info = new FanShotInfo(muzzle.position, direction, muzzle.up, _fanRange, _fanHalfAngle,
+            float narrowRate = GetFanNarrowRate(startTime);
+            float range = Mathf.Lerp(_fanRange, _fanNarrowedRange, narrowRate);
+            float halfAngle = Mathf.Lerp(_fanHalfAngle, _fanNarrowedHalfAngle, narrowRate);
+            Vector3 direction = GetAimDirection(muzzle, range);
+            var info = new FanShotInfo(muzzle.position, direction, muzzle.up, range, halfAngle,
                 Mathf.Max(MinFanShotSpeed, _fanShotSpeed), startTime, source.WaveType);
             FanWaveShot shot = GetIdleFanShot();
             shot.Begin(info, source.EnergyPerSecond * _fanShotSeconds);

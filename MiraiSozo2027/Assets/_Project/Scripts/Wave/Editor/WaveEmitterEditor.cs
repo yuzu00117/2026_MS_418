@@ -73,6 +73,21 @@ namespace Aura.Wave.Editor
             "_fanShotSeconds",
             "_fanShotSpeed",
             "_isFanAutoRepeat",
+            "_isFanNarrowingOnHold",
+            "_fanNarrowDelaySeconds",
+            "_fanNarrowSeconds",
+            "_fanNarrowedHalfAngle",
+            "_fanNarrowedRange",
+        };
+
+        /// @brief 「長押しでしぼむ」がオンのときだけ出す項目
+        private const string FanNarrowingPropertyPath = "_isFanNarrowingOnHold";
+        private static readonly string[] FanNarrowingPropertyPaths =
+        {
+            "_fanNarrowDelaySeconds",
+            "_fanNarrowSeconds",
+            "_fanNarrowedHalfAngle",
+            "_fanNarrowedRange",
         };
 
         /// @brief Bend Release Mode が Hold Then Return のときだけ出す項目
@@ -92,6 +107,9 @@ namespace Aura.Wave.Editor
             SerializedProperty sources = serializedObject.FindProperty(SourcesPropertyPath);
             bool hasSourceList = sources.hasMultipleDifferentValues || sources.arraySize > 0;
             bool hasSingleSource = sources.hasMultipleDifferentValues || sources.arraySize == 0;
+            // 複数を選んでオンとオフが混ざっているときも、しぼむ欄を出す
+            SerializedProperty narrowing = serializedObject.FindProperty(FanNarrowingPropertyPath);
+            bool isFanNarrowing = narrowing != null && (narrowing.hasMultipleDifferentValues || narrowing.boolValue);
 
             SerializedProperty property = serializedObject.GetIterator();
             bool isEnteringChildren = true;
@@ -99,7 +117,8 @@ namespace Aura.Wave.Editor
             {
                 isEnteringChildren = false;
                 if (!IsPropertyVisible(property.propertyPath, isBeam, isFan, isHoldThenReturn)
-                    || !IsSourcePropertyVisible(property.propertyPath, hasSourceList, hasSingleSource))
+                    || !IsSourcePropertyVisible(property.propertyPath, hasSourceList, hasSingleSource)
+                    || (!isFanNarrowing && Array.IndexOf(FanNarrowingPropertyPaths, property.propertyPath) >= 0))
                 {
                     continue;
                 }
