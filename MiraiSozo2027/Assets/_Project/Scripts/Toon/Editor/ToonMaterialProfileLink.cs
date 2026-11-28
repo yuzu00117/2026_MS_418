@@ -123,6 +123,8 @@ namespace MS.Toon.Editor
                     if (profile.WriteTo(material))
                     {
                         EditorUtility.SetDirty(material);
+                        // 書き戻した値がプロジェクトの保存を待たずに消えないよう、その場で保存する
+                        AssetDatabase.SaveAssetIfDirty(material);
                     }
                 }
             }

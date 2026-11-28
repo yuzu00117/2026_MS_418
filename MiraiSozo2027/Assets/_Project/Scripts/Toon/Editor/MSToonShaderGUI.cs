@@ -166,7 +166,7 @@ namespace MS.Toon.Editor
                 GlobalGroup group = groupIndex >= 0 ? Groups[groupIndex] : null;
 
                 // 個別の設定ファイルが受け持つ項目は、マテリアル側で直すと次の書き戻しで消えるため読み取り専用にする
-                if (group != null && overridden[groupIndex])
+                if (group != null && overridden[groupIndex] && Supplies(ownProfile, name))
                 {
                     if (!noticeShown[groupIndex])
                     {
@@ -186,13 +186,7 @@ namespace MS.Toon.Editor
                     DrawNotice(toggleOn[groupIndex], profile);
                 }
 
-                bool replace = profile != null && group != null && toggleOn[groupIndex] && group.Contains(name);
-                // Ramp は Profile 側が未設定ならマテリアル自身の値を見せる
-                if (replace && name == RampMapName && profile.Ramp == null)
-                {
-                    replace = false;
-                }
-
+                bool replace = profile != null && group != null && toggleOn[groupIndex] && group.Contains(name) && Supplies(profile, name);
                 if (replace)
                 {
                     DrawReplaced(materialEditor, properties, property, profile, group);
@@ -249,6 +243,13 @@ namespace MS.Toon.Editor
             }
             EditorGUILayout.Space();
             return current;
+        }
+
+        // 設定ファイルがこの項目の値を決めるか。ランプだけは未設定ならマテリアル自身のランプで描くため、受け持たない扱いにする
+        // (描画側の扱いは ToonStyleProfile.WriteTo とシェーダーの共通ランプ判定に合わせる)
+        private static bool Supplies(ToonStyleProfile profile, string propertyName)
+        {
+            return propertyName != RampMapName || profile.Ramp != null;
         }
 
         private static bool IsOverriddenBy(ToonStyleProfile ownProfile, GlobalGroup group)
