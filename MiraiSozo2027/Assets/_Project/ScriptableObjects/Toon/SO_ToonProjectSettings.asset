@@ -11,5 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2661de9e2044a274d9672141229d1a9c, type: 3}
   m_Name: SO_ToonProjectSettings
-  m_EditorClassIdentifier: Aura.Toon::MS.Toon.ToonProjectSettings
+  m_EditorClassIdentifier: Aura.Toon::Aura.Toon.ToonProjectSettings
   _defaultProfile: {fileID: 11400000, guid: 99126546110404368b8d171df88bb55b, type: 2}

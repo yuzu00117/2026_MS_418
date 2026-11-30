@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// 輪郭線(裏面押し出し)用のスムース法線を UV3(TEXCOORD3)へ焼き込む。

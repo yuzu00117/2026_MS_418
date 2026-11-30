@@ -1,6 +1,6 @@
 {
     "name": "Aura.Toon.Editor",
-    "rootNamespace": "MS.Toon.Editor",
+    "rootNamespace": "Aura.Toon.Editor",
     "references": [
         "Aura.Toon"
     ],

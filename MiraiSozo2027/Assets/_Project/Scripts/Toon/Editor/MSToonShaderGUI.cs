@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// MS/Toon のマテリアルインスペクタ。各プロパティに日本語のツールチップを付ける。

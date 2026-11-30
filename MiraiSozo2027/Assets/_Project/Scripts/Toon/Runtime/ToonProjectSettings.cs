@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MS.Toon
+namespace Aura.Toon
 {
     /// <summary>
     /// プロジェクト全体で使う既定のトゥーン設定。Player Settings の Preloaded Assets に登録して使う。

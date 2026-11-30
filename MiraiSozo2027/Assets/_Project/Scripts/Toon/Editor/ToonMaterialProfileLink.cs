@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// マテリアルと「個別の設定ファイル(ToonStyleProfile)」の紐づけを管理する。

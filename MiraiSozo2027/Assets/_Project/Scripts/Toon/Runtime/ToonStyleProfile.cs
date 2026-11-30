@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MS.Toon
+namespace Aura.Toon
 {
     /// <summary>
     /// ゲーム全体のトゥーン調の絵作りをまとめたプロファイル。
