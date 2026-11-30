@@ -1,6 +1,6 @@
 {
     "name": "Aura.Toon",
-    "rootNamespace": "MS.Toon",
+    "rootNamespace": "Aura.Toon",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

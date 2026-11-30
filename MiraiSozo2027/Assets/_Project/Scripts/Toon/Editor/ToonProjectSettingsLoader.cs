@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// エディタでは Preloaded Assets が自動で読み込まれないため、起動時・スクリプト再読み込み時に

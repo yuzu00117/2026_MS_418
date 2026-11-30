@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// ToonProjectSettings のインスペクタ。使い方と、Preloaded Assets への登録状態を出す。

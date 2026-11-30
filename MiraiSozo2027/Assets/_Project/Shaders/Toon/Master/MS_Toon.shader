@@ -585,5 +585,5 @@ Shader "MS/Toon"
     }
 
     Fallback Off
-    CustomEditor "MS.Toon.Editor.MSToonShaderGUI"
+    CustomEditor "Aura.Toon.Editor.MSToonShaderGUI"
 }

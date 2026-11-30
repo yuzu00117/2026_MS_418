@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MS.Toon
+namespace Aura.Toon
 {
     /// <summary>
     /// シーン単位で共通設定(ToonProjectSettings の既定)を上書きする。

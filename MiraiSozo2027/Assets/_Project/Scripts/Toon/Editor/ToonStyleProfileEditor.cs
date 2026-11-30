@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace MS.Toon.Editor
+namespace Aura.Toon.Editor
 {
     /// <summary>
     /// ToonStyleProfile のインスペクタ。先頭に使い方を出してから標準の項目を描く。
