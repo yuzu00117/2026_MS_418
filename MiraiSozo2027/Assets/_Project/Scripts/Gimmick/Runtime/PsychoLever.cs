@@ -48,9 +48,10 @@ namespace Aura.Gimmick
         [SerializeField, FilteredEventMenu] private UnityEvent _onTurnedOff = new UnityEvent();  ///< オフになったときに呼ぶ
 
         [InspectorLabel("状態を示すライト")]
-        [Tooltip("オンかオフかを色で知らせるライト。\n" +
-                 "空欄のときは、ライトの色を変えない")]
-        [SerializeField] private Light _indicatorLight;  ///< オン・オフで色を変えるライト
+        [Tooltip("オンかオフかを色で知らせる見た目（球などの MeshRenderer）。色と発光色を変える。\n" +
+                 "光って見せたいときは、Emission を ON にしたマテリアルを付けておく。\n" +
+                 "空欄のときは、色を変えない")]
+        [SerializeField] private Renderer _indicatorRenderer;  ///< オン・オフで色を変える見た目
 
         [InspectorLabel("オンのときの色")]
         [Tooltip("オンのときのライトの色")]
@@ -59,6 +60,11 @@ namespace Aura.Gimmick
         [InspectorLabel("オフのときの色")]
         [Tooltip("オフのときのライトの色")]
         [SerializeField] private Color _offLightColor = Color.red;  ///< オフのときのライトの色
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");          ///< URP のマテリアルの色
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< URP のマテリアルの発光色
+
+        private MaterialPropertyBlock _lightPropertyBlock;  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
 
         /// @brief オンになっているか
         public bool IsOn { get; private set; }
@@ -83,6 +89,7 @@ namespace Aura.Gimmick
                 return;
             }
             ApplyLimits();
+            _lightPropertyBlock = new MaterialPropertyBlock();
         }
 
         private void Start()
@@ -134,13 +141,19 @@ namespace Aura.Gimmick
         }
 
         /// @brief ライトの色を今のオン・オフに合わせる
+        /// マテリアルを直接書き換えず MaterialPropertyBlock で上書きするのは、
+        /// 同じマテリアルを使うほかのオブジェクト（棒や台など）の色まで変わるのを防ぐため
         private void UpdateLightColor()
         {
-            if (_indicatorLight == null)
+            if (_indicatorRenderer == null)
             {
                 return;
             }
-            _indicatorLight.color = IsOn ? _onLightColor : _offLightColor;
+            Color color = IsOn ? _onLightColor : _offLightColor;
+            _indicatorRenderer.GetPropertyBlock(_lightPropertyBlock);
+            _lightPropertyBlock.SetColor(BaseColorId, color);
+            _lightPropertyBlock.SetColor(EmissionColorId, color);
+            _indicatorRenderer.SetPropertyBlock(_lightPropertyBlock);
         }
     }
 }
