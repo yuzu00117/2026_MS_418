@@ -8,15 +8,21 @@ namespace Aura.Gimmick
     /// 「オンになったときの処理」に GimmickMover の Activate、「オフになったときの処理」に Deactivate などをつなぐ
     /// 倒し方は HingeJoint（軸を中心に回る仕組み）に任せる。倒せる範囲は、このコンポーネントの角度で決める
     /// 置き方:
-    /// - この GameObject の位置（原点）は持ち手に置き、HingeJoint の Anchor（回る軸）は根元に置く
+    /// - このコンポーネントはレバー全体の親に付ける（設定しやすくするため）。
+    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody・PhononkinesisTarget を付ける
+    /// - 棒の位置（原点）は持ち手に置き、HingeJoint の Anchor（回る軸）は根元に置く
     ///   （念力は原点を引っ張るので、原点が軸の上にあると引っ張っても回らない）
-    /// - 念力で掴めるように PhononkinesisTarget を付け、「掴んでいる間も回転できる」を ON、
+    /// - 棒の PhononkinesisTarget は「掴んでいる間も回転できる」を ON、
     ///   「手放したときの挙動」を AlwaysStayFloating にする（離したらその場で止まる）
-    /// - Rigidbody は Is Kinematic を ON にしておく（掴むまで倒れないように）
+    /// - 棒の Rigidbody は Is Kinematic を ON にしておく（掴むまで倒れないように）
     /// - 置いたときの角度が 0 度。そこから「オフ側の角度」「オン側の角度」まで倒れる
-    [RequireComponent(typeof(HingeJoint))]
     public sealed class PsychoLever : MonoBehaviour
     {
+        [InspectorLabel("回る棒（HingeJoint）")]
+        [Tooltip("倒す棒に付いている HingeJoint。\n" +
+                 "空欄のときは、自分と子の中から自動で探す")]
+        [SerializeField] private HingeJoint _hinge;  ///< 軸を中心に回る仕組み。今の角度を読むのと、倒せる範囲を決めるのに使う
+
         [InspectorLabel("オフ側の角度（度）")]
         [Tooltip("オフ側の端の角度（度）。置いたときの向きが 0 度。\n" +
                  "置いたときにオフ側へ倒れていることが多いので、0 のままでよいことが多い")]
@@ -41,8 +47,6 @@ namespace Aura.Gimmick
         [Tooltip("オフ側の端まで戻したときに呼ぶ処理。扉を閉めるなど")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onTurnedOff = new UnityEvent();  ///< オフになったときに呼ぶ
 
-        private HingeJoint _hinge;  ///< 軸を中心に回る仕組み。今の角度を読むのと、倒せる範囲を決めるのに使う
-
         /// @brief オンになっているか
         public bool IsOn { get; private set; }
 
@@ -54,7 +58,17 @@ namespace Aura.Gimmick
 
         private void Awake()
         {
-            _hinge = GetComponent<HingeJoint>();
+            if (_hinge == null)
+            {
+                _hinge = GetComponentInChildren<HingeJoint>();
+            }
+            if (_hinge == null)
+            {
+                // 棒が見つからないと角度を読めないので、置き方の間違いを知らせて動かさない
+                Debug.LogError($"{name}: PsychoLever の「回る棒（HingeJoint）」が見つかりません。子の棒に HingeJoint を付けてください", this);
+                enabled = false;
+                return;
+            }
             ApplyLimits();
         }
 

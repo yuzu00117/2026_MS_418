@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 1591799269127922230}
   - component: {fileID: 6423134610469605733}
   - component: {fileID: 6344465278364726692}
-  - component: {fileID: 7708944031254584762}
   m_Layer: 0
   m_Name: Stick
   m_TagString: Untagged
@@ -126,12 +125,13 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 373568759242077938}
+  m_GameObject: {fileID: 6414031411541967674}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 42d4656b79054584181caeb56f093598, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Aura.Gimmick::Aura.Gimmick.PsychoLever
+  _hinge: {fileID: 6423134610469605733}
   _offAngle: 0
   _onAngle: 120
   _switchRatio: 0.95
@@ -488,6 +488,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6158102096478158149}
+  - component: {fileID: 7708944031254584762}
   m_Layer: 0
   m_Name: PF_Lever
   m_TagString: Untagged
