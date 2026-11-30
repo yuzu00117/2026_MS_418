@@ -1,16 +1,21 @@
 // プロジェクト共通トゥーンシェーダー(URP / HLSL 手書き)
 //
 // - ライティング処理は Includes/ProjectLighting.hlsl に集約。絵作りを変える場合は基本そちらを触る。
-// - 全体の見た目は _Global* (ToonStyleProfile -> ToonStyleApplier) で一括変更できる。
+// - 全体の見た目は _Global* で一括変更できる(ToonStyleProfile を ToonProjectSettings(全体の既定) か ToonStyleApplier(シーンごとの上書き) が反映)。
 //   マテリアルの "Use Global Style" をオフにすると、そのマテリアルだけ個別値で動く。
-//   共通値の対応: リム(色・絞り・強さ)は Use Global Style、輪郭線(色・太さ)は Use Global Outline で切り替わる。
+//   共通値の対応: 影・環境光・リム・階調は Use Global Style、輪郭線(色・太さ)は Use Global Outline で切り替わる。
+//   マテリアルに個別の設定ファイル(ToonStyleProfile)を登録すると、その値がマテリアルへ書き込まれ、
+//   登録した項目のトグルがオフになる(共通設定を切り替えても変わらない)。仕組みは ToonMaterialProfileLink。
 // - Mobile 向け: "Lite" をオンにすると 法線マップ / リム / スペキュラ / 追加ライト を無効化する。
 // - 輪郭線・ポスト用に DepthOnly / DepthNormals パスを持つ。
 // - 裏面押し出し法の Outline パスを持つ(処理は Includes/ToonOutline.hlsl)。
 //   ワールド空間で法線方向に押し出すだけの単純な方式。太さはワールド上の長さで、遠いほど細く見える(拡大率には影響されない)。
 //   押し出し方向は自動で選ぶ: 焼き込みスムース法線(UV3, ToonSmoothNormalBaker)があればそれ、無ければモデル中心からの向き。
 // - オブジェクト下側ほど暗くする高さグラデーション(Gradient 項目)を持つ。
-// - 未対応(意図的): ライトマップ(焼き込みGI)、透過、アルファテスト。必要になったら追加する。
+// - 透過は「スクリプトから一時的に半透明にする」用途だけ対応する(例: CameraBehavior の近距離フェード)。
+//   URP 標準 Lit と同じ名前の隠し項目(_Surface / _SrcBlend / _DstBlend / _ZWrite など)を持つので、
+//   Lit 向けの切り替え処理がそのまま効く。普段は不透明の値なので見た目は変わらない。
+// - 未対応(意図的): ライトマップ(焼き込みGI)、インスペクタからの透過設定、アルファテスト。必要になったら追加する。
 Shader "MS/Toon"
 {
     Properties
@@ -35,6 +40,9 @@ Shader "MS/Toon"
         _Smoothness ("Smoothness", Range(0, 1)) = 0.05
         _ShadowColor ("Shadow Color", Color) = (0.55, 0.55, 0.72, 1)
         _ShadowStrength ("Shadow Color Strength", Range(0, 1)) = 1
+        // 共通スタイルを使わないマテリアルでも、環境光を共通設定・個別設定ファイルと同じ値にそろえるための項目
+        _AmbientTint ("Ambient Tint", Color) = (1, 1, 1, 1)
+        _AmbientStrength ("Ambient Strength", Range(0, 2)) = 1
 
         [Header(Rim)]
         [Toggle(_TOON_RIM)] _UseRim ("Use Rim", Float) = 0
@@ -61,6 +69,14 @@ Shader "MS/Toon"
         [Toggle] _UseGlobalStyle ("Use Global Style", Float) = 1
         [Toggle(_TOON_LITE)] _Lite ("Lite", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+
+        // スクリプトから半透明に切り替えるための隠し項目。名前は URP 標準 Lit に合わせている。
+        [HideInInspector] _Surface ("__surface", Float) = 0
+        [HideInInspector] _SrcBlend ("__src", Float) = 1
+        [HideInInspector] _DstBlend ("__dst", Float) = 0
+        [HideInInspector] _SrcBlendAlpha ("__srcA", Float) = 1
+        [HideInInspector] _DstBlendAlpha ("__dstA", Float) = 0
+        [HideInInspector] _ZWrite ("__zw", Float) = 1
     }
 
     SubShader
@@ -85,6 +101,8 @@ Shader "MS/Toon"
             float  _Smoothness;
             float4 _ShadowColor;
             float  _ShadowStrength;
+            float4 _AmbientTint;
+            float  _AmbientStrength;
             float4 _RimColor;
             float  _RimPower;
             float  _RimIntensity;
@@ -97,6 +115,7 @@ Shader "MS/Toon"
             float  _GradientStrength;
             float  _GradientHeight;
             float  _GradientOffset;
+            float  _Surface;
         CBUFFER_END
         ENDHLSL
 
@@ -105,7 +124,8 @@ Shader "MS/Toon"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
-            ZWrite On
+            Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
+            ZWrite [_ZWrite]
             Cull [_Cull]
 
             HLSLPROGRAM
@@ -225,6 +245,7 @@ Shader "MS/Toon"
                 float3 viewDirWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
 
                 ToonStyle style = ToonResolveStyle(_UseGlobalStyle, _Smoothness, _ShadowColor.rgb, _ShadowStrength,
+                                                   _AmbientTint.rgb, _AmbientStrength,
                                                    _RimColor.rgb, _RimPower, _RimIntensity);
                 float aa = ToonRampAA(normalWS); // 一様な制御フローで計算しておく
 
@@ -288,7 +309,8 @@ Shader "MS/Toon"
                 #endif
 
                 color = MixFog(color, input.fogFactor);
-                return half4(color, 1.0);
+                // 不透明時は URP 標準 Lit と同じく 1 を書く。画面の透明度を読む処理(背景を抜いた撮影など)で透けないようにするため
+                return half4(color, _Surface > 0.5 ? baseSample.a * _BaseColor.a : 1.0);
             }
             ENDHLSL
         }
@@ -300,7 +322,9 @@ Shader "MS/Toon"
             Tags { "LightMode" = "SRPDefaultUnlit" }
 
             Cull Front
-            ZWrite On
+            // 本体と一緒に半透明にしないと、輪郭線だけが濃く残る
+            Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
+            ZWrite [_ZWrite]
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -369,7 +393,7 @@ Shader "MS/Toon"
 
                 // 色は全ピクセル共通の値なので Fragment で解決する(Varyings を増やさない)
                 float3 color = MixFog(ResolveMaterialOutline().color, input.fogFactor);
-                return half4(color, 1.0);
+                return half4(color, _Surface > 0.5 ? _BaseColor.a : 1.0);
             }
             ENDHLSL
         }
@@ -561,5 +585,5 @@ Shader "MS/Toon"
     }
 
     Fallback Off
-    CustomEditor "MS.Toon.Editor.MSToonShaderGUI"
+    CustomEditor "Aura.Toon.Editor.MSToonShaderGUI"
 }

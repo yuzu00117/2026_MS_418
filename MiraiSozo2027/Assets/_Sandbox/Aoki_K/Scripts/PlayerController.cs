@@ -1,5 +1,5 @@
 using Aura.Wave;
-using Echo.Echolocation;
+using Aura.Echolocation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Aura.Cameras;
@@ -30,6 +30,10 @@ namespace Aura.PlayerControl
         [Header("References")]
         [SerializeField] private Transform _cameraTransform;
         [SerializeField] private GroundChecker _groundChecker;
+        [Tooltip("ADS中にカメラを寄せる位置と向き（プレイヤーの子）。未設定ならカメラ側の距離・横オフセットで寄せる")]
+        [SerializeField] private Transform _adsPosition;
+        [Tooltip("ADS中に上下へ傾ける子（見た目・銃口・エコーの発生位置・ADS位置の親）。当たり判定は入れない。未設定ならカメラだけが上下を向く")]
+        [SerializeField] private Transform _aimPivot;
 
         private Rigidbody _rb;
         private Animator _animator;
@@ -38,40 +42,41 @@ namespace Aura.PlayerControl
         private EchoController _echoController;
         private Phononkinesis _phononkinesis;
         private CameraBehavior _cameraBehavior;
+        private PlayerAbilityLock _abilityLock;
 
         private InputSystem_Actions _actions => GameManager.Actions;
 
         // 移動制御用キャッシュ変数
         private Vector3 _moveDirection = Vector3.zero;
+        // Rigidbodyの補間と食い違わないよう、Updateでは目標の向きだけを決め、回転はFixedUpdateで行う
+        private Quaternion _targetRotation = Quaternion.identity;
+        private bool _isAiming; // ADS中はカメラの向きへすぐに合わせるため、回転の速さの制限を使わない
         private float _currentMoveSpeed = 0f;
         private bool _jumpRequested = false;
+        private bool _isWaitingFireRelease = false;
 
         // Animator パラメータハッシュ
+        // 入力がほぼ0の時に向きがぶれないよう、これより小さい移動量は止まっている扱いにする
+        private const float MinMoveSqrMagnitude = 0.001f;
+
         private static readonly int AnimParamSpeed = Animator.StringToHash("Speed");
         private static readonly int AnimParamIsJumping = Animator.StringToHash("isJumping");
 
-        public static PlayerController Instance { get; private set; }
-
-        // プレイヤーがスポーンしたことを通知するイベント
-        public static event System.Action<PlayerController> OnPlayerSpawned;
-
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Debug.LogWarning("プレイヤーが重複生成されたため破棄しました：" + gameObject.name);
-                Destroy(gameObject);
-                return;
-            }
-
-            Instance = this;
-
             // コンポーネントの取得
             _rb = GetComponent<Rigidbody>();
             _animator = GetComponent<Animator>();
             _waveEmitter = GetComponent<WaveEmitter>();
             _echoController = GetComponent<EchoController>();
             _phononkinesis = GetComponent<Phononkinesis>();
+            _abilityLock = GetComponent<PlayerAbilityLock>();
+        }
+
+        // 同時に使えない能力を使っている間は、その能力を始めさせない。PlayerAbilityLock が無ければ制限しない
+        private bool CanUseAbility(PlayerAbility ability)
+        {
+            return _abilityLock == null || _abilityLock.CanUse(ability);
         }
 
         private void OnEnable()
@@ -96,9 +101,6 @@ namespace Aura.PlayerControl
                 InjectCameraReference(mainCam);
             }
 
-            // プレイヤーがスポーンしたことを通知
-            OnPlayerSpawned?.Invoke(this);
-
             if (_rb != null)
             {
                 // Rigidbodyの回転を禁止
@@ -106,6 +108,9 @@ namespace Aura.PlayerControl
                 // 物理移動を滑らかにするための補間を有効化
                 _rb.interpolation = RigidbodyInterpolation.Interpolate;
             }
+
+            // 開始直後に意図しない向きへ回らないよう、今の向きから始める
+            _targetRotation = transform.rotation;
         }
 
         // Update is called once per frame
@@ -126,7 +131,7 @@ namespace Aura.PlayerControl
                 camRight.Normalize();
 
                 Vector3 moveVector = camForward * input.y + camRight * input.x;
-                if (moveVector.sqrMagnitude > 0.001f)
+                if (moveVector.sqrMagnitude > MinMoveSqrMagnitude)
                 {
                     _moveDirection = moveVector.normalized;
                 }
@@ -146,15 +151,16 @@ namespace Aura.PlayerControl
             // 0.0(停止) 〜 1.0(最高速ダッシュ) の正規化速度
             float normalizedSpeed = _runSpeed > 0f ? (_currentMoveSpeed / _runSpeed) : 0f;
 
-            // キャラクターの回転処理
-            if (_moveDirection.sqrMagnitude > 0.001f)
+            // キャラクターの目標の向き（実際の回転はFixedUpdateで行う）
+            // ADS中はカメラの左右の向きに合わせ、それ以外は移動方向へ向ける
+            _isAiming = _cameraBehavior != null && _actions.Player.FocusAim.IsPressed();
+            if (_isAiming)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(_moveDirection, Vector3.up);
-                transform.rotation = Quaternion.RotateTowards(
-                    transform.rotation,
-                    targetRotation,
-                    _rotateSpeed * Time.deltaTime
-                );
+                _targetRotation = Quaternion.Euler(0f, _cameraBehavior.Yaw, 0f);
+            }
+            else if (_moveDirection.sqrMagnitude > MinMoveSqrMagnitude)
+            {
+                _targetRotation = Quaternion.LookRotation(_moveDirection, Vector3.up);
             }
 
             // アニメーション更新
@@ -182,38 +188,69 @@ namespace Aura.PlayerControl
             // ADS
             if(_cameraBehavior != null)
             {
-                _cameraBehavior.SetAds(_actions.Player.FocusAim.IsPressed());
+                _cameraBehavior.SetAds(_isAiming);
             }
+
+            // フォノンキネシスが起動中かどうか（Toggle前後どちらでも検知できるよう記録）
+            bool wasKinesisActive = _phononkinesis != null && _phononkinesis.IsActive;
 
             // フォノンキネシス
             if (_phononkinesis != null)
             {
-                if (_actions.Player.LayoutMode.triggered)
+                // 終わらせる操作はいつでも受け付け、始める操作だけ同時に使えない能力の使用中は無視する
+                bool canToggleKinesis = _phononkinesis.IsActive || CanUseAbility(PlayerAbility.Phononkinesis);
+                if (_actions.Player.LayoutMode.triggered && canToggleKinesis)
                 {
                     _phononkinesis.TogglePhononkinesis();
                 }
             }
 
+            bool isKinesisActive = wasKinesisActive || (_phononkinesis != null && _phononkinesis.IsActive);
+
             // 波照射
             if (_waveEmitter != null)
             {
-                bool canFire = _phononkinesis == null || !_phononkinesis.IsActive; // フォノンキネシスがアクティブな場合は発射不可
-                _waveEmitter.SetTriggerHeld(canFire && _actions.Player.Fire.IsPressed());
-
-                if (_actions.Player.SwitchWave.triggered)
+                // 撃っている最中でなければ、同時に使えない能力（エコーなど）の使用中は撃ち始めさせない
+                bool isWaveBlocked = !_waveEmitter.IsFiring && !CanUseAbility(PlayerAbility.Wave);
+                if (isKinesisActive || isWaveBlocked)
                 {
-                    _waveEmitter.SelectNextSource();
+                    // サーチ中・ホールド中や、同時に使えない能力の使用中は発射・切り替えを無効化し、発射ボタン離し待ちにする
+                    _isWaitingFireRelease = true;
+                    _waveEmitter.SetTriggerHeld(false);
                 }
-                if (_actions.Player.ToggleFireMode.triggered)
+                else
                 {
-                    _waveEmitter.ToggleFireShape();
+                    // 配置確定時などに押された発射ボタン（左クリック等）が一度離されるまで待機
+                    if (_isWaitingFireRelease && !_actions.Player.Fire.IsPressed())
+                    {
+                        _isWaitingFireRelease = false;
+                    }
+
+                    bool canUseWave = !_isWaitingFireRelease;
+                    _waveEmitter.SetTriggerHeld(canUseWave && _actions.Player.Fire.IsPressed());
+
+                    if (canUseWave)
+                    {
+                        if (_actions.Player.SwitchWave.triggered)
+                        {
+                            _waveEmitter.SelectNextSource();
+                        }
+                        if (_actions.Player.ToggleFireMode.triggered)
+                        {
+                            _waveEmitter.ToggleFireShape();
+                        }
+                    }
                 }
             }
 
             // EchoLocation
             if (_echoController != null)
             {
-                if (_actions.Player.EchoScan.triggered)
+                // ADS中かどうかでエコーのエフェクトを切り替えるため、ON/OFFの操作より先に伝える
+                _echoController.IsAiming = _isAiming;
+                // 終わらせる操作はいつでも受け付け、始める操作だけ同時に使えない能力の使用中は無視する
+                bool canToggleEcho = _echoController.IsScanRequested || CanUseAbility(PlayerAbility.Echolocation);
+                if (_actions.Player.EchoScan.triggered && canToggleEcho)
                 {
                     _echoController.ToggleScan();
                 }
@@ -242,7 +279,12 @@ namespace Aura.PlayerControl
             Vector3 targetVelocity = _moveDirection * _currentMoveSpeed;
             _rb.linearVelocity = new Vector3(targetVelocity.x, _rb.linearVelocity.y, targetVelocity.z);
 
-            // 2. ジャンプの物理適用
+            // 2. 回転（Transformを直接書き換えると補間に上書きされるため、Rigidbody経由で回す）
+            _rb.MoveRotation(_isAiming
+                ? _targetRotation
+                : Quaternion.RotateTowards(_rb.rotation, _targetRotation, _rotateSpeed * Time.fixedDeltaTime));
+
+            // 3. ジャンプの物理適用
             if (_jumpRequested)
             {
                 // 上方向の速度をリセットして安定して跳べるようにする
@@ -256,6 +298,10 @@ namespace Aura.PlayerControl
         {
             // CameraBehavior コンポーネントを取得
             _cameraBehavior = cam.GetComponent<CameraBehavior>();
+            if (_cameraBehavior != null)
+            {
+                _cameraBehavior.SetAdsTransforms(_adsPosition, _aimPivot);
+            }
 
             // WaveEmitter へ照準カメラを渡す
             if (_waveEmitter != null)
@@ -266,7 +312,10 @@ namespace Aura.PlayerControl
             if (_echoController != null)
             {
                 _echoController.TargetCamera = cam;
-                _echoController.DirectionTransform = cam.transform; // 正面基準もカメラに
+                if(_echoController.DirectionTransform == null)
+                {
+                    _echoController.DirectionTransform = cam.transform; // 正面基準もカメラに
+                }
             }
             // Phononkinesis へカメラを渡す
             if (_phononkinesis != null)
