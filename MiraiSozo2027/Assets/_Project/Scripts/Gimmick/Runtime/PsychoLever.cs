@@ -47,6 +47,19 @@ namespace Aura.Gimmick
         [Tooltip("オフ側の端まで戻したときに呼ぶ処理。扉を閉めるなど")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onTurnedOff = new UnityEvent();  ///< オフになったときに呼ぶ
 
+        [InspectorLabel("状態を示すライト")]
+        [Tooltip("オンかオフかを色で知らせるライト。\n" +
+                 "空欄のときは、ライトの色を変えない")]
+        [SerializeField] private Light _indicatorLight;  ///< オン・オフで色を変えるライト
+
+        [InspectorLabel("オンのときの色")]
+        [Tooltip("オンのときのライトの色")]
+        [SerializeField] private Color _onLightColor = Color.green;  ///< オンのときのライトの色
+
+        [InspectorLabel("オフのときの色")]
+        [Tooltip("オフのときのライトの色")]
+        [SerializeField] private Color _offLightColor = Color.red;  ///< オフのときのライトの色
+
         /// @brief オンになっているか
         public bool IsOn { get; private set; }
 
@@ -81,6 +94,8 @@ namespace Aura.Gimmick
                 IsOn = true;
                 _onTurnedOn.Invoke();
             }
+            // オフのまま始まるときも、ライトの色をオフの色にそろえる
+            UpdateLightColor();
         }
 
         private void FixedUpdate()
@@ -108,12 +123,24 @@ namespace Aura.Gimmick
             {
                 IsOn = true;
                 _onTurnedOn.Invoke();
+                UpdateLightColor();
             }
             else if (IsOn && progress <= 1.0f - _switchRatio)
             {
                 IsOn = false;
                 _onTurnedOff.Invoke();
+                UpdateLightColor();
             }
+        }
+
+        /// @brief ライトの色を今のオン・オフに合わせる
+        private void UpdateLightColor()
+        {
+            if (_indicatorLight == null)
+            {
+                return;
+            }
+            _indicatorLight.color = IsOn ? _onLightColor : _offLightColor;
         }
     }
 }
