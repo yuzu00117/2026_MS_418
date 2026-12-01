@@ -46,6 +46,7 @@ namespace Aura.Core
         private CursorLockMode _resumeCursorLock = CursorLockMode.Locked;
         private bool _resumeCursorVisible = false;
         private bool _resumePlayerEnabled = true;
+        private bool _resumeUIEnabled = false;
 
         //ゲームで使用する用のInput
         public static InputSystem_Actions Actions { get; private set; }
@@ -186,6 +187,7 @@ namespace Aura.Core
             _resumeCursorLock = Cursor.lockState;
             _resumeCursorVisible = Cursor.visible;
             _resumePlayerEnabled = Actions.Player.enabled;
+            _resumeUIEnabled = Actions.UI.enabled;
 
             _isPaused = true;
             Time.timeScale = 0f;
@@ -210,7 +212,9 @@ namespace Aura.Core
             Cursor.visible = _resumeCursorVisible;
 
             if(_resumePlayerEnabled) Actions.Player.Enable();
-            Actions.UI.Disable();
+            // ステージセレクト等のUIシーンでポーズを閉じた際、UI入力が無効化されないよう元の状態を復元する
+            if(_resumeUIEnabled) Actions.UI.Enable();
+            else Actions.UI.Disable();
 
             //UIの非表示
             if(InGameOptionMenu.Instance != null && InGameOptionMenu.Instance.IsOpen)
