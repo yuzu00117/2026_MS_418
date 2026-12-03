@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using MiraiSozo.Options;
 using Aura.Entities;
@@ -30,9 +31,22 @@ namespace Aura.Core
         private GameObject _currentPlayerUI;
 
         private bool _isPaused = false;
+        private readonly HashSet<object> _pauseBlockers = new HashSet<object>();
 
         public bool IsPaused => _isPaused;
         public GameObject MenuUI => _currentMenuUI;
+
+        /// <summary>
+        /// 現在ポーズ／オプションメニューを開ける状態か（ブロッカーが1つでも登録されている場合は false）
+        /// </summary>
+        public bool CanPause
+        {
+            get
+            {
+                CleanupDestroyedPauseBlockers();
+                return _pauseBlockers.Count == 0;
+            }
+        }
 
         /// <summary>
         /// 現在シーン上に存在するプレイヤーの参照
@@ -100,10 +114,42 @@ namespace Aura.Core
                 Actions?.Dispose();
                 Actions = null;
                 ActionsChanged?.Invoke();
+                _pauseBlockers.Clear();
                 _currentMenuUI = null;
                 CurrentPlayer = null;
                 Instance = null;
             }
+        }
+
+        /// <summary>
+        /// ポーズ／オプション起動の禁止要因を登録する
+        /// </summary>
+        /// <param name="blocker">禁止を要求するオブジェクト（通常は this）</param>
+        /// <param name="forceResumeIfPaused">すでにポーズ中の場合に即座にポーズを解除するか</param>
+        public void AddPauseBlocker(object blocker, bool forceResumeIfPaused = false)
+        {
+            if (blocker == null) return;
+            _pauseBlockers.Add(blocker);
+            if (forceResumeIfPaused && _isPaused)
+            {
+                CompleteResumePause();
+            }
+        }
+
+        /// <summary>
+        /// ポーズ／オプション起動の禁止要因を解除する
+        /// </summary>
+        /// <param name="blocker">登録時に渡したオブジェクト</param>
+        public void RemovePauseBlocker(object blocker)
+        {
+            if (blocker == null) return;
+            _pauseBlockers.Remove(blocker);
+        }
+
+        private void CleanupDestroyedPauseBlockers()
+        {
+            if (_pauseBlockers.Count == 0) return;
+            _pauseBlockers.RemoveWhere(b => b == null || (b is UnityEngine.Object unityObj && unityObj == null));
         }
 
         private void TrySpawnPlayer()
@@ -173,6 +219,7 @@ namespace Aura.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            CleanupDestroyedPauseBlockers();
             // ポーズ復帰がPlayer入力マップを上書きしないよう、先に即座にポーズ解除してからプレイヤー初期化を行う
             CompleteResumePause();
             TrySpawnPlayer();
@@ -213,7 +260,7 @@ namespace Aura.Core
 
         public void Pause()
         {
-            if(_isPaused || Actions == null) return;
+            if (!CanPause || _isPaused || Actions == null) return;
             var menu = InGameOptionMenu.Instance;
             if (menu != null && menu.BoundCanvas == null) return;
             CacheResumeState();
