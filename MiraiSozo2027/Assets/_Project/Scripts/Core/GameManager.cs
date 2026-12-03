@@ -46,6 +46,7 @@ namespace Aura.Core
         private CursorLockMode _resumeCursorLock = CursorLockMode.Locked;
         private bool _resumeCursorVisible = false;
         private bool _resumePlayerEnabled = true;
+        private bool _resumeUIEnabled = false;
 
         //ゲームで使用する用のInput
         public static InputSystem_Actions Actions { get; private set; }
@@ -94,6 +95,7 @@ namespace Aura.Core
             }
             if (CurrentPlayer != null)
             {
+                EnableGameplayInput();
                 TrySpawnPlayerUI();
                 OnPlayerSpawned?.Invoke(CurrentPlayer);
                 return;
@@ -114,9 +116,18 @@ namespace Aura.Core
             if (playerObj.TryGetComponent(out Player player))
             {
                 CurrentPlayer = player;
+                EnableGameplayInput();
                 TrySpawnPlayerUI();
                 OnPlayerSpawned?.Invoke(player);
             }
+        }
+
+        private void EnableGameplayInput()
+        {
+            if (Actions == null || _isPaused) return;
+            // UIシーン（ステージセレクト等）からステージへ遷移した際、Player入力を確実に復帰させる
+            Actions.UI.Disable();
+            Actions.Player.Enable();
         }
 
         private void TrySpawnPlayerUI()
@@ -142,8 +153,9 @@ namespace Aura.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            TrySpawnPlayer();
+            // ポーズ復帰がPlayer入力マップを上書きしないよう、先にポーズ解除してからプレイヤー初期化を行う
             ResumePause();
+            TrySpawnPlayer();
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -186,6 +198,7 @@ namespace Aura.Core
             _resumeCursorLock = Cursor.lockState;
             _resumeCursorVisible = Cursor.visible;
             _resumePlayerEnabled = Actions.Player.enabled;
+            _resumeUIEnabled = Actions.UI.enabled;
 
             _isPaused = true;
             Time.timeScale = 0f;
@@ -210,7 +223,9 @@ namespace Aura.Core
             Cursor.visible = _resumeCursorVisible;
 
             if(_resumePlayerEnabled) Actions.Player.Enable();
-            Actions.UI.Disable();
+            // ステージセレクト等のUIシーンでポーズを閉じた際、UI入力が無効化されないよう元の状態を復元する
+            if(_resumeUIEnabled) Actions.UI.Enable();
+            else Actions.UI.Disable();
 
             //UIの非表示
             if(InGameOptionMenu.Instance != null && InGameOptionMenu.Instance.IsOpen)
