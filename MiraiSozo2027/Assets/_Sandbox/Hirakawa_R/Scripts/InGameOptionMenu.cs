@@ -34,6 +34,11 @@ namespace MiraiSozo.Options
         [Tooltip("配布先で日本語フォントがない場合、同梱する日本語フォントを指定してください。")]
         [SerializeField] private Font _font;
         [SerializeField] private bool _showTestHud;
+        [Header("シーン移動")]
+        [Tooltip("「タイトルに戻る」で移動するシーン。Sceneファイルをドラッグしてください（Build Settingsにも自動で追加されます）。")]
+        [SerializeField] private OptionSceneReference _titleScene = new OptionSceneReference();
+        [Tooltip("「ステージセレクトに戻る」で移動するシーン。Sceneファイルをドラッグしてください（Build Settingsにも自動で追加されます）。")]
+        [SerializeField] private OptionSceneReference _stageSelectScene = new OptionSceneReference();
         private readonly Dictionary<string, Transform> _views = new Dictionary<string, Transform>();
         private readonly List<(Button Button, Text KeyLabel)> _bindingButtons = new List<(Button, Text)>();
         private readonly List<AudioSource> _previews = new List<AudioSource>();
@@ -347,8 +352,8 @@ namespace MiraiSozo.Options
             });
             BindClick("Open Options", OpenOptions);
             BindClick("Back", Back);
-            BindClick("Return Title", () => ShowConfirmation("タイトル画面へ戻る機能は準備中です。", "閉じる", null));
-            BindClick("Return Stage", () => ShowConfirmation("ステージセレクトへ戻る機能は準備中です。", "閉じる", null));
+            BindClick("Return Title", () => ConfirmSceneChange(_titleScene, "タイトル画面に戻りますか？", "タイトル画面へ戻る機能は準備中です。"));
+            BindClick("Return Stage", () => ConfirmSceneChange(_stageSelectScene, "ステージセレクトに戻りますか？", "ステージセレクトへ戻る機能は準備中です。"));
             BindClick("Quit", () => ShowConfirmation("ゲームを閉じますか？", "ゲームを閉じる", Quit));
             BindClick("Reset Tab", () => ShowConfirmation("このタブの設定を初期状態に戻しますか？", "初期化する", ResetActiveTab));
             BindClick("Confirm Cancel", DismissConfirmation);
@@ -679,6 +684,33 @@ namespace MiraiSozo.Options
         {
             _pauseGroup.interactable = interactable;
             _settingsGroup.interactable = interactable;
+        }
+
+        // シーンが未指定の間は、これまでどおり準備中の案内だけを出す。
+        private void ConfirmSceneChange(OptionSceneReference scene, string question, string unavailable)
+        {
+            if (!scene.IsAssigned)
+            {
+                ShowConfirmation(unavailable, "閉じる", null);
+                return;
+            }
+            if (!scene.CanLoad)
+            {
+                Debug.LogWarning("移動先のシーンがBuild Settingsに含まれていないため読み込めません。InGameOptionMenuのInspectorで確認してください。", this);
+                ShowConfirmation("移動先のシーンを読み込めません。", "閉じる", null);
+                return;
+            }
+            ShowConfirmation(question, "戻る", () => LoadSceneFromMenu(scene));
+        }
+
+        // 閉じる演出の後にポーズを解除してから読み込む（時間が止まったまま次のシーンへ進まないようにする）。
+        private void LoadSceneFromMenu(OptionSceneReference scene)
+        {
+            RequestClose(() =>
+            {
+                if (GameManager.Instance != null) GameManager.Instance.ResumePause();
+                scene.Load();
+            });
         }
 
         private void Quit()

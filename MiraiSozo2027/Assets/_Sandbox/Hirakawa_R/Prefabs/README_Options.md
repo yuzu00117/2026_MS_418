@@ -30,5 +30,5 @@
 - **画面揺れ**：カメラに `MiraiSozo.Options.OptionCameraShake` を付け、演出から `Play(strength, duration)` を呼びます。
 
 SceneにEventSystemがあればそのまま使用し、なければ自動生成します。既存のEventSystemには、そのSceneのUIを操作できる入力モジュールを設定してください。
-タイトル・ステージセレクトのボタンは将来の接続用で、シーン移動は行いません。
+タイトル・ステージセレクトのボタンの移動先は、`InGameOptionMenu` の「シーン移動」にSceneファイルをドラッグして指定します（Build Settingsにも自動で追加されます）。
 依存スクリプトは `Assets/_Sandbox/Hirakawa_R/Scripts` 内にあります。詳細は `Assets/_Sandbox/Hirakawa_R/README_Options.md` を参照してください。
