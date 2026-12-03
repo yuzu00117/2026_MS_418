@@ -62,7 +62,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78f1f08c7af0abc46983a9045171b629, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  _menuUI: {fileID: 0}
+  _menuUI: {fileID: 8935237404964470905, guid: 30ad8822ec5ed794aacd6966e03acf01, type: 3}
   _playerPrefab: {fileID: 8923635859648306710, guid: fca9054ddaa32de4aaeb2de0ee7325f1, type: 3}
   _playerUI: {fileID: 4083406627532472994, guid: 28a9e8038da9d304497f84188a68df7b, type: 3}
 --- !u!114 &-8356192709976688666
@@ -106,6 +106,12 @@ MonoBehaviour:
   _canvas: {fileID: 0}
   _font: {fileID: 0}
   _showTestHud: 0
+  _titleScene:
+    _sceneAsset: {fileID: 0}
+    _scenePath: 
+  _stageSelectScene:
+    _sceneAsset: {fileID: 0}
+    _scenePath: 
 --- !u!1 &4507672529738522101
 GameObject:
   m_ObjectHideFlags: 0

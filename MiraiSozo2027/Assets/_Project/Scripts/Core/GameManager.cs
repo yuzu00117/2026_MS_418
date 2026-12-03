@@ -14,8 +14,10 @@ namespace Aura.Core
         public static GameManager Instance { get; private set; }
 
         [Header("UI Reference")]
-        [Tooltip("ポーズメニューのCanvasやパネル")]
+        [Tooltip("ポーズメニューのCanvasやパネル（Prefabまたはシーン上のオブジェクト）")]
         [SerializeField] private GameObject _menuUI;
+
+        private GameObject _currentMenuUI;
 
         [Header("Player")]
         [Tooltip("プレイヤーのプレハブ")]
@@ -30,6 +32,7 @@ namespace Aura.Core
         private bool _isPaused = false;
 
         public bool IsPaused => _isPaused;
+        public GameObject MenuUI => _currentMenuUI;
 
         /// <summary>
         /// 現在シーン上に存在するプレイヤーの参照
@@ -59,6 +62,7 @@ namespace Aura.Core
             {
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
+                InitializeMenuUI();
                 Actions = new InputSystem_Actions();
                 Actions.Enable();
                 ActionsChanged?.Invoke();
@@ -72,6 +76,21 @@ namespace Aura.Core
 
         }
 
+        private void InitializeMenuUI()
+        {
+            if (_menuUI == null) return;
+
+            // シーン上のオブジェクトではなくPrefabアセットが設定されている場合は、GameManagerの子として自動生成する
+            if (!_menuUI.scene.IsValid())
+            {
+                _currentMenuUI = Instantiate(_menuUI, transform);
+            }
+            else
+            {
+                _currentMenuUI = _menuUI;
+            }
+        }
+
         private void OnDestroy()
         {
             if(Instance == this)
@@ -81,6 +100,7 @@ namespace Aura.Core
                 Actions?.Dispose();
                 Actions = null;
                 ActionsChanged?.Invoke();
+                _currentMenuUI = null;
                 CurrentPlayer = null;
                 Instance = null;
             }
@@ -153,8 +173,8 @@ namespace Aura.Core
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            // ポーズ復帰がPlayer入力マップを上書きしないよう、先にポーズ解除してからプレイヤー初期化を行う
-            ResumePause();
+            // ポーズ復帰がPlayer入力マップを上書きしないよう、先に即座にポーズ解除してからプレイヤー初期化を行う
+            CompleteResumePause();
             TrySpawnPlayer();
         }
 
@@ -181,7 +201,7 @@ namespace Aura.Core
                     //ポーズ中ならInGameOptionMenuにCancel処理を委譲
                     if(InGameOptionMenu.Instance != null && InGameOptionMenu.Instance.IsOpen)
                     {
-                        InGameOptionMenu.Instance.Back();
+                        InGameOptionMenu.Instance.HandlePause();
                     }
                     else
                     {
@@ -194,11 +214,9 @@ namespace Aura.Core
         public void Pause()
         {
             if(_isPaused || Actions == null) return;
-            _resumeTimeScale = Time.timeScale;
-            _resumeCursorLock = Cursor.lockState;
-            _resumeCursorVisible = Cursor.visible;
-            _resumePlayerEnabled = Actions.Player.enabled;
-            _resumeUIEnabled = Actions.UI.enabled;
+            var menu = InGameOptionMenu.Instance;
+            if (menu != null && menu.BoundCanvas == null) return;
+            CacheResumeState();
 
             _isPaused = true;
             Time.timeScale = 0f;
@@ -208,33 +226,51 @@ namespace Aura.Core
             Actions.Player.Disable();
             Actions.UI.Enable();
 
-            if(InGameOptionMenu.Instance != null)
-            {//UI表示
-                InGameOptionMenu.Instance.OpenMenu();
-            }
+            if (_currentMenuUI != null) _currentMenuUI.SetActive(true);
+            if (menu != null) menu.OpenMenu();
+        }
+
+        private void CacheResumeState()
+        {
+            _resumeTimeScale = Time.timeScale;
+            _resumeCursorLock = Cursor.lockState;
+            _resumeCursorVisible = Cursor.visible;
+            _resumePlayerEnabled = Actions.Player.enabled;
+            _resumeUIEnabled = Actions.UI.enabled;
         }
 
         public void ResumePause()
         {
             if(!_isPaused || Actions == null) return;
+            var menu = InGameOptionMenu.Instance;
+            if (menu != null && menu.IsOpen)
+            {
+                menu.RequestClose(CompleteResumePause);
+                return;
+            }
+            CompleteResumePause();
+        }
+
+        private void CompleteResumePause()
+        {
+            if (!_isPaused || Actions == null) return;
             _isPaused = false;
             Time.timeScale = _resumeTimeScale;
             Cursor.lockState = _resumeCursorLock;
             Cursor.visible = _resumeCursorVisible;
 
-            if(_resumePlayerEnabled) Actions.Player.Enable();
+            if (_resumePlayerEnabled) Actions.Player.Enable(); else Actions.Player.Disable();
             // ステージセレクト等のUIシーンでポーズを閉じた際、UI入力が無効化されないよう元の状態を復元する
-            if(_resumeUIEnabled) Actions.UI.Enable();
-            else Actions.UI.Disable();
+            if (_resumeUIEnabled) Actions.UI.Enable(); else Actions.UI.Disable();
 
             //UIの非表示
             if(InGameOptionMenu.Instance != null && InGameOptionMenu.Instance.IsOpen)
             {
                 InGameOptionMenu.Instance.CloseMenu();
             }
-            if(_menuUI != null)
+            if (_currentMenuUI != null)
             {
-                _menuUI.SetActive(false);
+                _currentMenuUI.SetActive(false);
             }
         }
     }
