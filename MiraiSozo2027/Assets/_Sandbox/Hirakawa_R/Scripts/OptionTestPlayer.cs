@@ -1,3 +1,4 @@
+using Aura.Core;
 using UnityEngine;
 
 namespace MiraiSozo.Options

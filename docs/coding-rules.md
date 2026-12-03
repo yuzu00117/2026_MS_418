@@ -87,6 +87,34 @@ public void speed(float s) { }      // 動詞から始まっていない、引�
 | `SE_` / `BGM_` | Audio（効果音 / BGM） | `SE_Jump`, `BGM_Title` |
 | `Scene_` | Scene | `Scene_Title`, `Scene_Stage01` |
 
+### 1.5 名前空間
+
+スクリプトには必ず名前空間を付け、**`Aura.<機能名>`** の形式にしてください。
+
+- 各部分は PascalCase で書く（`Aura.Player`、`Aura.Enemy`、`Aura.UI`）
+- 機能名は、スクリプトを置く**機能別フォルダの名前と原則同じ**にする（`Scripts/Player/` に置くなら `Aura.Player`）
+
+ただし、次の場合は例外とします。
+
+| 場合 | 置き場所 | 名前空間 | 決まり |
+|---|---|---|---|
+| ゲーム中に動くスクリプト | `Scripts/Gimmick/Runtime/` | `Aura.Gimmick` | `Runtime` は名前空間に入れない |
+| Unity エディタ専用のスクリプト | `Scripts/Gimmick/Editor/` | `Aura.Gimmick.Editor` | 末尾に `.Editor` を付ける |
+| フォルダ名が Unity / C# の型名と同じ | `Scripts/Debug/` | `Aura.DebugTools` | 別の名前にする（`UnityEngine.Debug` と衝突し、`Debug.Log` がエラーになるため） |
+
+```csharp
+// ✅ 良い例（Scripts/Player/PlayerController.cs）
+namespace Aura.Player
+{
+    public class PlayerController : MonoBehaviour { }
+}
+
+// ❌ 悪い例
+public class PlayerController : MonoBehaviour { }   // 名前空間が無い
+
+namespace aura.player { }                            // PascalCase でない
+```
+
 ---
 
 ## 2. フォルダ構成
@@ -108,7 +136,7 @@ public void speed(float s) { }      // 動詞から始まっていない、引�
 
 > [!CAUTION]
 > **他メンバーのフォルダ・共有アセット・シーン・Prefab は無断で編集しないでください。**  
-> 編集が必要な場合は、**事前に宣言**（Slack 等で共有）してから作業してください。
+> 編集が必要な場合は、**事前に宣言**（Discord で共有）してから作業してください。
 
 ### 2.2 作業の流れ
 
@@ -120,6 +148,10 @@ flowchart LR
 ```
 
 > **📌 ルール**: シーンは**担当ごとに分割**し、同時編集を避けてください。
+
+> **📌 例外**: 共有物(ステージ用 Prefab など)を `_Project/` に直接用意することが目的の PR は、PR 本文にその旨を明記すれば `_Project/` へ直接追加してよいです。
+
+> **📌 例外**: 本番で使う素材(モデル・テクスチャ・マテリアル・スプライト・エフェクト・フォント・音・アニメーション)は、Sandbox を経由せず `_Project/` の該当フォルダ(`Models/` `Textures/` `Materials/` `Sprites/` `Effects/` `Fonts/` `Audio/` `Animations/`)へ直接追加してよいです。試作中・比較中など採用が決まっていない素材は `_Sandbox/<名前>/` に置いてください。
 
 ### 2.3 MiraiSozo2027/Assets/ 全体の構成
 
@@ -134,7 +166,12 @@ MiraiSozo2027/Assets/
 │   │   └── Utils/
 │   ├── Prefabs/
 │   ├── Scenes/
-│   ├── Art/
+│   ├── Models/               # 3Dモデル
+│   ├── Textures/             # 3D用テクスチャ
+│   ├── Materials/            # マテリアル
+│   ├── Sprites/              # UI画像・2D画像
+│   ├── Effects/              # エフェクト
+│   ├── Fonts/                # フォント
 │   ├── Audio/
 │   ├── Animations/
 │   └── Settings/
@@ -143,7 +180,10 @@ MiraiSozo2027/Assets/
 │   │   ├── Scripts/
 │   │   ├── Prefabs/
 │   │   ├── Scenes/
-│   │   ├── Art/
+│   │   ├── Models/
+│   │   ├── Textures/
+│   │   ├── Materials/
+│   │   ├── Sprites/
 │   │   ├── Audio/
 │   │   └── Animations/
 │   └── <名前>/               # 個人作業フォルダ(_Template を複製して作成)
@@ -157,6 +197,7 @@ MiraiSozo2027/Assets/
 
 - スクリプトは**機能別のサブフォルダ**に置く（例: `Scripts/Player/`）
 - **1ファイル1クラス**、**ファイル名＝クラス名**とする
+- 名前空間はフォルダに合わせる（→ [1.5 名前空間](#15-名前空間)）
 
 ---
 

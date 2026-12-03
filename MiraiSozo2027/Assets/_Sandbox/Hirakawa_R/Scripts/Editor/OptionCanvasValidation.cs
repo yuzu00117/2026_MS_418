@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Aura.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;

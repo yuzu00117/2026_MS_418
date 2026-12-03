@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9180384646811731259}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -41,7 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6191001033493183197}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Muzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -72,7 +72,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7474242879224775491}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Spine1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -104,7 +104,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6090318809521657583}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightForeArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -136,7 +136,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2831601572758040703}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -168,7 +168,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2122306702683344655}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -200,7 +200,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2805845730398508591}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -232,7 +232,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6309235094587784566}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftFoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -264,7 +264,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1779518131397989709}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightToe_End
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -295,7 +295,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5697019312570930751}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftToe_End
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -317,6 +317,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3358255277107729385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2431662751521383985
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3779562508528942917}
+  m_Layer: 2
+  m_Name: Feet
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3779562508528942917
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2431662751521383985}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8114588384119620780}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2467040867723270092
 GameObject:
   m_ObjectHideFlags: 0
@@ -326,7 +357,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 452906666184921863}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightUpLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -360,7 +391,7 @@ GameObject:
   - component: {fileID: 288407115917047506}
   - component: {fileID: 3483559689527714114}
   - component: {fileID: 4120551395615623928}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: GroundChecker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -427,7 +458,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4257218392683802013}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -459,7 +490,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8215300439015895848}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Spine2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -493,7 +524,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8885452421752965081}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -524,7 +555,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3276936003608362837}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Neck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -556,7 +587,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1279363364961213886}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftForeArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -588,7 +619,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1809248979091653274}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -619,7 +650,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6876939346528204271}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightToeBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -651,7 +682,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7305328299450247339}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -683,7 +714,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3254434085034653316}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -715,7 +746,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3578964737215522821}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -738,6 +769,37 @@ Transform:
   - {fileID: 1809248979091653274}
   m_Father: {fileID: 4970234536925584204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5560471028929981594
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6058487434095899072}
+  m_Layer: 2
+  m_Name: Center
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6058487434095899072
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5560471028929981594}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 6.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8114588384119620780}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5804751825615806794
 GameObject:
   m_ObjectHideFlags: 0
@@ -747,7 +809,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6233051217689502643}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftShoulder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -779,7 +841,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7972456091380391055}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightHand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -811,7 +873,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8451176360228398916}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Head
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -842,7 +904,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6093966989633477956}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftUpLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -874,7 +936,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4970234536925584204}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -906,7 +968,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1452644921235981722}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftLeg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -938,7 +1000,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1128454028601594561}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:HeadTop_End
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -969,7 +1031,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4081497387669002155}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Spine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1001,7 +1063,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3358255277107729385}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftToeBase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1033,7 +1095,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1227629051479670140}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:LeftHandIndex3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1065,7 +1127,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 446753527694009825}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightHandIndex1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1097,7 +1159,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2617660755888749634}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1129,7 +1191,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1525271700723751642}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:RightShoulder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1161,7 +1223,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4381050160742425656}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: mixamorig:Hips
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1205,6 +1267,8 @@ GameObject:
   - component: {fileID: 4837906352872215815}
   - component: {fileID: 6655375391944685074}
   - component: {fileID: 1662085989712540730}
+  - component: {fileID: -5704771431086666332}
+  - component: {fileID: 3380333724038634786}
   m_Layer: 0
   m_Name: Test_Player
   m_TagString: Untagged
@@ -1221,7 +1285,7 @@ Transform:
   m_GameObject: {fileID: 8923635859648306710}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.76346, y: 0.13, z: 1.32}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.34856898, y: 0.34856898, z: 0.34856898}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1230,6 +1294,8 @@ Transform:
   - {fileID: 288407115917047506}
   - {fileID: 8451176360228398916}
   - {fileID: 6191001033493183197}
+  - {fileID: 6058487434095899072}
+  - {fileID: 3779562508528942917}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &2773342094520737494
@@ -1274,6 +1340,8 @@ MonoBehaviour:
   _animDampTime: 0.1
   _cameraTransform: {fileID: 0}
   _groundChecker: {fileID: 4120551395615623928}
+  _adsPosition: {fileID: 0}
+  _aimPivot: {fileID: 0}
 --- !u!54 &2045787908689986872
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1343,10 +1411,31 @@ MonoBehaviour:
   _settings:
     _radius: 10
     _angleDegrees: 42
+    _adsRadius: 30
+    _adsAngleDegrees: 38.6
+    _isAdsTransitionSeamless: 1
+    _adsTransitionSeconds: 0.3
+    _adsAimDistance: 100
+    _adsAimLayers:
+      serializedVersion: 2
+      m_Bits: 4294967291
     _duration: 1
     _scanMode: 0
     _pulseInterval: 2
     _pulseHoldDuration: 3
+    _followWaveInterval: 0
+    _lightSustain:
+      _hasSustainLimit: 0
+      _sustainSeconds: 10
+      _depletionMode: 0
+      _recoveryMode: 0
+      _recoverySpeed: 1
+      _isRadiusShrinking: 0
+      _minimumRadius: 2
+      _isAngleShrinking: 0
+      _minimumAngleDegrees: 30
+    _onceStockCapacity: 1
+    _onceRechargeSeconds: 2
     _offMode: 1
     _timeMode: 0
     _occlusionMode: 0
@@ -1361,55 +1450,226 @@ MonoBehaviour:
       _revealMode: 0
       _tagName: EchoEnemy
       _color: {r: 1, g: 0, b: 0, a: 1}
-      _fillEnabled: 1
+      _isFillEnabled: 1
       _fillOcclusion: 0
       _outlineOcclusion: 0
       _originalOcclusion: 0
-      _outlineEnabled: 0
+      _isOutlineEnabled: 0
       _outlineColor: {r: 0, g: 1, b: 1, a: 1}
       _outlineWidth: 3
       _outlineHoldDuration: 0
-      _originalEnabled: 0
-      _hideOriginalOutsideEcho: 1
+      _isOriginalEnabled: 0
+      _isOriginalHiddenOutsideEcho: 1
+      _isNormalRenderingHidden: 0
+      _irradiated:
+        _fill:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _outline:
+          _isEnabled: 1
+          _isThroughWalls: 0
+          _displayScope: 0
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _original:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _color: {r: 0, g: 1, b: 1, a: 0.65}
+        _outlineColor: {r: 1, g: 1, b: 1, a: 0.5}
+        _outlineWidth: 3
+        _originalOpacity: 0.5
+      _materialization:
+        _requiredSeconds: 1
+        _interruptionMode: 0
+        _decaySpeed: 1
+        _persistenceMode: 0
+        _revertSeconds: 5
+        _isColliderDisabledWhileTransparent: 0
+      _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
       _contactResolution: 256
+      _fill:
+        _isEnabled: 1
+        _isThroughWalls: 0
+        _displayScope: 1
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _outline:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _original:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _surfaceMemoryResolution: 32
     - _isEnabled: 1
       _definition: {fileID: 0}
       _revealMode: 0
       _tagName: EchoItem
       _color: {r: 0.38614586, g: 1, b: 0.058490515, a: 1}
-      _fillEnabled: 1
+      _isFillEnabled: 1
       _fillOcclusion: 0
       _outlineOcclusion: 0
       _originalOcclusion: 0
-      _outlineEnabled: 0
+      _isOutlineEnabled: 0
       _outlineColor: {r: 0, g: 1, b: 1, a: 1}
       _outlineWidth: 3
       _outlineHoldDuration: 0
-      _originalEnabled: 0
-      _hideOriginalOutsideEcho: 1
+      _isOriginalEnabled: 0
+      _isOriginalHiddenOutsideEcho: 1
+      _isNormalRenderingHidden: 0
+      _irradiated:
+        _fill:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _outline:
+          _isEnabled: 1
+          _isThroughWalls: 0
+          _displayScope: 0
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _original:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _color: {r: 0, g: 1, b: 1, a: 0.65}
+        _outlineColor: {r: 1, g: 1, b: 1, a: 0.5}
+        _outlineWidth: 3
+        _originalOpacity: 0.5
+      _materialization:
+        _requiredSeconds: 1
+        _interruptionMode: 0
+        _decaySpeed: 1
+        _persistenceMode: 0
+        _revertSeconds: 5
+        _isColliderDisabledWhileTransparent: 0
+      _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
       _contactResolution: 256
+      _fill:
+        _isEnabled: 1
+        _isThroughWalls: 0
+        _displayScope: 1
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _outline:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _original:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _surfaceMemoryResolution: 32
     - _isEnabled: 1
       _definition: {fileID: 0}
       _revealMode: 0
       _tagName: EchoStructure
       _color: {r: 0, g: 0.60691047, b: 1, a: 1}
-      _fillEnabled: 1
+      _isFillEnabled: 1
       _fillOcclusion: 0
       _outlineOcclusion: 0
       _originalOcclusion: 0
-      _outlineEnabled: 0
+      _isOutlineEnabled: 0
       _outlineColor: {r: 0, g: 1, b: 1, a: 1}
       _outlineWidth: 3
       _outlineHoldDuration: 0
-      _originalEnabled: 0
-      _hideOriginalOutsideEcho: 1
+      _isOriginalEnabled: 0
+      _isOriginalHiddenOutsideEcho: 1
+      _isNormalRenderingHidden: 0
+      _irradiated:
+        _fill:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _outline:
+          _isEnabled: 1
+          _isThroughWalls: 0
+          _displayScope: 0
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _original:
+          _isEnabled: 0
+          _isThroughWalls: 0
+          _displayScope: 1
+          _hasPersistence: 0
+          _persistenceSeconds: 1
+          _isSeamlessTransition: 0
+        _color: {r: 0, g: 1, b: 1, a: 0.65}
+        _outlineColor: {r: 1, g: 1, b: 1, a: 0.5}
+        _outlineWidth: 3
+        _originalOpacity: 0.5
+      _materialization:
+        _requiredSeconds: 1
+        _interruptionMode: 0
+        _decaySpeed: 1
+        _persistenceMode: 0
+        _revertSeconds: 5
+        _isColliderDisabledWhileTransparent: 0
+      _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
       _contactResolution: 256
+      _fill:
+        _isEnabled: 1
+        _isThroughWalls: 0
+        _displayScope: 1
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _outline:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _original:
+        _isEnabled: 0
+        _isThroughWalls: 0
+        _displayScope: 0
+        _hasPersistence: 0
+        _persistenceSeconds: 1
+        _isSeamlessTransition: 0
+      _surfaceMemoryResolution: 32
     _shadow:
       _isEnabled: 1
       _layers:
@@ -1423,6 +1683,47 @@ MonoBehaviour:
         _definition: {fileID: 0}
         _tagName: 
         _isBlocking: 0
+  _rangeDisplay:
+    _isEnabled: 0
+    _isSurfaceVisible: 1
+    _isBoundaryVisible: 1
+    _fillColor: {r: 0.05, g: 0.7, b: 1, a: 0.09}
+    _waveColor: {r: 0.05, g: 0.9, b: 1, a: 0.85}
+    _eraseColor: {r: 1, g: 0.45, b: 0.08, a: 0.85}
+    _boundaryColor: {r: 0.1, g: 0.8, b: 1, a: 0.32}
+    _waveWidth: 0.3
+  _scanEffect:
+    _prefab: {fileID: 0}
+    _isScaledToRadius: 0
+    _baseRadius: 17
+    _isSpeedMatchedToDuration: 0
+    _baseDuration: 1.5
+    _isFacingDirection: 0
+    _isPitchFollowed: 0
+  _startEffect:
+    _prefab: {fileID: 0}
+    _isScaledToRadius: 0
+    _baseRadius: 17
+    _isSpeedMatchedToDuration: 0
+    _baseDuration: 1.5
+    _isFacingDirection: 0
+    _isPitchFollowed: 0
+  _adsScanEffect:
+    _prefab: {fileID: 0}
+    _isScaledToRadius: 0
+    _baseRadius: 17
+    _isSpeedMatchedToDuration: 0
+    _baseDuration: 1.5
+    _isFacingDirection: 0
+    _isPitchFollowed: 0
+  _adsStartEffect:
+    _prefab: {fileID: 0}
+    _isScaledToRadius: 0
+    _baseRadius: 17
+    _isSpeedMatchedToDuration: 0
+    _baseDuration: 1.5
+    _isFacingDirection: 0
+    _isPitchFollowed: 0
   _isGizmoVisible: 1
   _onStateChanged:
     m_PersistentCalls:
@@ -1462,10 +1763,12 @@ MonoBehaviour:
   _maxRaycastDistance: 20
   _grabbableLayer:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 179
   _currentDistance: 6
   _minDistance: 2
   _maxDistance: 15
+  _marginPlayerWidth: 1.2
+  _marginPlayerHeight: 4
   _wheelStep: 0.2
   _controllerSpeed: 8
   _baseFollowSpeed: 15
@@ -1476,6 +1779,8 @@ MonoBehaviour:
   _lockColor: {r: 0.1695311, g: 1, b: 0, a: 1}
   _cameraTransform: {fileID: 0}
   _targetHeadTransform: {fileID: 8451176360228398916}
+  _playerCenter: {fileID: 6058487434095899072}
+  _playerFeet: {fileID: 3779562508528942917}
 --- !u!120 &4837906352872215815
 LineRenderer:
   serializedVersion: 3
@@ -1606,10 +1911,11 @@ MonoBehaviour:
   _isFiringOnStart: 0
   _fireShape: 0
   _fanRange: 6
-  _fanHalfAngle: 40
-  _fanRingCount: 8
-  _fanRingFadeStart: 0.6
-  _fanRingFarWidthScale: 2
+  _fanHalfAngle: 20
+  _fanCooldownSeconds: 0.12
+  _fanShotSeconds: 1
+  _fanShotSpeed: 4
+  _isFanAutoRepeat: 1
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
   _ignoreRoot: {fileID: 8114588384119620780}
@@ -1619,7 +1925,6 @@ MonoBehaviour:
   _triggerInteraction: 1
   _radius: 0.1
   _maxReflections: 8
-  _lineMaterial: {fileID: 0}
   _pointSpacing: 0.1
   _bendMode: 1
   _bendRange: 3
@@ -1648,6 +1953,37 @@ MonoBehaviour:
   _energyPerSecond: 1
   _range: 25
   _isBendable: 1
+--- !u!114 &-5704771431086666332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0e25dcdffd9b6741b364116d70c7aa0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player
+  _maxHp: 3
+  _currentHp: 0
+  _invincibleTime: 0.5
+--- !u!114 &3380333724038634786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &8978512811936796963
 GameObject:
   m_ObjectHideFlags: 0
@@ -1658,8 +1994,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4966742196512038857}
   - component: {fileID: 271922240208463577}
-  m_Layer: 0
-  m_Name: Cube
+  m_Layer: 2
+  m_Name: Human
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1705,7 +2041,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -876546973899608171, guid: 1b0911110c48fc047b9d0c5678322118, type: 3}
+  - {fileID: 2100000, guid: 2463d829260ed5e40bce025fa0208fba, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

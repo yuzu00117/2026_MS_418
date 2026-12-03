@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Echo.Echolocation
+namespace Aura.Echolocation
 {
     /// <summary>Universal Renderer Dataに追加するエコー描画Feature。</summary>
     public sealed class EchoUrpRendererFeature : ScriptableRendererFeature
@@ -56,7 +56,7 @@ namespace Echo.Echolocation
             var controller = EchoController.GetForCamera(data.cameraData.camera);
             if (!controller)
                 return;
-            if (_rangeMaterial && controller.TryGetComponent<EchoRangeDisplay>(out var display) && display.isActiveAndEnabled)
+            if (_rangeMaterial && controller.RangeDisplay.IsEnabled)
             {
                 _rangePass.ConfigureInput(ScriptableRenderPassInput.Depth);
                 renderer.EnqueuePass(_rangePass);

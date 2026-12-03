@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Aura.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -186,6 +187,8 @@ namespace MiraiSozo.Options
             // 初めて開いたときに音の読み込みで遅れないよう、接続時に準備しておく。
             GetSound();
             OptionInputMode.Attach(_overlay, GetActivePanel, () => IsRebinding || IsSwapPending);
+            // パッド操作で選択中の項目が分かるように枠を出す（プレハブに保存済みのUIにも効くよう実行時に付ける）
+            if (_overlay.GetComponent<OptionSelectionHighlight>() == null) _overlay.AddComponent<OptionSelectionHighlight>();
             return true;
         }
 
