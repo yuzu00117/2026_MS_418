@@ -14,6 +14,14 @@ namespace Aura.Title
         // 普段の灰色の帯（選択中は非表示）。
         [SerializeField] private Graphic _normalVisual;
 
+        // 選択中に色と大きさを変える文字（未設定なら変えない）。
+        [SerializeField] private Graphic _label;
+
+        // 文字の色（非選択／選択中）と、選択中の拡大率。
+        [SerializeField] private Color _labelNormalColor = Color.white;
+        [SerializeField] private Color _labelSelectedColor = Color.white;
+        [SerializeField] private float _labelSelectedScale = 1f;
+
         // 選択されたときに選択中の見た目にする。
         public void OnSelect(BaseEventData eventData)
         {
@@ -55,6 +63,11 @@ namespace Aura.Title
         {
             if (_selectedVisual != null) _selectedVisual.SetActive(selected);
             if (_normalVisual != null) _normalVisual.enabled = !selected;
+            if (_label != null)
+            {
+                _label.color = selected ? _labelSelectedColor : _labelNormalColor;
+                _label.rectTransform.localScale = Vector3.one * (selected ? _labelSelectedScale : 1f);
+            }
         }
     }
 }
