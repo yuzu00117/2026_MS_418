@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_Skyblue
+  m_Name: M_Blue
   m_Shader: {fileID: 4800000, guid: ffa892f94ca323d482ed631ed4ac686a, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
