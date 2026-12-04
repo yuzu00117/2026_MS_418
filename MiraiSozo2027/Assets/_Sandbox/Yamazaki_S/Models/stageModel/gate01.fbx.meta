@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 00d92a4f64842eb4c9fc20833e111789
+guid: 0fca1b566ab750f4690328d9fcc87e3d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -7,8 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: openPBR_shader1
-    second: {fileID: 2100000, guid: 3e557a3d9513a4140ac9c8a0f8a7d918, type: 2}
+      name: Gray
+    second: {fileID: 2100000, guid: 11708aa4e098fbb4e996dcf0b9a8fc8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gray10
+    second: {fileID: 2100000, guid: 11708aa4e098fbb4e996dcf0b9a8fc8f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gray20
+    second: {fileID: 2100000, guid: 431a194dbe58de341bff8b5adb303656, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -39,7 +49,7 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 100
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -102,7 +112,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 100
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0
