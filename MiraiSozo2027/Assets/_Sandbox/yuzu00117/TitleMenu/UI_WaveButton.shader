@@ -6,7 +6,7 @@ Shader "MS/UI/WaveButton"
         _ColorLeft ("Color Left", Color) = (0.0784314, 0.1019608, 0.2901961, 1)
         _ColorRight ("Color Right", Color) = (0.2901961, 0.1215686, 0.4313726, 1)
         _LineColor ("Line Color", Color) = (0.3098039, 0.9098039, 1, 1)
-        _LineCount ("Line Count", Range(0, 12)) = 5
+        _LineCount ("Line Count", Range(0, 12)) = 6
         _LineWidth ("Line Width", Range(0.001, 0.1)) = 0.008
         _GlowWidth ("Glow Width", Range(0.001, 0.3)) = 0.04
         _GlowStrength ("Glow Strength", Range(0, 2)) = 0.6
@@ -16,6 +16,9 @@ Shader "MS/UI/WaveButton"
         _PhaseStep ("Phase Step", Range(0, 3)) = 0.6
         _Spread ("Spread", Range(0, 0.2)) = 0.035
         _EdgeFade ("Edge Fade", Range(0, 0.5)) = 0.15
+        _BgEdgeFade ("Background Edge Fade", Range(0, 0.5)) = 0.2
+        _Randomness ("Randomness", Range(0, 1)) = 0.7
+        _Seed ("Seed", Float) = 0
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -102,6 +105,9 @@ Shader "MS/UI/WaveButton"
             float _PhaseStep;
             float _Spread;
             float _EdgeFade;
+            float _BgEdgeFade;
+            float _Randomness;
+            float _Seed;
 
             v2f vert(appdata_t v)
             {
@@ -120,31 +126,52 @@ Shader "MS/UI/WaveButton"
                 float2 uv = IN.texcoord;
 
                 float3 background = lerp(_ColorLeft.rgb, _ColorRight.rgb, uv.x);
+                float backgroundAlpha = lerp(_ColorLeft.a, _ColorRight.a, uv.x);
 
                 float edgeWidth = max(_EdgeFade, 1e-4);
                 float edge = smoothstep(0.0, edgeWidth, uv.x) * smoothstep(0.0, edgeWidth, 1.0 - uv.x);
 
+                float bgEdgeWidth = max(_BgEdgeFade, 1e-4);
+                float bgEdge = smoothstep(0.0, bgEdgeWidth, uv.x) * smoothstep(0.0, bgEdgeWidth, 1.0 - uv.x);
+
                 int lineCount = (int)round(_LineCount);
+                float R = _Randomness;
+                float t = _Time.y;
                 float3 lineAccum = 0.0;
                 for (int i = 0; i < 12; i++)
                 {
                     if (i >= lineCount) break;
 
-                    float amplitude = _Amplitude * (1.0 + 0.3 * sin(i * 1.7));
-                    float y = 0.5
-                        + amplitude * sin(uv.x * _Frequency * 6.2832 + _Time.y * _Speed + i * _PhaseStep)
-                        + (i - (lineCount - 1) * 0.5) * _Spread;
+                    float h1 = frac(sin((i + 1) * 12.9898 + 1 * 78.233 + _Seed) * 43758.5453);
+                    float h2 = frac(sin((i + 1) * 12.9898 + 2 * 78.233 + _Seed) * 43758.5453);
+                    float h3 = frac(sin((i + 1) * 12.9898 + 3 * 78.233 + _Seed) * 43758.5453);
+                    float h4 = frac(sin((i + 1) * 12.9898 + 4 * 78.233 + _Seed) * 43758.5453);
+                    float h5 = frac(sin((i + 1) * 12.9898 + 5 * 78.233 + _Seed) * 43758.5453);
+                    float h6 = frac(sin((i + 1) * 12.9898 + 6 * 78.233 + _Seed) * 43758.5453);
+
+                    float freq = _Frequency * (1.0 + R * (h1 - 0.5) * 1.2);
+                    float speed = _Speed * (1.0 + R * (h2 - 0.5) * 1.5);
+                    float phase = i * _PhaseStep + R * h3 * 6.2832;
+                    float amplitude = _Amplitude * lerp(1.0, 0.5 + h4, R);
+                    float offset = (i - (lineCount - 1) * 0.5) * _Spread + R * (h5 - 0.5) * 0.25;
+
+                    float y = 0.5 + offset
+                        + amplitude * sin(uv.x * freq * 6.2832 + t * speed + phase)
+                        + amplitude * 0.5 * R * sin(uv.x * freq * 2.37 * 6.2832 - t * speed * 1.3 + h6 * 6.2832);
 
                     float d = abs(uv.y - y);
                     float core = 1.0 - smoothstep(0.0, _LineWidth, d);
                     float glow = exp(-d / max(_GlowWidth, 1e-4)) * _GlowStrength;
 
-                    lineAccum += _LineColor.rgb * (core + glow);
+                    lineAccum += _LineColor.rgb * (core + glow) * lerp(1.0, 0.5 + 0.5 * h6, R);
                 }
                 lineAccum *= edge;
 
+                float lineLum = max(lineAccum.r, max(lineAccum.g, lineAccum.b));
+                float finalAlpha = saturate(backgroundAlpha + lineLum) * bgEdge;
+
                 float3 rgb = background + lineAccum;
-                half4 color = half4(rgb, 1.0);
+                half4 color = half4(rgb, finalAlpha);
                 color *= IN.color;
 
                 #ifdef UNITY_UI_CLIP_RECT

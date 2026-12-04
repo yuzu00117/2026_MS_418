@@ -30,14 +30,17 @@ Material:
     m_Ints: []
     m_Floats:
     - _Amplitude: 0.12
+    - _BgEdgeFade: 0.2
     - _ColorMask: 15
     - _EdgeFade: 0.15
     - _Frequency: 1.2
     - _GlowStrength: 0.6
     - _GlowWidth: 0.04
-    - _LineCount: 5
+    - _LineCount: 6
     - _LineWidth: 0.008
     - _PhaseStep: 0.6
+    - _Randomness: 0.7
+    - _Seed: 0
     - _Speed: 0.6
     - _Spread: 0.035
     - _Stencil: 0
