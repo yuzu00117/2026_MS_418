@@ -30764,9 +30764,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow.SceneTransitionButton
   _target:
-    _sceneAsset: {fileID: 102900000, guid: 5c66c01ba0a757a4dae0e1c1a2998dec, type: 3}
-    _scenePath: Assets/_Sandbox/Aoki_K/Scenes/StageSelect.unity
-    _sceneName: StageSelect
+    _sceneAsset: {fileID: 102900000, guid: 62a77f98928139c40a12c55f3e511dc8, type: 3}
+    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_BetaStage.unity
+    _sceneName: Scene_BetaStage
 --- !u!1001 &388342297
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -56910,9 +56910,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow.SceneTransitionButton
   _target:
-    _sceneAsset: {fileID: 102900000, guid: 5c66c01ba0a757a4dae0e1c1a2998dec, type: 3}
-    _scenePath: Assets/_Sandbox/Aoki_K/Scenes/StageSelect.unity
-    _sceneName: StageSelect
+    _sceneAsset: {fileID: 102900000, guid: 62a77f98928139c40a12c55f3e511dc8, type: 3}
+    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_BetaStage.unity
+    _sceneName: Scene_BetaStage
 --- !u!1001 &667121848
 PrefabInstance:
   m_ObjectHideFlags: 0
