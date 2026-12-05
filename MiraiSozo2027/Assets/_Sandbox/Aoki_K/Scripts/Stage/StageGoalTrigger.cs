@@ -20,7 +20,7 @@ namespace Aura.Stage
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!_clearOnPlayerEnter || _hasTriggered || other == null) return;
+            if (!_clearOnPlayerEnter || _hasTriggered || other == null || !enabled) return;
 
             if (other.GetComponentInParent<Player>() == null && !other.CompareTag("Player"))
             {

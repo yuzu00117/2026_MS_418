@@ -18,7 +18,7 @@ namespace Aura.Collectibles
         [SerializeField, Min(0)] private int _slotIndex = 0;
 
         [Header("Visuals")]
-        [Tooltip("未取得時に表示する通常モデル（未指定時は自身の見た目を使用）")]
+        [Tooltip("未取得時に表示する通常モデル（子オブジェクトを指定・必須）")]
         [SerializeField] private GameObject _normalVisual;
 
         [Tooltip("過去クリアで獲得済みの際に再訪時表示するゴースト見た目（半透明モデル等・任意）")]
@@ -63,6 +63,11 @@ namespace Aura.Collectibles
             if (_motionRoot == null)
             {
                 _motionRoot = transform;
+            }
+
+            if (_normalVisual == null)
+            {
+                Debug.LogWarning($"{nameof(StageCollectible)}: _normalVisual が設定されていません。", this);
             }
 
             _baseLocalPosition = _motionRoot.localPosition;
@@ -161,17 +166,6 @@ namespace Aura.Collectibles
             if (_alreadySavedVisual != null)
             {
                 _alreadySavedVisual.SetActive(showSavedGhost);
-            }
-
-            // 専用の子ビジュアルが未指定の場合は自身の Renderer を直接切り替える
-            if (_normalVisual == null && _alreadySavedVisual == null)
-            {
-                bool showAny = showNormal || showSavedGhost;
-                Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-                for (int i = 0; i < renderers.Length; i++)
-                {
-                    renderers[i].enabled = showAny;
-                }
             }
         }
     }
