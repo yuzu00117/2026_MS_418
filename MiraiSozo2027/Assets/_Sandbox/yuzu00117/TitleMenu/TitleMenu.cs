@@ -32,7 +32,7 @@ namespace Aura.Title
         {
             if (InGameOptionMenu.Instance == null)
             {
-                Debug.LogWarning("設定画面(PF_InGameOptions)がシーンにありません。");
+                Debug.LogWarning("設定画面がありません。シーンに PF_GameManager を置いてください。");
                 return;
             }
 
