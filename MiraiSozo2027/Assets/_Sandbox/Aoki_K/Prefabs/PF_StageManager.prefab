@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1845804353130847594
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6905163291811637118}
+  - component: {fileID: 3602084838580582091}
+  m_Layer: 0
+  m_Name: PF_StageManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6905163291811637118
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845804353130847594}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3602084838580582091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845804353130847594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242e29448ca0c3e40895fa0a00c6114d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Stage.StageManager
+  _stageData: {fileID: 0}
+  _collectibles: []
+  _retentionSettings:
+    _keepOnDeath: 1
+    _resetOnStageExit: 1
+  _resultUIPrefab: {fileID: 9124747024084964938, guid: 35b4853014d4cac4a8ff4a335a00185a, type: 3}
+  _resultShowDelay: 0
+  _stageSelectScene:
+    _sceneAsset: {fileID: 102900000, guid: 5c66c01ba0a757a4dae0e1c1a2998dec, type: 3}
+    _scenePath: Assets/_Sandbox/Aoki_K/Scenes/StageSelect.unity
+    _sceneName: StageSelect
+  _nextStageScene:
+    _sceneAsset: {fileID: 0}
+    _scenePath: 
+    _sceneName: 
+  _onStageCleared:
+    m_PersistentCalls:
+      m_Calls: []
