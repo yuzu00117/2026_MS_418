@@ -20,6 +20,11 @@ namespace Aura.Entities
         /// </summary>
         public event Action<int, int> OnHpChanged;
 
+        /// <summary>
+        /// イベント：HPが0になって死亡したときに呼び出される
+        /// </summary>
+        public event Action OnDied;
+
         protected bool _isInvincible = false;
         public bool IsInvincible => _isInvincible;
 
@@ -62,6 +67,7 @@ namespace Aura.Entities
             if (_currentHp <= 0)
             {
                 IsDead = true;
+                OnDied?.Invoke();
                 OnDeath();
             }
             else if (_invincibleTime > 0f)
@@ -85,6 +91,7 @@ namespace Aura.Entities
             OnHpChanged?.Invoke(_currentHp, _maxHp);
             OnDamaged(fatalDamage);
             IsDead = true;
+            OnDied?.Invoke();
             OnDeath();
         }
 

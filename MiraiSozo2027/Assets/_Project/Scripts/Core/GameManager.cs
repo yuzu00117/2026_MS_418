@@ -72,6 +72,10 @@ namespace Aura.Core
 
         private void Awake()
         {
+            // PF_GameManager の子に PlayerStart が置かれているシーンで、
+            // DontDestroyOnLoad への連れ去りや重複破棄時の道連れ消滅を防ぐため先にシーンルートへ切り離す
+            DetachChildPlayerStarts();
+
             if (Instance == null)
             {
                 Instance = this;
@@ -88,6 +92,15 @@ namespace Aura.Core
                 return;
             }
 
+        }
+
+        private void DetachChildPlayerStarts()
+        {
+            PlayerStart[] childStarts = GetComponentsInChildren<PlayerStart>(true);
+            for (int i = 0; i < childStarts.Length; i++)
+            {
+                childStarts[i].transform.SetParent(null, true);
+            }
         }
 
         private void InitializeMenuUI()
@@ -152,40 +165,71 @@ namespace Aura.Core
             _pauseBlockers.RemoveWhere(b => b == null || (b is UnityEngine.Object unityObj && unityObj == null));
         }
 
-        private void TrySpawnPlayer()
+        private void TrySpawnPlayer(Scene targetScene)
         {
-            // 1. すでにシーン内にPlayerが配置されている場合はそれを取得して通知（重複スポーン防止＆テストシーン対応）
+            // 対象シーン以外の参照が残っていた場合はリセット
+            if (CurrentPlayer != null && CurrentPlayer.gameObject.scene != targetScene)
+            {
+                CurrentPlayer = null;
+            }
+
+            // 1. 対象シーン内にすでにPlayerが配置されている場合はそれを取得して通知（重複スポーン防止＆テストシーン対応）
             if (CurrentPlayer == null)
             {
-                CurrentPlayer = FindFirstObjectByType<Player>();
+                CurrentPlayer = FindPlayerInScene(targetScene);
             }
             if (CurrentPlayer != null)
             {
                 EnableGameplayInput();
-                TrySpawnPlayerUI();
+                TrySpawnPlayerUI(targetScene);
                 OnPlayerSpawned?.Invoke(CurrentPlayer);
                 return;
             }
 
-            // 2. プレイヤースタートを検索して新規スポーン
-            var starts = GameObject.FindObjectsByType<PlayerStart>(FindObjectsSortMode.None);
-            if(starts.Length == 0) return;
+            // 2. 対象シーン内のプレイヤースタートを検索して新規スポーン（DontDestroyOnLoad 等は除外）
+            PlayerStart firstStart = FindPlayerStartInScene(targetScene);
+            if (firstStart == null) return;
 
-            if(_playerPrefab == null)
+            if (_playerPrefab == null)
             {
                 Debug.LogError("PlayerPrefabが設定されていません");
                 return;
             }
 
-            PlayerStart firstStart = starts[0];
             GameObject playerObj = Instantiate(_playerPrefab, firstStart.transform.position, firstStart.transform.rotation);
             if (playerObj.TryGetComponent(out Player player))
             {
                 CurrentPlayer = player;
                 EnableGameplayInput();
-                TrySpawnPlayerUI();
+                TrySpawnPlayerUI(targetScene);
                 OnPlayerSpawned?.Invoke(player);
             }
+        }
+
+        private static Player FindPlayerInScene(Scene targetScene)
+        {
+            Player[] players = FindObjectsByType<Player>(FindObjectsSortMode.None);
+            for (int i = 0; i < players.Length; i++)
+            {
+                if (players[i] != null && players[i].gameObject.scene == targetScene)
+                {
+                    return players[i];
+                }
+            }
+            return null;
+        }
+
+        private static PlayerStart FindPlayerStartInScene(Scene targetScene)
+        {
+            PlayerStart[] starts = FindObjectsByType<PlayerStart>(FindObjectsSortMode.None);
+            for (int i = 0; i < starts.Length; i++)
+            {
+                if (starts[i] != null && starts[i].gameObject.scene == targetScene)
+                {
+                    return starts[i];
+                }
+            }
+            return null;
         }
 
         private void EnableGameplayInput()
@@ -196,16 +240,24 @@ namespace Aura.Core
             Actions.Player.Enable();
         }
 
-        private void TrySpawnPlayerUI()
+        private void TrySpawnPlayerUI(Scene targetScene)
         {
-            // すでに生成済み、またはシーン内に直接配置されている場合は重複生成しない
+            if (_currentPlayerUI != null && _currentPlayerUI.scene != targetScene)
+            {
+                _currentPlayerUI = null;
+            }
+
+            // すでに生成済み、または対象シーン内に直接配置されている場合は重複生成しない
             if (_currentPlayerUI != null) return;
 
-            PlayerLifeUI existingUI = FindFirstObjectByType<PlayerLifeUI>();
-            if (existingUI != null)
+            PlayerLifeUI[] existingUIs = FindObjectsByType<PlayerLifeUI>(FindObjectsSortMode.None);
+            for (int i = 0; i < existingUIs.Length; i++)
             {
-                _currentPlayerUI = existingUI.transform.root.gameObject;
-                return;
+                if (existingUIs[i] != null && existingUIs[i].gameObject.scene == targetScene)
+                {
+                    _currentPlayerUI = existingUIs[i].transform.root.gameObject;
+                    return;
+                }
             }
 
             if (_playerUI == null)
@@ -222,13 +274,13 @@ namespace Aura.Core
             CleanupDestroyedPauseBlockers();
             // ポーズ復帰がPlayer入力マップを上書きしないよう、先に即座にポーズ解除してからプレイヤー初期化を行う
             CompleteResumePause();
-            TrySpawnPlayer();
+            TrySpawnPlayer(scene);
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            TrySpawnPlayer();
+            TrySpawnPlayer(SceneManager.GetActiveScene());
         }
 
         // Update is called once per frame
