@@ -89,5 +89,28 @@ namespace Aura.Echolocation.Tests
                 Object.DestroyImmediate(target); Object.DestroyImmediate(material);
             }
         }
+
+        [Test]
+        public void CopiedTagSettingsMatchAndPointToTheCopy()
+        {
+            var source = ScriptableObject.CreateInstance<EchoTagDefinition>();
+            var copy = ScriptableObject.CreateInstance<EchoTagDefinition>();
+            try
+            {
+                source.Settings.Color = Color.red;
+                source.Settings.Materialization.IsColliderEnabledWhileIrradiated = false;
+                source.IsBlocking = false;
+                EchoTagAssetUtility.CopySettings(source, copy);
+                Assert.That(copy.Settings.Color, Is.EqualTo(Color.red));
+                Assert.That(copy.Settings.Materialization.IsColliderEnabledWhileIrradiated, Is.False);
+                Assert.That(copy.IsBlocking, Is.False);
+                Assert.That(copy.Settings.Definition, Is.SameAs(copy), "設定の所属タグは写し先を指す");
+                Assert.That(EchoTagAssetUtility.HasSameSettings(source, copy), Is.True, "所属タグの違いは変更として扱わない");
+                copy.Settings.OutlineWidth = 9;
+                Assert.That(EchoTagAssetUtility.HasSameSettings(source, copy), Is.False);
+                Assert.That(source.Settings.OutlineWidth, Is.Not.EqualTo(9), "写した後は別々に変えられる");
+            }
+            finally { Object.DestroyImmediate(source); Object.DestroyImmediate(copy); }
+        }
     }
 }
