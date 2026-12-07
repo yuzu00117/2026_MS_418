@@ -62,7 +62,8 @@ namespace Aura.Title
         private void SetSelected(bool selected)
         {
             if (_selectedVisual != null) _selectedVisual.SetActive(selected);
-            if (_normalVisual != null) _normalVisual.enabled = !selected;
+            // 無効にするとマウスのクリックを受け取れなくなるので、透明にして隠す。
+            if (_normalVisual != null) _normalVisual.canvasRenderer.SetAlpha(selected ? 0f : 1f);
             if (_label != null)
             {
                 _label.color = selected ? _labelSelectedColor : _labelNormalColor;
