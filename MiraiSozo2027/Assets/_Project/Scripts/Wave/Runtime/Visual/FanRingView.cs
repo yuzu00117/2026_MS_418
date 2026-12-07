@@ -8,6 +8,8 @@ namespace Aura.Wave
     /// 先頭の輪は波面と同じ位置を進むので、輪の先頭が届いた物に波が渡って見える
     /// WaveEmitter と同じ GameObject に付ける。今の既定の見た目は泡の輪（ConeRingView）なので、この見た目にしたいときは付けておく
     /// 色・太さは、波の種類（WaveType）から読む。前の 1 発の輪が残っている間に次を撃つと、両方の輪が出る
+    /// 撃ち手についていく 1 発（FanShotInfo.IsFollowing）は、WaveEmitter が LateUpdate で書き直した撃ち手の位置と向きを読むので、その後に描く
+    [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public sealed class FanRingView : MonoBehaviour, IFanWaveView
     {

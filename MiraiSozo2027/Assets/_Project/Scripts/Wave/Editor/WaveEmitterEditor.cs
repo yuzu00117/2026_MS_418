@@ -78,6 +78,7 @@ namespace Aura.Wave.Editor
             "_fanNarrowSeconds",
             "_fanNarrowedHalfAngle",
             "_fanNarrowedRange",
+            "_isFanFollowingShooter",
         };
 
         /// @brief 「長押しでしぼむ」がオンのときだけ出す項目

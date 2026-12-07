@@ -740,10 +740,11 @@ MonoBehaviour:
   _fanShotSpeed: 4
   _isFanAutoRepeat: 1
   _isFanNarrowingOnHold: 1
-  _fanNarrowDelaySeconds: 2
-  _fanNarrowSeconds: 2
-  _fanNarrowedHalfAngle: 5
-  _fanNarrowedRange: 15
+  _fanNarrowDelaySeconds: 1
+  _fanNarrowSeconds: 1
+  _fanNarrowedHalfAngle: 1
+  _fanNarrowedRange: 12
+  _isFanFollowingShooter: 1
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
   _ignoreRoot: {fileID: 8114588384119620780}

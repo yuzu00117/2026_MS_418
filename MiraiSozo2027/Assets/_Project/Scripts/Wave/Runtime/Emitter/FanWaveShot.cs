@@ -26,6 +26,9 @@ namespace Aura.Wave
         /// @brief この 1 発で、もう波を渡した受け手。同じ受け手には 1 発で 1 回だけ渡す
         public HashSet<ReactionTrigger> DeliveredTriggers { get; } = new HashSet<ReactionTrigger>();
 
+        /// @brief 撃ち手についていく 1 発で、もう波面が届いた物（毎フレーム当たる物を集め直すので、同じ物に 2 回渡さないため）
+        public HashSet<Collider> DeliveredColliders { get; } = new HashSet<Collider>();
+
         /// @brief まだ波面が届いていない当たりがあるか
         public bool HasPendingHits => _nextHitIndex < _pendingHits.Count;
 
@@ -39,6 +42,7 @@ namespace Aura.Wave
             _pendingHits.Clear();
             _nextHitIndex = 0;
             DeliveredTriggers.Clear();
+            DeliveredColliders.Clear();
             IsActive = true;
         }
 
@@ -77,6 +81,7 @@ namespace Aura.Wave
             _pendingHits.Clear();
             _nextHitIndex = 0;
             DeliveredTriggers.Clear();
+            DeliveredColliders.Clear();
         }
     }
 }
