@@ -86,7 +86,8 @@ namespace Aura.Echolocation.Editor
         {
             var liveObjects = new List<string>();
             foreach (var target in StageUtility.GetCurrentStageHandle().FindComponentsOfType<EchoTarget>())
-                if (target.OwnDefinition == tag && !excluded.Contains(target)) liveObjects.Add(target.name);
+                // 実行時と同じく、専用タグが未設定なら旧EchoTagの指定を使う物体も、このタグを使っているものとして数える。
+                if (target.Definition == tag && !excluded.Contains(target)) liveObjects.Add(target.name);
 
             // 今開いているシーン・プレハブは保存前の状態を上で数えたため、ファイルの検索からは外す。
             var skippedPaths = new HashSet<string>();
