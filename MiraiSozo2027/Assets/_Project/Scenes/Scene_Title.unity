@@ -96454,6 +96454,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -8373235287848267281, guid: c8b3915861a55de4399092bfdebd9d45, type: 3}
+      propertyPath: _showTestHud
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8373235287848267281, guid: c8b3915861a55de4399092bfdebd9d45, type: 3}
+      propertyPath: _titleScene._scenePath
+      value: Assets/_Project/Scenes/Scene_Title.unity
+      objectReference: {fileID: 0}
+    - target: {fileID: -8373235287848267281, guid: c8b3915861a55de4399092bfdebd9d45, type: 3}
+      propertyPath: _titleScene._sceneAsset
+      value: 
+      objectReference: {fileID: 102900000, guid: d6a4a262ecd28c146ab89523841d063c, type: 3}
     - target: {fileID: 3650338683888273735, guid: c8b3915861a55de4399092bfdebd9d45, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
