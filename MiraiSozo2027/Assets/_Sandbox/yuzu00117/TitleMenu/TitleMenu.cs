@@ -11,6 +11,13 @@ namespace Aura.Title
         // 最初に選ぶボタン。
         [SerializeField] private Selectable _firstSelected;
 
+        // 本編で隠したカーソルを表示する。GameManager がシーン読み込み時にカーソルを戻すので、その後の Start で行う。
+        private void Start()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
         // 何も選択されていないとき、最初のボタンを選び直す。
         private void Update()
         {
