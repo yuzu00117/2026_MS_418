@@ -732,7 +732,7 @@ MonoBehaviour:
   _sourceIndex: 0
   _sourceKind: 3
   _isFiringOnStart: 0
-  _fireShape: 0
+  _fireShape: 1
   _fanRange: 6
   _fanHalfAngle: 20
   _fanCooldownSeconds: 0.12
