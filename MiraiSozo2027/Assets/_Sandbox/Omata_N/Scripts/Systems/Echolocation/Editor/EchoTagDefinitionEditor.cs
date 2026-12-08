@@ -73,7 +73,18 @@ namespace Aura.Echolocation.Editor
             var persistence = (EchoMaterializedPersistenceMode)serializedObject.FindProperty(MaterializationPath + "._persistenceMode").enumValueIndex;
             if (persistence == EchoMaterializedPersistenceMode.RevertAfterIdle)
                 DrawField(MaterializationPath + "._revertSeconds", "透明に戻るまでの時間（秒）");
-            DrawField(MaterializationPath + "._isColliderDisabledWhileTransparent", "透明な間は当たり判定を無効にする");
+            EditorGUILayout.EndVertical();
+            DrawColliderStates();
+        }
+
+        private void DrawColliderStates()
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField("当たり判定", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("チェックした状態のときだけ、自身と子の Collider が有効になります。子の EchoTarget が持つ Collider は対象外です。", MessageType.None);
+            DrawField(MaterializationPath + "._isColliderEnabledWhileTransparent", "透明な時に当たる");
+            DrawField(MaterializationPath + "._isColliderEnabledWhileIrradiated", "スキャン中（照射中）の時に当たる");
+            DrawField(MaterializationPath + "._isColliderEnabledWhileMaterialized", "実体化している時に当たる");
             EditorGUILayout.EndVertical();
         }
 

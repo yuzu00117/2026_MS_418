@@ -237,5 +237,50 @@ namespace Aura.Echolocation.Tests
             Assert.That(original.Irradiated.Fill.IsEnabled, Is.False);
             Assert.That(original.Materialization.RequiredSeconds, Is.Not.EqualTo(9));
         }
+
+        [Test]
+        public void CollidersAreEnabledInEveryStateByDefault()
+        {
+            var settings = new EchoMaterializationSettings();
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Transparent), Is.True);
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Irradiated), Is.True);
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Materialized), Is.True);
+        }
+
+        [Test]
+        public void ColliderSettingIsChosenPerState()
+        {
+            var settings = new EchoMaterializationSettings
+            {
+                IsColliderEnabledWhileTransparent = false,
+                IsColliderEnabledWhileIrradiated = true,
+                IsColliderEnabledWhileMaterialized = false
+            };
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Transparent), Is.False);
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Irradiated), Is.True);
+            Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Materialized), Is.False);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void LegacyColliderFlagKeepsTheSameBehaviour(bool wasDisabledWhileTransparent, bool isEnabledBeforeMaterialized)
+        {
+            var definition = ScriptableObject.CreateInstance<EchoTagDefinition>();
+            var restored = ScriptableObject.CreateInstance<EchoTagDefinition>();
+            try
+            {
+                // 状態ごとの設定に分ける前のアセットを再現する。新しい項目は存在しない。
+                var json = JsonUtility.ToJson(definition);
+                json = Regex.Replace(json, "\"_isColliderEnabledWhile(Transparent|Irradiated|Materialized)\":(true|false),?", "");
+                json = json.Replace("\"_isColliderDisabledWhileTransparent\":false", $"\"_isColliderDisabledWhileTransparent\":{(wasDisabledWhileTransparent ? "true" : "false")}");
+                JsonUtility.FromJsonOverwrite(json, restored);
+                var settings = restored.Settings.Materialization;
+                Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Transparent), Is.EqualTo(isEnabledBeforeMaterialized));
+                Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Irradiated), Is.EqualTo(isEnabledBeforeMaterialized));
+                Assert.That(settings.IsColliderEnabled(EchoMaterializationState.Materialized), Is.True, "実体化した後は前から当たっていた");
+                StringAssert.Contains("\"_isColliderDisabledWhileTransparent\":false", JsonUtility.ToJson(restored), "移した後は旧項目を使わない");
+            }
+            finally { Object.DestroyImmediate(definition); Object.DestroyImmediate(restored); }
+        }
     }
 }
