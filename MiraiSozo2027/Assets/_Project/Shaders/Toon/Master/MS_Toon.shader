@@ -12,10 +12,11 @@
 //   ワールド空間で法線方向に押し出すだけの単純な方式。太さはワールド上の長さで、遠いほど細く見える(拡大率には影響されない)。
 //   押し出し方向は自動で選ぶ: 焼き込みスムース法線(UV3, ToonSmoothNormalBaker)があればそれ、無ければモデル中心からの向き。
 // - オブジェクト下側ほど暗くする高さグラデーション(Gradient 項目)を持つ。
-// - 透過は「スクリプトから一時的に半透明にする」用途だけ対応する(例: CameraBehavior の近距離フェード)。
+// - Base Color の A を 255 未満にすると、MSToonShaderGUI が半透明の値へ切り替える(スクリプトから A だけ変えても切り替わらない)。
+//   スクリプトから一時的に半透明にする用途(例: CameraBehavior の近距離フェード)にも対応する。
 //   URP 標準 Lit と同じ名前の隠し項目(_Surface / _SrcBlend / _DstBlend / _ZWrite など)を持つので、
 //   Lit 向けの切り替え処理がそのまま効く。普段は不透明の値なので見た目は変わらない。
-// - 未対応(意図的): ライトマップ(焼き込みGI)、インスペクタからの透過設定、アルファテスト。必要になったら追加する。
+// - 未対応(意図的): ライトマップ(焼き込みGI)、アルファテスト。必要になったら追加する。
 Shader "MS/Toon"
 {
     Properties
@@ -56,6 +57,7 @@ Shader "MS/Toon"
         _SpecularIntensity ("Specular Intensity", Range(0, 2)) = 0.5
 
         [Header(Outline)]
+        [Toggle] _UseOutline ("Use Outline", Float) = 1
         [Toggle] _UseGlobalOutline ("Use Global Outline", Float) = 1
         _OutlineColor ("Outline Color", Color) = (0.1, 0.1, 0.1, 1)
         _OutlineWidth ("Outline Width", Range(0, 0.1)) = 0.02
@@ -70,7 +72,7 @@ Shader "MS/Toon"
         [Toggle(_TOON_LITE)] _Lite ("Lite", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
 
-        // スクリプトから半透明に切り替えるための隠し項目。名前は URP 標準 Lit に合わせている。
+        // 設定画面やスクリプトから半透明に切り替えるための隠し項目。名前は URP 標準 Lit に合わせている。
         [HideInInspector] _Surface ("__surface", Float) = 0
         [HideInInspector] _SrcBlend ("__src", Float) = 1
         [HideInInspector] _DstBlend ("__dst", Float) = 0
@@ -116,7 +118,15 @@ Shader "MS/Toon"
             float  _GradientHeight;
             float  _GradientOffset;
             float  _Surface;
+            float  _ZWrite;
+            float  _UseOutline;
         CBUFFER_END
+
+        // 設定画面で「半透明 + 輪郭線あり」にした状態。CameraBehavior の近距離フェードは _ZWrite を 0 にするので含まれない
+        bool IsTransparentWithOutline()
+        {
+            return _Surface > 0.5 && _ZWrite > 0.5;
+        }
         ENDHLSL
 
         Pass
@@ -369,8 +379,8 @@ Shader "MS/Toon"
 
                 ToonOutlineStyle outline = ResolveMaterialOutline();
 
-                // 太さ 0 のときは画面外に飛ばして描画しない(解決後の太さで判定)
-                if (outline.width <= 0.0)
+                // 描かないときは画面外に飛ばす(太さは解決後の値で判定)。半透明 + 輪郭線ありは OutlineTransparent パスが描く
+                if (_UseOutline < 0.5 || IsTransparentWithOutline() || outline.width <= 0.0)
                 {
                     output.positionCS = float4(2, 2, 2, 1);
                     return output;
@@ -394,6 +404,88 @@ Shader "MS/Toon"
                 // 色は全ピクセル共通の値なので Fragment で解決する(Varyings を増やさない)
                 float3 color = MixFog(ResolveMaterialOutline().color, input.fogFactor);
                 return half4(color, _Surface > 0.5 ? _BaseColor.a : 1.0);
+            }
+            ENDHLSL
+        }
+
+        // 設定画面で「半透明 + 輪郭線あり」にしたときの輪郭線。線は透けさせない。
+        // URP は SRPDefaultUnlit → UniversalForward → UniversalForwardOnly の順に描く。
+        // 本体が深度を書いた後に描くので、本体の内側には線が出ず、外側のふちだけに残る。
+        Pass
+        {
+            Name "OutlineTransparent"
+            Tags { "LightMode" = "UniversalForwardOnly" }
+
+            Cull Front
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex OutlineVertex
+            #pragma fragment OutlineFragment
+
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #pragma multi_compile_instancing
+
+            #include "../Includes/ProjectLighting.hlsl"
+            #include "../Includes/ToonOutline.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float4 tangentOS  : TANGENT; // 焼き込みスムース法線をタンジェント空間から戻すのに使う
+                float4 bakedNormal : TEXCOORD3; // xyz: ToonSmoothNormalBaker が焼いたスムース法線, w: 座標の種類の目印
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float fogFactor   : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            // 共通値(プロファイル)かマテリアル値かを解決した輪郭線の設定を返す。
+            ToonOutlineStyle ResolveMaterialOutline()
+            {
+                return ToonResolveOutline(_UseGlobalOutline, _OutlineColor.rgb, _OutlineWidth);
+            }
+
+            Varyings OutlineVertex(Attributes input)
+            {
+                Varyings output = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+
+                ToonOutlineStyle outline = ResolveMaterialOutline();
+
+                if (_UseOutline < 0.5 || !IsTransparentWithOutline() || outline.width <= 0.0)
+                {
+                    output.positionCS = float4(2, 2, 2, 1);
+                    return output;
+                }
+
+                float3 directionWS = GetOutlineDirectionWS(input.normalOS, input.tangentOS, input.bakedNormal,
+                                                           input.positionOS.xyz);
+                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + directionWS * outline.width;
+
+                output.positionCS = TransformWorldToHClip(positionWS);
+                output.fogFactor = ComputeFogFactor(output.positionCS.z);
+                return output;
+            }
+
+            half4 OutlineFragment(Varyings input) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+                // 色は全ピクセル共通の値なので Fragment で解決する(Varyings を増やさない)
+                float3 color = MixFog(ResolveMaterialOutline().color, input.fogFactor);
+                return half4(color, 1.0);
             }
             ENDHLSL
         }
