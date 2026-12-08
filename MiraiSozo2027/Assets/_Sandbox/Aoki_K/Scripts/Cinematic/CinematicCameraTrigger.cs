@@ -25,7 +25,7 @@ namespace Aura.Cinematic
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!_isPlayedOnPlayerEnter || other == null) return;
+            if (!enabled || !_isPlayedOnPlayerEnter || other == null) return;
 
             if (other.GetComponentInParent<Player>() == null && !other.CompareTag("Player"))
             {
