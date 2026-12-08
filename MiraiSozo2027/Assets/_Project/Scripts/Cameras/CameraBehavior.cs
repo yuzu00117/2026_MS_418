@@ -107,6 +107,11 @@ namespace Aura.Cameras
         private float _adsWeight; // 通常：0.0~1.0：ADS
         private bool _isWallRestricted;//壁によって距離制限されているかどうか
 
+        /// <summary>演出用シネマカメラなど外部機構にカメラ制御を委譲している間は true</summary>
+        public bool IsExternalControl { get; private set; }
+
+        private const float OpaqueDistanceMargin = 1f;
+
 
         // 内部キャッシュ・状態管理用変数
         private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
@@ -244,8 +249,33 @@ namespace Aura.Cameras
             }
         }
 
+        /// <summary>
+        /// 演出用カメラ（Cinemachine 等）へ一時的に制御を委譲／返却する
+        /// </summary>
+        public void SetExternalControl(bool isExternal)
+        {
+            if (IsExternalControl == isExternal) return;
+
+            IsExternalControl = isExternal;
+            if (isExternal)
+            {
+                // 演出開始時に ADS や近距離透過が残ったままにならないよう解除する
+                SetAds(false);
+                _adsWeight = 0f;
+                _adsPitchOffset = 0f;
+                if (_adsPivot != null)
+                {
+                    _adsPivot.localRotation = Quaternion.identity;
+                }
+
+                float opaqueDistance = Mathf.Max(_fadeStartDistance, _fadeEndDistance + MinFadeDistanceGap) + OpaqueDistanceMargin;
+                UpdatePlayerTransparency(opaqueDistance);
+            }
+        }
+
         private void LateUpdate()
         {
+            if (IsExternalControl) return;
             if (_target == null || _actions == null) return;
 
             if (_cachedTarget != _target)

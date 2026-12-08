@@ -58,12 +58,23 @@ namespace Aura.Stage
         [SerializeField, FilteredEventMenu] private UnityEvent _onStageCleared = new UnityEvent();
 
         private readonly Dictionary<int, StageCollectible> _collectibleBySlot = new Dictionary<int, StageCollectible>();
+        private readonly HashSet<object> _clearBlockers = new HashSet<object>();
         private CollectibleState[] _slotStates = Array.Empty<CollectibleState>();
         private Player _boundPlayer;
         private StageResultUI _spawnedResultUI;
         private Coroutine _resultCoroutine;
+        private bool _isClearPending;
 
         public StagePlayState PlayState { get; private set; } = StagePlayState.Playing;
+        public bool IsClearPending => _isClearPending;
+        public bool IsClearBlocked
+        {
+            get
+            {
+                CleanupDestroyedClearBlockers();
+                return _clearBlockers.Count > 0;
+            }
+        }
         public StageData StageData => _stageData;
         public string StageId => _stageData != null && !string.IsNullOrEmpty(_stageData.StageId)
             ? _stageData.StageId
@@ -103,10 +114,52 @@ namespace Aura.Stage
 
         private void OnDestroy()
         {
+            _clearBlockers.Clear();
+            _isClearPending = false;
             if (Current == this)
             {
                 Current = null;
             }
+        }
+
+        private void Update()
+        {
+            // クリア予約中にブロッカー側が RemoveClearBlocker を呼ばずに破棄された場合の安全回収
+            if (_isClearPending && PlayState == StagePlayState.Playing && !IsClearBlocked)
+            {
+                ExecuteClearStage();
+            }
+        }
+
+        /// <summary>
+        /// 演出カメラ再生中など、ステージクリア処理の実行を一時待機させるブロッカーを登録する。
+        /// ブロック中に ClearStage() が呼ばれた場合は予約状態となり、全ブロッカー解除時に自動実行される。
+        /// </summary>
+        public void AddClearBlocker(object blocker)
+        {
+            if (blocker == null) return;
+            _clearBlockers.Add(blocker);
+        }
+
+        /// <summary>
+        /// 登録したクリア待機ブロッカーを解除する。
+        /// 全ブロッカーが解除された時点でクリアが予約されていれば、canExecutePendingIfUnblocked が true のとき即座にクリア処理を実行する。
+        /// </summary>
+        public void RemoveClearBlocker(object blocker, bool canExecutePendingIfUnblocked = true)
+        {
+            if (blocker == null) return;
+            _clearBlockers.Remove(blocker);
+
+            if (canExecutePendingIfUnblocked && _isClearPending && PlayState == StagePlayState.Playing && !IsClearBlocked)
+            {
+                ExecuteClearStage();
+            }
+        }
+
+        private void CleanupDestroyedClearBlockers()
+        {
+            if (_clearBlockers.Count == 0) return;
+            _clearBlockers.RemoveWhere(blocker => blocker == null || (blocker is UnityEngine.Object unityObj && unityObj == null));
         }
 
         private void Start()
@@ -119,12 +172,27 @@ namespace Aura.Stage
         /// <summary>
         /// ステージクリアを確定させる公開API。
         /// 外部オブジェクト（ゴール、ボス、ギミックの UnityEvent 等）から呼び出す。
+        /// 演出カメラ等でクリア待機ブロック中の場合は予約され、解除された瞬間に自動実行される。
         /// </summary>
         [ShowInEventMenu]
         public void ClearStage()
         {
             if (PlayState != StagePlayState.Playing) return;
 
+            if (IsClearBlocked)
+            {
+                _isClearPending = true;
+                return;
+            }
+
+            ExecuteClearStage();
+        }
+
+        private void ExecuteClearStage()
+        {
+            if (PlayState != StagePlayState.Playing) return;
+
+            _isClearPending = false;
             PlayState = StagePlayState.Cleared;
 
             // クリア時点の獲得済みスロット一覧を集計（永続化フック連携用）
@@ -156,6 +224,12 @@ namespace Aura.Stage
             {
                 if (_resultShowDelay > 0f)
                 {
+                    // リザルト表示待機中にプレイヤーが操作できてしまわないよう入力を止めておく
+                    if (GameManager.Actions != null)
+                    {
+                        GameManager.Actions.Player.Disable();
+                    }
+
                     if (_resultCoroutine != null)
                     {
                         StopCoroutine(_resultCoroutine);
