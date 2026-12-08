@@ -26,6 +26,18 @@ namespace Aura.Cinematic
         private const float SkipGraceDuration = 0.25f;
         private const float DefaultReturnBlendDuration = 0.4f;
 
+        private readonly struct SavedCameraState
+        {
+            public PrioritySettings Priority { get; }
+            public bool IsActiveSelf { get; }
+
+            public SavedCameraState(PrioritySettings priority, bool isActiveSelf)
+            {
+                Priority = priority;
+                IsActiveSelf = isActiveSelf;
+            }
+        }
+
         private sealed class PlaybackRequest
         {
             public CinematicSequence Sequence { get; set; }
@@ -58,8 +70,8 @@ namespace Aura.Cinematic
         private readonly Queue<PlaybackRequest> _requestQueue = new Queue<PlaybackRequest>();
         private readonly List<(Canvas canvas, bool isEnabledBeforeHide)> _autoHiddenHudCanvases =
             new List<(Canvas, bool)>();
-        private readonly Dictionary<CinemachineCamera, PrioritySettings> _savedPriorities =
-            new Dictionary<CinemachineCamera, PrioritySettings>();
+        private readonly Dictionary<CinemachineCamera, SavedCameraState> _savedCameraStates =
+            new Dictionary<CinemachineCamera, SavedCameraState>();
 
         private Coroutine _playbackCoroutine;
         private PlaybackRequest _activeRequest;
@@ -372,7 +384,7 @@ namespace Aura.Cinematic
                 if (shot == null || shot.Camera == null) continue;
 
                 CinemachineCamera targetCam = shot.Camera;
-                SavePriorityOnce(targetCam);
+                SaveCameraStateOnce(targetCam);
 
                 // 前のショットがあれば優先度を下げて新ショットへ切り替える
                 if (_activeShotCamera != null && _activeShotCamera != targetCam)
@@ -512,17 +524,17 @@ namespace Aura.Cinematic
             }
             OnCinematicStarted?.Invoke(request.IsPlayerHudHidden);
 
-            // 4. 現在の MainCamera 姿勢を GameplayAnchorCamera へコピーしてから制御権を移譲
+            // 4. 先に CameraBehavior で ADS 等を解除して通常カメラ姿勢を確定してから AnchorCamera へコピーする
+            if (_cameraBehavior != null)
+            {
+                _cameraBehavior.SetExternalControl(true);
+            }
+
             EnsureAnchorCamera();
             _gameplayAnchorCamera.transform.SetPositionAndRotation(_mainCamera.transform.position, _mainCamera.transform.rotation);
             _gameplayAnchorCamera.Lens.FieldOfView = _mainCamera.fieldOfView;
             _gameplayAnchorCamera.Priority = new PrioritySettings { Enabled = true, Value = AnchorCameraPriority };
             _gameplayAnchorCamera.gameObject.SetActive(true);
-
-            if (_cameraBehavior != null)
-            {
-                _cameraBehavior.SetExternalControl(true);
-            }
 
             _originalBrainBlend = _cinemachineBrain.DefaultBlend;
             _cinemachineBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
@@ -544,7 +556,7 @@ namespace Aura.Cinematic
                 _gameplayAnchorCamera.gameObject.SetActive(false);
             }
 
-            RestoreSavedCameraPriorities();
+            RestoreSavedCameraStates();
             _activeShotCamera = null;
 
             if (_cameraBehavior != null)
@@ -660,22 +672,23 @@ namespace Aura.Cinematic
             _autoHiddenHudCanvases.Clear();
         }
 
-        private void SavePriorityOnce(CinemachineCamera cam)
+        private void SaveCameraStateOnce(CinemachineCamera cam)
         {
-            if (cam == null || _savedPriorities.ContainsKey(cam)) return;
-            _savedPriorities.Add(cam, cam.Priority);
+            if (cam == null || _savedCameraStates.ContainsKey(cam)) return;
+            _savedCameraStates.Add(cam, new SavedCameraState(cam.Priority, cam.gameObject.activeSelf));
         }
 
-        private void RestoreSavedCameraPriorities()
+        private void RestoreSavedCameraStates()
         {
-            foreach (KeyValuePair<CinemachineCamera, PrioritySettings> pair in _savedPriorities)
+            foreach (KeyValuePair<CinemachineCamera, SavedCameraState> pair in _savedCameraStates)
             {
                 if (pair.Key != null)
                 {
-                    pair.Key.Priority = pair.Value;
+                    pair.Key.Priority = pair.Value.Priority;
+                    pair.Key.gameObject.SetActive(pair.Value.IsActiveSelf);
                 }
             }
-            _savedPriorities.Clear();
+            _savedCameraStates.Clear();
         }
 
         private static void SetCameraPriority(CinemachineCamera cam, int priority)

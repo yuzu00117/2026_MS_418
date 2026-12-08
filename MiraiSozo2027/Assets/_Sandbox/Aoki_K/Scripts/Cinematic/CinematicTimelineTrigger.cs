@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Aura.Entities;
 using Aura.Inspector;
 using Unity.Cinemachine;
@@ -39,6 +40,7 @@ namespace Aura.Cinematic
         [Header("Events")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onTimelineCompleted = new UnityEvent();
 
+        private readonly HashSet<Collider> _insidePlayerColliders = new HashSet<Collider>();
         private bool _hasPlayed;
 
         private void Awake()
@@ -47,6 +49,11 @@ namespace Aura.Cinematic
             {
                 _director = GetComponent<PlayableDirector>();
             }
+        }
+
+        private void OnDisable()
+        {
+            _insidePlayerColliders.Clear();
         }
 
         private void OnTriggerEnter(Collider other)
@@ -58,7 +65,19 @@ namespace Aura.Cinematic
                 return;
             }
 
-            Play();
+            // 複数コライダーを持つプレイヤーの1回の進入で重複発火しないよう、最初のコライダー進入時のみ再生する
+            _insidePlayerColliders.RemoveWhere(collider => collider == null);
+            bool isFirstColliderEntered = _insidePlayerColliders.Count == 0;
+            if (_insidePlayerColliders.Add(other) && isFirstColliderEntered)
+            {
+                Play();
+            }
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (other == null) return;
+            _insidePlayerColliders.Remove(other);
         }
 
         /// <summary>

@@ -143,14 +143,21 @@ namespace Aura.Stage
 
         /// <summary>
         /// 登録したクリア待機ブロッカーを解除する。
-        /// 全ブロッカーが解除された時点でクリアが予約されていれば、canExecutePendingIfUnblocked が true のとき即座にクリア処理を実行する。
+        /// canExecutePendingIfUnblocked が true の場合は全ブロッカー解除時に予約クリアを即実行し、
+        /// false の場合は後始末・破棄時の誤発火を防ぐためクリア予約もキャンセルする。
         /// </summary>
         public void RemoveClearBlocker(object blocker, bool canExecutePendingIfUnblocked = true)
         {
             if (blocker == null) return;
             _clearBlockers.Remove(blocker);
 
-            if (canExecutePendingIfUnblocked && _isClearPending && PlayState == StagePlayState.Playing && !IsClearBlocked)
+            if (!canExecutePendingIfUnblocked)
+            {
+                _isClearPending = false;
+                return;
+            }
+
+            if (_isClearPending && PlayState == StagePlayState.Playing && !IsClearBlocked)
             {
                 ExecuteClearStage();
             }
