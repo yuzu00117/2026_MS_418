@@ -470,6 +470,18 @@ namespace Aura.Toon.Editor
             }
         }
 
+        public override void AssignNewShaderToMaterial(Material material, Shader oldShader, Shader newShader)
+        {
+            base.AssignNewShaderToMaterial(material, oldShader, newShader);
+
+            // シェーダーを替えると描画順が不透明用に戻るので、半透明だったマテリアルは半透明として設定し直す
+            if (material.GetFloat(SurfaceName) > ToggleOnThreshold)
+            {
+                material.SetFloat(SurfaceName, 0f);
+                SyncSurface(material);
+            }
+        }
+
         // 値は CameraBehavior の SetMaterialTransparent / SetMaterialOpaque とそろえる。
         // 例外は _ZWrite で、半透明 + 輪郭線ありのときは 1 にする(シェーダーの IsTransparentWithOutline が見る)
         private static void SyncSurface(Material material)
