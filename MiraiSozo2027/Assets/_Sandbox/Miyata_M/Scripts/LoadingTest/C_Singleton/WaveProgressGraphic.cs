@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LoadingTest.C
+namespace Aura.Loading
 {
     /// <summary>
     /// 同じオブジェクトの Slider の進捗を、波線で描く UI 描画。

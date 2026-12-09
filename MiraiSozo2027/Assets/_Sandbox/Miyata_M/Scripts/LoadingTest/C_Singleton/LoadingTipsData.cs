@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LoadingTest.C
+namespace Aura.Loading
 {
     /// <summary>
     /// ロード画面に出す Tips の一覧。文言をコードから分けて、Inspector で差し替えられるようにする。
