@@ -161,7 +161,13 @@ Inspector の「状態変更時の通知」（UnityEvent）でも、`StateChange
 | `DecaySpeed` | `float` | 「徐々に減らす」の減る速さ（秒/秒） |
 | `PersistenceMode` | `EchoMaterializedPersistenceMode` | 実体化した後の扱い |
 | `RevertSeconds` | `float` | 透明に戻るまでの時間（秒） |
-| `IsColliderDisabledWhileTransparent` | `bool` | 透明な間は当たり判定を無効にするか |
+| `IsColliderEnabledWhileTransparent` | `bool` | 透明な間、当たり判定を有効にするか（初期値 `true`） |
+| `IsColliderEnabledWhileIrradiated` | `bool` | 照射中（スキャン中）、当たり判定を有効にするか（初期値 `true`） |
+| `IsColliderEnabledWhileMaterialized` | `bool` | 実体化している間、当たり判定を有効にするか（初期値 `true`） |
+| `IsColliderEnabled(EchoMaterializationState state)` | メソッド | その状態のときに当たり判定を有効にするか |
+| `MigrateLegacyCollider()` | メソッド | 旧「透明な間は当たり判定を無効にする」を上の 3 つへ移す。読み込み時に自動で呼ばれる |
+
+旧 `IsColliderDisabledWhileTransparent` は削除しました。`true` だったアセットは「透明・照射中：`false`、実体化：`true`」として読み込まれます。
 
 ### EchoDisplaySettings（照射中の表示）
 
