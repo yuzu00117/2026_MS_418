@@ -877,15 +877,23 @@ namespace Aura.Wave
             _fanTargets.Sort(ByTargetDistance);
         }
 
-        /// @brief ついていく 1 発で、波面より手前にあり、その 1 発の半角の中にあって、まだ渡していない物に、近い順に波を渡す
+        /// @brief ついていく 1 発で、このフレームに波面が通った所（前のフレームの波面より先で、今の波面まで）にあり、
+        /// その 1 発の半角の中にあって、まだ渡していない物に、近い順に波を渡す
+        /// 波面がもう通り過ぎた所の物には渡さない（撃ち続けたまま近くの物へ向きを変えても、先に進んだ輪はまとめて当たらない）
         /// @param shot ついていく 1 発
         /// @param reach 波面の、出る位置からの距離（届く距離より先にはしない）
         private void DeliverFollowingFanHits(FanWaveShot shot, float reach)
         {
             FanShotInfo info = shot.Info;
+            float passedDistance = shot.PassedDistance;
+            shot.PassedDistance = reach;
             for (int i = 0; i < _fanTargets.Count; ++i)
             {
                 FanTarget target = _fanTargets[i];
+                if (target.Hit.distance <= passedDistance)
+                {
+                    continue;
+                }
                 if (target.Hit.distance > reach)
                 {
                     break;
