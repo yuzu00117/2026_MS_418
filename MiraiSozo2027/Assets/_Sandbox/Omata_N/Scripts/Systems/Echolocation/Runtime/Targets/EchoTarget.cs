@@ -204,8 +204,9 @@ namespace Aura.Echolocation
         void ApplyColliders(EchoMaterializationSettings settings)
         {
             // 編集中に無効化するとその状態でシーンが保存されてしまうため、実行中だけ切り替える。
-            bool isDisabled = Application.isPlaying && settings != null && settings.IsColliderDisabledWhileTransparent && isActiveAndEnabled &&
-                _materialization.State != EchoMaterializationState.Materialized;
+            // 通常の描画を隠さない専用タグ（settingsがnull）は常に実体化している普通の物体なので、当たり判定は触らない。
+            bool isDisabled = Application.isPlaying && settings != null && isActiveAndEnabled &&
+                !settings.IsColliderEnabled(_materialization.State);
             if (isDisabled) _colliderSwitch.Disable(this);
             else _colliderSwitch.Restore();
         }

@@ -277,5 +277,40 @@ namespace Aura.Echolocation.Tests
             }
             finally { Object.Destroy(definition); }
         }
+
+        [UnityTest]
+        public IEnumerator CollidersFollowPerStateSettings()
+        {
+            var definition = ScriptableObject.CreateInstance<EchoTagDefinition>();
+            try
+            {
+                var rule = definition.Settings;
+                rule.IsNormalRenderingHidden = true;
+                rule.Materialization.IsColliderEnabledWhileTransparent = false;
+                rule.Materialization.IsColliderEnabledWhileIrradiated = true;
+                rule.Materialization.IsColliderEnabledWhileMaterialized = false;
+                _go = new GameObject("Collider state target", typeof(BoxCollider));
+                var collider = _go.GetComponent<BoxCollider>();
+                var target = _go.AddComponent<EchoTarget>();
+                target.Definition = definition;
+                yield return null;
+                Assert.That(target.State, Is.EqualTo(EchoMaterializationState.Transparent));
+                Assert.That(collider.enabled, Is.False, "透明な時に当たらない設定");
+
+                target.Materialize();
+                Assert.That(collider.enabled, Is.False, "実体化している時に当たらない設定");
+
+                rule.Materialization.IsColliderEnabledWhileMaterialized = true;
+                yield return null;
+                Assert.That(collider.enabled, Is.True, "実行中に設定を変えても反映する");
+
+                target.ResetToTransparent();
+                Assert.That(collider.enabled, Is.False);
+
+                target.enabled = false;
+                Assert.That(collider.enabled, Is.True, "EchoTargetをオフにしたら元に戻す");
+            }
+            finally { Object.Destroy(definition); }
+        }
     }
 }
