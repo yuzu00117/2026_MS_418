@@ -292,6 +292,8 @@ namespace Aura.Wave
         private bool _isTriggerHeld;         ///< 引き金を引いているか
         private bool _isFanShotRequested;    ///< 引き金を引いた瞬間か。扇では、次の LateUpdate で 1 発撃つ
         private float _lastFanShotTime = float.NegativeInfinity;  ///< 扇を最後に撃った時刻
+        private bool _isBeamViewHidden;      ///< ほかの部品が、ビームの見た目を隠しているか（IsBeamViewHidden）
+        private bool _isBendBlocked;         ///< ほかの部品が、念力で掴むのを止めているか（IsBendBlocked）
         private float _triggerHeldStartTime; ///< 引き金を引き始めた時刻（「長押しでしぼむ」で、押している時間を数える）
         private readonly FanShotAnchor _fanAnchor = new FanShotAnchor();  ///< 撃ち手の今の出る位置と向き（「撃った波が撃ち手についていく」の 1 発が読む）
         private bool _hasFanAnchor;          ///< _fanAnchor に、撃ち手の位置と向きを 1 回でも書いたか
@@ -448,6 +450,24 @@ namespace Aura.Wave
         {
             get => _bendReleaseMode;
             set => _bendReleaseMode = value;
+        }
+
+        /// @brief ほかの部品が、ビームの見た目を隠すか。実行中にコードから切り替える（Inspector には出さない。既定はオフ＝今までどおり）
+        /// オンの間は、見た目の部品（IBeamWaveView）にビームを描かせず消させる。見た目の「見せ方」に関係なく隠すので、見せる範囲（エコーなど）がビームに触れても見えない
+        /// 見た目だけを変える。当たり判定と、受け手に波を渡すことは変わらない（エコーで実体化するまで見えないタレットなど。EchoMaterializedBeam が切り替える）
+        public bool IsBeamViewHidden
+        {
+            get => _isBeamViewHidden;
+            set => _isBeamViewHidden = value;
+        }
+
+        /// @brief ほかの部品が、念力で掴むのを止めるか。実行中にコードから切り替える（Inspector には出さない。既定はオフ＝今までどおり）
+        /// オンの間は、BeamSourceInfo の「念力で曲げられる」がオンでも、曲げられないときと同じに扱う（点は並ぶが、新しくは掴めない）
+        /// オンにしたときに念力で掴まれている点は離さない。その点は、念力で離されるまで掴まれたままで、ビームも曲がったまま動かせる
+        public bool IsBendBlocked
+        {
+            get => _isBendBlocked;
+            set => _isBendBlocked = value;
         }
 
         /// @brief 古い形の「出せるビーム」に入っているか（入っていれば、古い形で動く）
@@ -725,7 +745,16 @@ namespace Aura.Wave
             var frame = new BeamWaveFrame(chain.Positions, chain.FadingCorners, muzzle.up, type);
             foreach (IBeamWaveView view in _beamViews)
             {
-                if (IsEnabled(view))
+                if (!IsEnabled(view))
+                {
+                    continue;
+                }
+                // ほかの部品が隠している間は、描かせずに消させる（当たり判定と波を渡すことは、上で済ませている）
+                if (_isBeamViewHidden)
+                {
+                    view.HideBeam();
+                }
+                else
                 {
                     view.DrawBeam(frame);
                 }
@@ -1044,7 +1073,8 @@ namespace Aura.Wave
         {
             _deliveredTriggers.Clear();
             _passedColliders.Clear();
-            bool isBendable = source.IsBendable;
+            // ほかの部品が掴むのを止めている間（IsBendBlocked）は、曲げられないビームと同じに扱う
+            bool isBendable = source.IsBendable && !_isBendBlocked;
             BeamPointChain chain = Chain;
             chain.UpdateAnchors(Time.time, isBendable, _bendReleaseMode, _bendHoldSeconds, _bendReturnSeconds, _bendMode);
             // 区間 0 を支点が曲げている間は、ビームを出す向きを、掴んだときの向きのまま止める（カメラと一緒に元の線が回らないようにする）
