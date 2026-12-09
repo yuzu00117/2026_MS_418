@@ -947,7 +947,6 @@ namespace Aura.Wave
             {
                 Collider candidate = candidates[i];
                 // 出る位置から見た「候補のいちばん近い点」の向きで、扇の中かを見る
-                // 大きい物は、端が扇に入っていても、いちばん近い点が半角の外なら当たらない（判定はこの 1 点の近似）
                 Vector3 target = GetClosestPoint(candidate, origin);
                 Vector3 toTarget = target - origin;
                 if (toTarget.sqrMagnitude < MinTargetSqrDistance)
@@ -956,6 +955,24 @@ namespace Aura.Wave
                     continue;
                 }
                 float angle = Vector3.Angle(direction, toTarget);
+                // いちばん近い点は、斜めから見ると狙った所からずれるので、扇が細いと真ん中を狙っても外れる
+                // そこで「狙いの線上の点（候補の中心の深さ）から、いちばん近い候補の点」でも見て、半角に近いほうを使う
+                // 狙いの線が候補を通っていれば、その点は線の上にあり、角度は 0 になる
+                if (angle > halfAngle)
+                {
+                    float axisDepth = Mathf.Clamp(Vector3.Dot(candidate.bounds.center - origin, direction), 0.0f, range);
+                    Vector3 axisTarget = GetClosestPoint(candidate, origin + direction * axisDepth);
+                    Vector3 toAxisTarget = axisTarget - origin;
+                    if (toAxisTarget.sqrMagnitude >= MinTargetSqrDistance)
+                    {
+                        float axisAngle = Vector3.Angle(direction, toAxisTarget);
+                        if (axisAngle < angle)
+                        {
+                            toTarget = toAxisTarget;
+                            angle = axisAngle;
+                        }
+                    }
+                }
                 if (angle > halfAngle)
                 {
                     continue;
