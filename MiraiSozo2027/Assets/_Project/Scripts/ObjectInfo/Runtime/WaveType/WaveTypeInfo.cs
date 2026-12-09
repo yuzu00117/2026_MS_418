@@ -25,6 +25,10 @@ namespace Aura.ObjectInfo
         [Tooltip("超音波の WaveType のアセット（SO_Ultrasound）を入れる")]
         [SerializeField] private WaveType _ultrasound;       ///< 超音波の枠
 
+        [InspectorLabel("共鳴波のアセット")]
+        [Tooltip("共鳴波の WaveType のアセット（SO_ResonanceWave）を入れる。ギミック専用の波で、プレイヤーは撃てない")]
+        [SerializeField] private WaveType _resonance;        ///< 共鳴波の枠
+
         /// @brief 対応表のアセット。Resources/SO_WaveTypeInfo を読む。見つからなければ null（警告を一度だけ出す）
         public static WaveTypeInfo Instance
         {
@@ -74,6 +78,11 @@ namespace Aura.ObjectInfo
                 outKind = WaveKind.Ultrasound;
                 return true;
             }
+            if (type == instance._resonance)
+            {
+                outKind = WaveKind.Resonance;
+                return true;
+            }
             return false;
         }
 
@@ -82,7 +91,12 @@ namespace Aura.ObjectInfo
         /// @return 枠に入れたアセット。空なら null
         public WaveType Get(WaveKind kind)
         {
-            return kind == WaveKind.Ultrasound ? _ultrasound : _electromagnetic;
+            switch (kind)
+            {
+                case WaveKind.Ultrasound: return _ultrasound;
+                case WaveKind.Resonance: return _resonance;
+                default: return _electromagnetic;
+            }
         }
 
         // domain reload を切っていると、前の再生で読んだ結果が残るので、再生を始めるたびに読み直す
