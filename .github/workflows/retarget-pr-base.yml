@@ -6,11 +6,14 @@ name: Retarget PR Base
 # 付け替え後は、discord_pr_notify.yml を workflow_dispatch で起動して Discord に通知する。
 # GITHUB_TOKEN による付け替えでは他のワークフローが起動しないため、明示的に dispatch する必要がある。
 #
-# 注意: pull_request_target はデフォルトブランチ(main)上のファイルが使われる。
-# そのため develop から main へ反映されるまでは有効にならない。
+# 起動方法は pull_request にしている。公開リポジトリでは pull_request_target が
+# GitHub の初期設定で禁止され、起動に失敗するため(2026-12 から)。
+# 同じリポジトリから出た PR なら、pull_request でも下の permissions の書き込み権限がもらえる。
+# 注意: pull_request では PR 側(head と base を合わせたもの)にあるこのファイルが使われる。
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
+    branches: [main]
 
 jobs:
   retarget:
@@ -30,8 +33,7 @@ jobs:
       startsWith(github.event.pull_request.head.ref, 'feature/') &&
       github.event.pull_request.head.repo.full_name == github.repository
     steps:
-      # pull_request_target は書き込み権限を持つため、PR のコードは checkout しない。
-      # gh コマンドだけで完結させる。
+      # 書き込み権限を持つため、PR のコードは checkout しない。gh コマンドだけで完結させる。
       - name: Retarget base branch to develop
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
