@@ -11,6 +11,7 @@ namespace Aura.Wave.Echo
     /// ビームの見た目は、実体化するまで「見せ方」に関係なく隠すので、ビームにエコーを当てても何も起きない（実体化させるのはタレット本体だけ）
     /// 実体化する前も、当たり判定と、受け手（スイッチなど）に波を渡すことは今までどおり行う
     /// 実体化した後に透明へ戻る設定（専用タグの「一定時間で透明に戻る」）なら、ビームもまた見えなくなり、掴めなくなる
+    /// ただし、透明に戻ったときに念力で掴まれている点は、念力で離されるまで掴まれたまま（WaveEmitter.IsBendBlocked は、掴まれている点を離さない）
     /// EchoTarget が無いか、通常の描画を隠さない物なら、いつも実体化しているとみなす（今までどおりのビーム）
     [DisallowMultipleComponent]
     public sealed class EchoMaterializedBeam : MonoBehaviour
