@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 6481330373444916093}
   - component: {fileID: 7401391980204359917}
   - component: {fileID: 7261286806404680638}
+  - component: {fileID: 8029367207833226123}
   m_Layer: 0
   m_Name: PF_WaveRelay
   m_TagString: Untagged
@@ -422,6 +423,12 @@ MonoBehaviour:
   _fanShotSeconds: 1
   _fanShotSpeed: 20
   _isFanAutoRepeat: 0
+  _isFanNarrowingOnHold: 0
+  _fanNarrowDelaySeconds: 2
+  _fanNarrowSeconds: 2
+  _fanNarrowedHalfAngle: 5
+  _fanNarrowedRange: 15
+  _isFanFollowingShooter: 0
   _muzzle: {fileID: 6769383967582057594}
   _aimOrigin: {fileID: 0}
   _ignoreRoot: {fileID: 2088709166009323111}
@@ -552,6 +559,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 2377e0fc8df84de988ae9bbcc8afe06a, type: 2}
+--- !u!114 &8029367207833226123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6270827168160358148}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 950865ebb581e334db64217251804aae, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &7148648354521976216
 GameObject:
   m_ObjectHideFlags: 0

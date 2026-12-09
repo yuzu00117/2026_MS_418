@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 512244362714178388}
   - component: {fileID: 5664961447434364293}
+  - component: {fileID: 8989649310383529411}
   m_Layer: 0
   m_Name: PF_SubstanceBlock_SoundAbsorber
   m_TagString: Untagged
@@ -46,6 +47,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 9e67df7eac00463980ebab25942de53c, type: 2}
+--- !u!114 &8989649310383529411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3037997022179863718}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 8e3864443d28fe945b9c795b36c60448, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &5586146913121991970
 GameObject:
   m_ObjectHideFlags: 0

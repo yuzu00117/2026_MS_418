@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 70622573617752013}
   - component: {fileID: 8317147950944619426}
   - component: {fileID: 2303556343861157430}
+  - component: {fileID: 1541116211745936923}
   m_Layer: 7
   m_Name: PF_MovableConductor
   m_TagString: Untagged
@@ -171,3 +172,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 430b1436b3d2497db2cc61bdd7f56361, type: 2}
+--- !u!114 &1541116211745936923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6532029338577526701}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: d50527df177143f43a014c0de76bbd80, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

@@ -60,11 +60,14 @@ MonoBehaviour:
       _outlineWidth: 1
       _originalOpacity: 0.1
     _materialization:
-      _requiredSeconds: 3
+      _requiredSeconds: 2
       _interruptionMode: 2
       _decaySpeed: 0.25
-      _persistenceMode: 1
+      _persistenceMode: 0
       _revertSeconds: 4
+      _isColliderEnabledWhileTransparent: 0
+      _isColliderEnabledWhileIrradiated: 0
+      _isColliderEnabledWhileMaterialized: 1
       _isColliderDisabledWhileTransparent: 0
     _settingsVersion: 1
     _originalHoldDuration: 0.1
