@@ -14,7 +14,7 @@ namespace LoadingTest.EditorTools
     /// <summary>
     /// ロード画面3方式の検証用 Scene / Prefab を生成する。
     /// メニュー: Tools/LoadingTest/Setup、またはバッチ -executeMethod LoadingTest.EditorTools.LoadingTestSetup.Build
-    /// 何度実行しても同じ結果になる(上書き生成)。
+    /// 何度実行しても同じ結果になる(シーンは上書き生成。PF_SceneLoader.prefab は既にあれば作り直さない)。
     /// </summary>
     public static class LoadingTestSetup
     {
@@ -119,9 +119,19 @@ namespace LoadingTest.EditorTools
             BuildCScene(SceneC2, "シーンC2(-> C1へ)", SceneC1, new Color(0.4f, 0.2f, 0.4f));
         }
 
-        /// <summary>方式C の PF_SceneLoader.prefab を生成する(シーン遷移の Setup からも使う)。</summary>
+        /// <summary>
+        /// 方式C の PF_SceneLoader.prefab を生成する(シーン遷移の Setup からも使う)。
+        /// 既に prefab がある場合は何もしない。見た目(Tips・波線バー・ロゴ)は prefab 側で手作業調整しているため、
+        /// ここで作り直すと最小構成で上書きされ、調整と参照が失われる。
+        /// </summary>
         public static void BuildSceneLoaderPrefab()
         {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
+            {
+                Debug.Log($"{PrefabPath} は既にあるため、作り直しません。");
+                return;
+            }
+
             Directory.CreateDirectory(ResourcesDir);
             var root = new GameObject("SceneLoader");
             var canvas = CreateCanvas("LoadingCanvas", 100, root.transform);
