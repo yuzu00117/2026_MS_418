@@ -18,6 +18,7 @@ namespace Aura.PlayerControl
 
         // AudioSourceの音量を直接変えるとオプションの効果音音量が効かないため、これを通して変える
         private OptionAudioChannel _audioChannel;
+        private AudioSource _audioSource;
         private Rigidbody _playerBody;
         private GroundChecker _groundChecker;
         private float _volume;
@@ -25,6 +26,7 @@ namespace Aura.PlayerControl
         private void Awake()
         {
             _audioChannel = GetComponent<OptionAudioChannel>();
+            _audioSource = GetComponent<AudioSource>();
             _playerBody = GetComponentInParent<Rigidbody>();
             if (_playerBody != null)
             {
@@ -46,6 +48,16 @@ namespace Aura.PlayerControl
             // ポーズ中も音を消せるように、止まらない時間を使う
             _volume = Mathf.MoveTowards(_volume, targetVolume, _fadeSpeed * Time.unscaledDeltaTime);
             _audioChannel.BaseVolume = _volume;
+
+            // 音量0でも再生中は計算が残るため一時停止する。UnPauseなら続きから鳴るので継ぎ目が出ない
+            if (_volume <= 0f && _audioSource.isPlaying)
+            {
+                _audioSource.Pause();
+            }
+            else if (targetVolume > 0f && !_audioSource.isPlaying)
+            {
+                _audioSource.UnPause();
+            }
         }
     }
 }
