@@ -36,7 +36,7 @@ namespace Aura.Gimmick
         [InspectorLabel("切り替わる位置（割合）")]
         [Tooltip("端のどれだけ手前で切り替えるか。0.95 なら、オフ側からオン側までの 95% まで倒すとオン、5% まで戻すとオフ。\n" +
                  "1 にすると、ぴったり端まで倒さないと切り替わらない（物理の揺れで反応しないことがある）")]
-        [SerializeField, Range(0.5f, 1.0f)] private float _switchRatio = 0.95f;   ///< 切り替わる位置（オフ側 0、オン側 1 の割合）
+        [SerializeField, Range(0.6f, 1.0f)] private float _switchRatio = 0.95f;   ///< 切り替わる位置（オフ側 0、オン側 1 の割合）
 
         [InspectorLabel("オンになったときの処理")]
         [Tooltip("オン側の端まで倒したときに呼ぶ処理。扉を開けるなど。\n" +
