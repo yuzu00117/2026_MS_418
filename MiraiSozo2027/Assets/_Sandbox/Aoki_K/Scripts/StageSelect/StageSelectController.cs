@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Aura.Core;
+using Aura.Progression;
 using SceneFlow;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -60,12 +61,17 @@ namespace Aura.StageSelect
         /// <summary>未解放ステージを選択しようとしたときに発火（ロックSEや演出用）</summary>
         public event Action<StageNode> OnLockedStageRejected;
 
+        /// <summary>進捗データ（クリア・収集・解放状態）が更新されたときに発火</summary>
+        public event Action OnProgressRefreshed;
+
         private InputSystem_Actions ActiveActions =>
             GameManager.Actions != null ? GameManager.Actions : _localFallbackActions;
 
         private void Awake()
         {
-            _progressProvider = new AllUnlockedStageProgress();
+            _progressProvider = StageProgressManager.Instance != null
+                ? (IStageProgressProvider)StageProgressManager.Instance
+                : new AllUnlockedStageProgress();
 
             if (_stageSelectCamera == null)
             {
@@ -95,6 +101,11 @@ namespace Aura.StageSelect
         {
             EnsureInputReady();
 
+            if (StageProgressManager.Instance != null)
+            {
+                StageProgressManager.Instance.OnProgressChanged += HandleProgressChanged;
+            }
+
             // ステージセレクト画面ではマウスカーソルを自由操作にする
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -102,6 +113,11 @@ namespace Aura.StageSelect
 
         private void OnDisable()
         {
+            if (StageProgressManager.Instance != null)
+            {
+                StageProgressManager.Instance.OnProgressChanged -= HandleProgressChanged;
+            }
+
             if (_localFallbackActions != null)
             {
                 _localFallbackActions.Disable();
@@ -175,11 +191,40 @@ namespace Aura.StageSelect
             }
         }
 
-        /// <summary>外部から進捗プロバイダを差し替える（将来セーブシステム連携用）</summary>
+        /// <summary>外部から進捗プロバイダを差し替える（テスト・拡張用）</summary>
         public void SetProgressProvider(IStageProgressProvider provider)
         {
             _progressProvider = provider ?? new AllUnlockedStageProgress();
             RefreshAllNodeProgress();
+            OnProgressRefreshed?.Invoke();
+        }
+
+        /// <summary>指定ステージの獲得済み収集スロット番号一覧を取得する</summary>
+        public IReadOnlyCollection<int> GetCollectedSlots(StageData stageData)
+        {
+            if (_progressProvider == null || stageData == null)
+            {
+                return Array.Empty<int>();
+            }
+            return _progressProvider.GetCollectedSlots(stageData);
+        }
+
+        private void HandleProgressChanged()
+        {
+            // 実行中にセーブ削除や全解放トグルが行われた際、全ノードとUIへ即反映する
+            if (_progressProvider is AllUnlockedStageProgress && StageProgressManager.Instance != null)
+            {
+                _progressProvider = StageProgressManager.Instance;
+            }
+
+            RefreshAllNodeProgress();
+
+            if (_currentState == StageSelectState.Focused && _highlightedNode != null && !_highlightedNode.IsUnlocked)
+            {
+                SetState(StageSelectState.Overview);
+            }
+
+            OnProgressRefreshed?.Invoke();
         }
 
         /// <summary>UIボタン等から呼び出す「ステージへ出発」</summary>

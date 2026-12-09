@@ -20,6 +20,7 @@ namespace Aura.StageSelect.Editor
         private SerializedProperty _descriptionProp;
         private SerializedProperty _targetSceneProp;
         private SerializedProperty _thumbnailProp;
+        private SerializedProperty _totalCollectibleCountProp;
         private SerializedProperty _prerequisiteStageIdsProp;
 
         private GUIStyle _wrappedTextAreaStyle;
@@ -31,6 +32,7 @@ namespace Aura.StageSelect.Editor
             _descriptionProp = serializedObject.FindProperty("_description");
             _targetSceneProp = serializedObject.FindProperty("_targetScene");
             _thumbnailProp = serializedObject.FindProperty("_thumbnail");
+            _totalCollectibleCountProp = serializedObject.FindProperty("_totalCollectibleCount");
             _prerequisiteStageIdsProp = serializedObject.FindProperty("_prerequisiteStageIds");
         }
 
@@ -65,6 +67,7 @@ namespace Aura.StageSelect.Editor
 
             EditorGUILayout.PropertyField(_targetSceneProp);
             EditorGUILayout.PropertyField(_thumbnailProp);
+            EditorGUILayout.PropertyField(_totalCollectibleCountProp);
             EditorGUILayout.PropertyField(_prerequisiteStageIdsProp, true);
 
             serializedObject.ApplyModifiedProperties();
