@@ -101,14 +101,14 @@ namespace Aura.EnemyAI
         /// <summary>
         /// 指定ステートへ遷移する。
         /// </summary>
-        public void ChangeState(EnemyStateId nextState, bool forceReenter = false)
+        public void ChangeState(EnemyStateId nextState, bool isForceReenter = false)
         {
             if (_isStopped)
             {
                 return;
             }
 
-            _stateMachine.ChangeState(nextState, forceReenter);
+            _stateMachine.ChangeState(nextState, isForceReenter);
         }
 
         /// <summary>

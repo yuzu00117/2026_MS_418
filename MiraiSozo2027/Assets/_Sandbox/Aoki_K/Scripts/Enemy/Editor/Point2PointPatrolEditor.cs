@@ -11,6 +11,8 @@ namespace Aura.EnemyAI.Editor
     public class Point2PointPatrolEditor : UnityEditor.Editor
     {
         private const float NewPointOffsetDistance = 2f;
+        private const float InspectorSectionSpace = 6f;
+        private const float CleanupButtonWidth = 115f;
 
         public override void OnInspectorGUI()
         {
@@ -22,7 +24,7 @@ namespace Aura.EnemyAI.Editor
                 return;
             }
 
-            EditorGUILayout.Space(6f);
+            EditorGUILayout.Space(InspectorSectionSpace);
 
             if (PrefabUtility.IsPartOfPrefabAsset(patrol.gameObject))
             {
@@ -47,7 +49,7 @@ namespace Aura.EnemyAI.Editor
                     AddPatrolPoint(patrol);
                 }
 
-                if (HasNullEntries(patrol) && GUILayout.Button("Null 要素を整理", GUILayout.Width(115f)))
+                if (HasNullEntries(patrol) && GUILayout.Button("Null 要素を整理", GUILayout.Width(CleanupButtonWidth)))
                 {
                     CleanupNullEntries(patrol);
                 }

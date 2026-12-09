@@ -43,7 +43,7 @@ namespace Aura.EnemyAI
             _currentState.Enter();
         }
 
-        public void ChangeState(EnemyStateId nextStateId, bool forceReenter = false)
+        public void ChangeState(EnemyStateId nextStateId, bool isForceReenter = false)
         {
             if (!_states.TryGetValue(nextStateId, out IEnemyState nextState))
             {
@@ -51,18 +51,18 @@ namespace Aura.EnemyAI
                 return;
             }
 
-            if (!forceReenter && _currentState != null && _currentState.Id == nextStateId)
+            if (!isForceReenter && _currentState != null && _currentState.Id == nextStateId)
             {
                 return;
             }
 
             EnemyStateId previousStateId = CurrentStateId;
-            bool hadPreviousState = _currentState != null;
+            bool hasPreviousState = _currentState != null;
 
             _currentState?.Exit();
             _currentState = nextState;
 
-            if (hadPreviousState)
+            if (hasPreviousState)
             {
                 OnStateChanged?.Invoke(previousStateId, nextStateId);
             }

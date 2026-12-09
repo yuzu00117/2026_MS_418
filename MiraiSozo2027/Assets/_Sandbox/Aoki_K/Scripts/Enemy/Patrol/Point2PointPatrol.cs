@@ -14,6 +14,12 @@ namespace Aura.EnemyAI
     public class Point2PointPatrol : EnemyPatrolBase
     {
         public const string PatrolPointsContainerName = "PatrolPoints";
+        private const float DefaultWaitDuration = 0.5f;
+        private const float GizmoHeightOffset = 0.15f;
+        private const float GizmoPointSphereRadius = 0.25f;
+        private static readonly Color GizmoPointColor = new Color(0.2f, 0.85f, 1f, 0.9f);
+        private static readonly Color GizmoLineColor = new Color(0.2f, 0.85f, 1f, 0.8f);
+        private static readonly Color GizmoLoopBackLineColor = new Color(0.2f, 0.85f, 1f, 0.45f);
 
         [Header("Point2Point Settings")]
         [Tooltip("巡回する経由点（Transform）のリスト。複数点まで動的に追加可能")]
@@ -23,7 +29,7 @@ namespace Aura.EnemyAI
         [SerializeField] private PatrolLoopMode _loopMode = PatrolLoopMode.Loop;
 
         [Tooltip("各ポイント到達後に次の移動を開始するまでの待機時間（秒）")]
-        [SerializeField, Min(0f)] private float _waitDuration = 0.5f;
+        [SerializeField, Min(0f)] private float _waitDuration = DefaultWaitDuration;
 
         private readonly List<Vector3> _cachedWorldPoints = new List<Vector3>();
         private int _currentIndex;
@@ -56,7 +62,7 @@ namespace Aura.EnemyAI
             }
 
             _currentIndex = Mathf.Clamp(_currentIndex, 0, _cachedWorldPoints.Count - 1);
-            mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, forceImmediate: true);
+            mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, isImmediate: true);
         }
 
         public override void TickPatrol(EnemyMover mover, float deltaTime)
@@ -73,7 +79,7 @@ namespace Aura.EnemyAI
                 {
                     _isWaiting = false;
                     AdvanceIndex();
-                    mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, forceImmediate: true);
+                    mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, isImmediate: true);
                 }
                 return;
             }
@@ -99,7 +105,7 @@ namespace Aura.EnemyAI
             else
             {
                 AdvanceIndex();
-                mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, forceImmediate: true);
+                mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, isImmediate: true);
             }
         }
 
@@ -161,8 +167,8 @@ namespace Aura.EnemyAI
 
         private void DrawPatrolRouteGizmos()
         {
-            bool useRuntimeCache = Application.isPlaying && _cachedWorldPoints.Count > 0;
-            int count = useRuntimeCache ? _cachedWorldPoints.Count : _points.Count;
+            bool isUsingRuntimeCache = Application.isPlaying && _cachedWorldPoints.Count > 0;
+            int count = isUsingRuntimeCache ? _cachedWorldPoints.Count : _points.Count;
             if (count == 0)
             {
                 return;
@@ -174,7 +180,7 @@ namespace Aura.EnemyAI
             for (int i = 0; i < count; i++)
             {
                 Vector3 pos;
-                if (useRuntimeCache)
+                if (isUsingRuntimeCache)
                 {
                     pos = _cachedWorldPoints[i];
                 }
@@ -184,15 +190,15 @@ namespace Aura.EnemyAI
                     pos = _points[i].position;
                 }
 
-                Gizmos.color = (useRuntimeCache && i == _currentIndex)
+                Gizmos.color = (isUsingRuntimeCache && i == _currentIndex)
                     ? Color.green
-                    : new Color(0.2f, 0.85f, 1f, 0.9f);
-                Gizmos.DrawSphere(pos + Vector3.up * 0.15f, 0.25f);
+                    : GizmoPointColor;
+                Gizmos.DrawSphere(pos + Vector3.up * GizmoHeightOffset, GizmoPointSphereRadius);
 
                 if (prevPos.HasValue)
                 {
-                    Gizmos.color = new Color(0.2f, 0.85f, 1f, 0.8f);
-                    Gizmos.DrawLine(prevPos.Value + Vector3.up * 0.15f, pos + Vector3.up * 0.15f);
+                    Gizmos.color = GizmoLineColor;
+                    Gizmos.DrawLine(prevPos.Value + Vector3.up * GizmoHeightOffset, pos + Vector3.up * GizmoHeightOffset);
                 }
                 else
                 {
@@ -204,8 +210,8 @@ namespace Aura.EnemyAI
 
             if (_loopMode == PatrolLoopMode.Loop && firstPos.HasValue && prevPos.HasValue && count >= 2)
             {
-                Gizmos.color = new Color(0.2f, 0.85f, 1f, 0.45f);
-                Gizmos.DrawLine(prevPos.Value + Vector3.up * 0.15f, firstPos.Value + Vector3.up * 0.15f);
+                Gizmos.color = GizmoLoopBackLineColor;
+                Gizmos.DrawLine(prevPos.Value + Vector3.up * GizmoHeightOffset, firstPos.Value + Vector3.up * GizmoHeightOffset);
             }
         }
 #endif

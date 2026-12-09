@@ -8,6 +8,9 @@ namespace Aura.EnemyAI
     public class RandomWalkPatrol : EnemyPatrolBase
     {
         private const float RetryWaitOnSampleFailure = 0.5f;
+        private const int GizmoCircleSegments = 32;
+        private const float GizmoHeightOffset = 0.1f;
+        private static readonly Color WanderRangeGizmoColor = new Color(0.3f, 0.9f, 0.5f, 0.85f);
 
         [Header("RandomWalk Settings")]
         [Tooltip("徘徊の中心点（未設定時は配置時の初期位置を基準にする）")]
@@ -122,7 +125,7 @@ namespace Aura.EnemyAI
 
                 if (mover.TrySampleNavMeshPosition(candidate, _navMeshSampleDistance, out Vector3 sampled))
                 {
-                    mover.MoveTo(sampled, _patrolSpeed, forceImmediate: true);
+                    mover.MoveTo(sampled, _patrolSpeed, isImmediate: true);
                     return;
                 }
             }
@@ -137,15 +140,14 @@ namespace Aura.EnemyAI
         {
             Vector3 center = Application.isPlaying ? GetCurrentCenter() : (_centerPoint != null ? _centerPoint.position : transform.position);
 
-            Gizmos.color = new Color(0.3f, 0.9f, 0.5f, 0.85f);
-            const int segments = 32;
-            float step = Mathf.PI * 2f / segments;
-            Vector3 prev = center + new Vector3(_wanderRadius, 0.1f, 0f);
+            Gizmos.color = WanderRangeGizmoColor;
+            float step = Mathf.PI * 2f / GizmoCircleSegments;
+            Vector3 prev = center + new Vector3(_wanderRadius, GizmoHeightOffset, 0f);
 
-            for (int i = 1; i <= segments; i++)
+            for (int i = 1; i <= GizmoCircleSegments; i++)
             {
                 float rad = step * i;
-                Vector3 next = center + new Vector3(Mathf.Cos(rad) * _wanderRadius, 0.1f, Mathf.Sin(rad) * _wanderRadius);
+                Vector3 next = center + new Vector3(Mathf.Cos(rad) * _wanderRadius, GizmoHeightOffset, Mathf.Sin(rad) * _wanderRadius);
                 Gizmos.DrawLine(prev, next);
                 prev = next;
             }

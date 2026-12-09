@@ -10,18 +10,25 @@ namespace Aura.EnemyAI
     [RequireComponent(typeof(NavMeshAgent))]
     public class EnemyMover : MonoBehaviour
     {
+        private const float MinMoveSpeed = 0.01f;
+        private const float MinDirectionSqrMagnitude = 0.0001f;
+        private const float DefaultArrivalTolerance = 0.25f;
+        private const float DefaultTurnSpeed = 360f;
+        private const float DefaultDestinationUpdateInterval = 0.15f;
+        private const float DefaultDestinationChangeThreshold = 0.2f;
+
         [Header("Navigation Settings")]
         [Tooltip("目的地に到達したとみなす追加の許容距離（m）")]
-        [SerializeField, Min(0.01f)] private float _arrivalTolerance = 0.25f;
+        [SerializeField, Min(0.01f)] private float _arrivalTolerance = DefaultArrivalTolerance;
 
         [Tooltip("FaceTarget 使用時の旋回速度（度/秒）")]
-        [SerializeField, Min(1f)] private float _turnSpeed = 360f;
+        [SerializeField, Min(1f)] private float _turnSpeed = DefaultTurnSpeed;
 
         [Tooltip("追跡など連続移動時の経路再計算の最小間隔（秒）")]
-        [SerializeField, Min(0.01f)] private float _destinationUpdateInterval = 0.15f;
+        [SerializeField, Min(0.01f)] private float _destinationUpdateInterval = DefaultDestinationUpdateInterval;
 
         [Tooltip("前回の目的地からこの距離以上変化したときのみ経路を更新する（m）")]
-        [SerializeField, Min(0.01f)] private float _destinationChangeThreshold = 0.2f;
+        [SerializeField, Min(0.01f)] private float _destinationChangeThreshold = DefaultDestinationChangeThreshold;
 
         private NavMeshAgent _agent;
         private bool _hasDestination;
@@ -65,21 +72,21 @@ namespace Aura.EnemyAI
         /// 指定したワールド座標へ移動する。
         /// 連続呼び出し時は一定間隔・一定移動量で経路再計算を間引く。
         /// </summary>
-        public void MoveTo(Vector3 targetPosition, float speed, bool forceImmediate = false)
+        public void MoveTo(Vector3 targetPosition, float speed, bool isImmediate = false)
         {
             if (!IsOnNavMesh)
             {
                 return;
             }
 
-            _agent.speed = Mathf.Max(0.01f, speed);
+            _agent.speed = Mathf.Max(MinMoveSpeed, speed);
             _agent.isStopped = false;
 
             float sqrThreshold = _destinationChangeThreshold * _destinationChangeThreshold;
-            bool intervalElapsed = (Time.time - _lastDestinationUpdateTime) >= _destinationUpdateInterval;
-            bool targetMoved = (targetPosition - _lastDestination).sqrMagnitude >= sqrThreshold;
+            bool hasIntervalElapsed = (Time.time - _lastDestinationUpdateTime) >= _destinationUpdateInterval;
+            bool hasTargetMoved = (targetPosition - _lastDestination).sqrMagnitude >= sqrThreshold;
 
-            if (forceImmediate || !_hasDestination || (intervalElapsed && targetMoved))
+            if (isImmediate || !_hasDestination || (hasIntervalElapsed && hasTargetMoved))
             {
                 _agent.SetDestination(targetPosition);
                 _lastDestination = targetPosition;
@@ -112,7 +119,7 @@ namespace Aura.EnemyAI
             Vector3 direction = targetPosition - transform.position;
             direction.y = 0f;
 
-            if (direction.sqrMagnitude <= 0.0001f)
+            if (direction.sqrMagnitude <= MinDirectionSqrMagnitude)
             {
                 return;
             }

@@ -25,7 +25,7 @@ namespace Aura.EnemyAI
                 _controller.Mover.MoveTo(
                     _controller.Sensor.TargetTransform.position,
                     _controller.ChaseSpeed,
-                    forceImmediate: true);
+                    isImmediate: true);
             }
         }
 

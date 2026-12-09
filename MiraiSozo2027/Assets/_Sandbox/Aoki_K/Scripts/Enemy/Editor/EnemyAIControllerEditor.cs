@@ -11,6 +11,8 @@ namespace Aura.EnemyAI.Editor
     [CustomEditor(typeof(EnemyAIController))]
     public class EnemyAIControllerEditor : UnityEditor.Editor
     {
+        private const float InspectorSectionSpace = 4f;
+
         private SerializedProperty _patrolTypeProp;
         private SerializedProperty _chaseSpeedProp;
         private SerializedProperty _enemyProp;
@@ -49,7 +51,7 @@ namespace Aura.EnemyAI.Editor
             // Play モード中は現在ステートをリアルタイム表示
             if (Application.isPlaying)
             {
-                EditorGUILayout.Space(4f);
+                EditorGUILayout.Space(InspectorSectionSpace);
                 using (new EditorGUI.DisabledScope(true))
                 {
                     EditorGUILayout.EnumPopup("Current State (Runtime)", controller.CurrentStateId);
@@ -58,12 +60,12 @@ namespace Aura.EnemyAI.Editor
             }
 
             // Patrol Type 選択（変更時にコンポーネント構成を自動同期）
-            bool patrolTypeChanged = false;
+            bool hasPatrolTypeChanged = false;
             using (new EditorGUI.DisabledScope(Application.isPlaying))
             {
                 EditorGUI.BeginChangeCheck();
                 EditorGUILayout.PropertyField(_patrolTypeProp);
-                patrolTypeChanged = EditorGUI.EndChangeCheck();
+                hasPatrolTypeChanged = EditorGUI.EndChangeCheck();
             }
 
             EditorGUILayout.PropertyField(_chaseSpeedProp);
@@ -81,20 +83,20 @@ namespace Aura.EnemyAI.Editor
 
             if (isPrefabAsset)
             {
-                EditorGUILayout.Space(4f);
+                EditorGUILayout.Space(InspectorSectionSpace);
                 EditorGUILayout.HelpBox(
                     "Prefab アセット直接選択時は Patrol コンポーネントや PatrolPoints の自動構成を行いません。シーン配置または Prefab 編集モード上で設定してください。",
                     MessageType.Info);
                 return;
             }
 
-            if (patrolTypeChanged && !Application.isPlaying)
+            if (hasPatrolTypeChanged && !Application.isPlaying)
             {
                 SyncPatrolComponent(controller, selectedType);
             }
             else if (!Application.isPlaying && IsPatrolComponentMismatched(controller, selectedType))
             {
-                EditorGUILayout.Space(4f);
+                EditorGUILayout.Space(InspectorSectionSpace);
                 EditorGUILayout.HelpBox(
                     $"選択中の Patrol Type ({selectedType}) とアタッチされている Patrol コンポーネントが一致していません。",
                     MessageType.Warning);

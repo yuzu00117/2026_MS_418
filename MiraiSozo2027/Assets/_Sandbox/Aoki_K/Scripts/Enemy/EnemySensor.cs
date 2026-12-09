@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using Aura.Core;
 using Aura.Entities;
 
@@ -11,6 +12,14 @@ namespace Aura.EnemyAI
     {
         private const int RaycastBufferSize = 16;
         private const float FallbackSearchInterval = 0.5f;
+        private const float FullViewAngle = 360f;
+        private const float HalfFactor = 0.5f;
+        private const float MinLineOfSightDistance = 0.001f;
+        private const float MinDirectionSqrMagnitude = 0.0001f;
+        private const int GizmoCircleSegments = 32;
+        private static readonly Color DetectRangeGizmoColor = new Color(1f, 0.85f, 0f, 0.85f);
+        private static readonly Color LoseRangeGizmoColor = new Color(1f, 0.45f, 0f, 0.45f);
+        private static readonly Color ViewAngleGizmoColor = new Color(1f, 0.25f, 0.25f, 0.85f);
 
         [Header("Detection Settings")]
         [Tooltip("プレイヤーを検知して追跡を開始する距離（m）")]
@@ -20,14 +29,14 @@ namespace Aura.EnemyAI
         [SerializeField, Min(0.1f)] private float _loseRange = 14f;
 
         [Tooltip("索敵可能な視界角（度）。360 で全周囲検知")]
-        [SerializeField, Range(0f, 360f)] private float _viewAngle = 360f;
+        [SerializeField, Range(0f, 360f)] private float _viewAngle = FullViewAngle;
 
         [Tooltip("追跡中に視線が遮られてから完全に見失うまでの猶予時間（秒）")]
         [SerializeField, Min(0f)] private float _loseTargetDelay = 2f;
 
         [Header("Line of Sight")]
         [Tooltip("壁などの障害物による視線遮蔽チェックを行うか")]
-        [SerializeField] private bool _requireLineOfSight = true;
+        [SerializeField] private bool _isLineOfSightRequired = true;
 
         [Tooltip("視線を遮る障害物レイヤー")]
         [SerializeField] private LayerMask _obstacleMask = ~0;
@@ -148,7 +157,7 @@ namespace Aura.EnemyAI
                 return false;
             }
 
-            if (!_requireLineOfSight)
+            if (!_isLineOfSightRequired)
             {
                 return true;
             }
@@ -158,7 +167,7 @@ namespace Aura.EnemyAI
             Vector3 toTarget = targetPoint - origin;
             float distance = toTarget.magnitude;
 
-            if (distance <= 0.001f)
+            if (distance <= MinLineOfSightDistance)
             {
                 return true;
             }
@@ -194,7 +203,7 @@ namespace Aura.EnemyAI
 
         private bool IsTargetWithinViewAngle()
         {
-            if (_viewAngle >= 360f)
+            if (_viewAngle >= FullViewAngle)
             {
                 return true;
             }
@@ -202,12 +211,12 @@ namespace Aura.EnemyAI
             Vector3 toTarget = TargetTransform.position - transform.position;
             toTarget.y = 0f;
 
-            if (toTarget.sqrMagnitude <= 0.0001f)
+            if (toTarget.sqrMagnitude <= MinDirectionSqrMagnitude)
             {
                 return true;
             }
 
-            float halfAngle = _viewAngle * 0.5f;
+            float halfAngle = _viewAngle * HalfFactor;
             float angle = Vector3.Angle(transform.forward, toTarget.normalized);
             return angle <= halfAngle;
         }
@@ -217,18 +226,18 @@ namespace Aura.EnemyAI
             Vector3 center = transform.position;
 
             // 検知範囲
-            Gizmos.color = new Color(1f, 0.85f, 0f, 0.85f);
-            DrawWireCircleXZ(center, _detectRange, 32);
+            Gizmos.color = DetectRangeGizmoColor;
+            DrawWireCircleXZ(center, _detectRange, GizmoCircleSegments);
 
             // 見失い範囲
-            Gizmos.color = new Color(1f, 0.45f, 0f, 0.45f);
-            DrawWireCircleXZ(center, _loseRange, 32);
+            Gizmos.color = LoseRangeGizmoColor;
+            DrawWireCircleXZ(center, _loseRange, GizmoCircleSegments);
 
             // 視界角（360度未満の場合のみ）
-            if (_viewAngle < 360f)
+            if (_viewAngle < FullViewAngle)
             {
-                Gizmos.color = new Color(1f, 0.25f, 0.25f, 0.85f);
-                float halfAngle = _viewAngle * 0.5f;
+                Gizmos.color = ViewAngleGizmoColor;
+                float halfAngle = _viewAngle * HalfFactor;
                 Vector3 leftDir = Quaternion.Euler(0f, -halfAngle, 0f) * transform.forward;
                 Vector3 rightDir = Quaternion.Euler(0f, halfAngle, 0f) * transform.forward;
                 Vector3 eye = center + Vector3.up * _eyeHeight;
