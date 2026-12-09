@@ -73,7 +73,10 @@ namespace Aura.Echolocation
                 {
                     if (!item.Renderer) continue;
                     var hint = item.Rule.HiddenHint;
-                    ctx.cmd.SetGlobalColor(ColorId, hint.Color);
+                    // 設定した色はsRGBのため、ほかのエコー表示と同じくLinearの時は変換する。
+                    // SetGlobalColorは変換の扱いが分かりにくいため、変換済みの値をVectorで渡す。
+                    var color = QualitySettings.activeColorSpace == ColorSpace.Linear ? hint.Color.linear : hint.Color;
+                    ctx.cmd.SetGlobalVector(ColorId, color);
                     ctx.cmd.SetGlobalVector(ParamsId, new Vector4(hint.Intensity, hint.Scale, hint.Speed, hint.Rainbow));
                     // パスの順番は、完全な透明を除いたEchoHiddenHintModeの並びと同じ。
                     int pass = (int)hint.Mode - 1;

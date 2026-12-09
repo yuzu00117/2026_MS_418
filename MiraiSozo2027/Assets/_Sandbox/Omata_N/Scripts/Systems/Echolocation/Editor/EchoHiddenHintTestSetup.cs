@@ -18,7 +18,7 @@ namespace Aura.Echolocation.Editor
         [MenuItem("Tools/エコーロケーション/確認用/透明な時の見え方の確認用キューブを作る")]
         static void Run()
         {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) || AssetDatabase.LoadAssetAtPath<EchoTagDefinition>(TagPath))
+            if (Exists())
             {
                 EditorUtility.DisplayDialog(DialogTitle, $"すでにあります。作り直すときは、先に消してください。\n\n{PrefabPath}\n{TagPath}", "OK");
                 return;
@@ -39,8 +39,12 @@ namespace Aura.Echolocation.Editor
         /// <summary>ダイアログを出さずに作る。コマンドラインから -executeMethod でも使う。</summary>
         public static EchoTagDefinition Create() => Create(AssetDatabase.LoadAssetAtPath<EchoTagDefinition>(TemplateTagPath));
 
+        // 調整したタグやプレハブを上書きして消さないよう、どの入り口から呼んでも、すでにあれば作らない。
+        static bool Exists() => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) || AssetDatabase.LoadAssetAtPath<EchoTagDefinition>(TagPath);
+
         static EchoTagDefinition Create(EchoTagDefinition template)
         {
+            if (Exists()) throw new System.InvalidOperationException($"すでにあります。作り直すときは、先に消してください。{PrefabPath} / {TagPath}");
             if (!template) throw new System.InvalidOperationException($"もとにする専用タグ「{TemplateTagPath}」が見つかりません。");
             var tag = CreateTag(template);
             CreatePrefab(tag);
