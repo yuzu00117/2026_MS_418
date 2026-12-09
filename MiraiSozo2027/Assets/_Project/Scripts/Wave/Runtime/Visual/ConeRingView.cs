@@ -23,6 +23,8 @@ namespace Aura.Wave
     /// 泡の位置は「輪が出てからの時間」と「泡ごとの決まった乱数」だけの式で、シェーダー（Aura/Wave/ConeRing）が毎フレーム計算する
     /// （泡の状態は持たない）。Graphics.RenderPrimitives で、全部の輪を 1 回で描く。GameObject は増えない
     /// 前の 1 発の輪が残っている間に次を撃つと、両方の輪が出る
+    /// 撃ち手についていく 1 発（FanShotInfo.IsFollowing）は、WaveEmitter が LateUpdate で書き直した撃ち手の位置と向きを読むので、その後に描く
+    [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public sealed class ConeRingView : MonoBehaviour, IFanWaveView
     {

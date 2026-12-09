@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Aura.Loading;
 using SceneFlow;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,7 +25,12 @@ namespace LoadingTest.C
         [SerializeField] private float _fadeTime = 0.3f;
         [SerializeField] private float _minDisplayTime = 1.0f;
 
+        // Tips は任意。どちらかが未設定なら、Tips だけ出さずにロード画面は動く
+        [SerializeField] private Text _tipLabel;
+        [SerializeField] private LoadingTipsData _tipsData;
+
         private bool _isLoading;
+        private int _lastTipIndex = -1;
 
         // 必須の参照が設定されているか。未設定のまま動かすと、遷移の途中で例外になり止まってしまう
         private bool IsConfigured => _canvasGroup != null && _progressBar != null;
@@ -90,6 +96,7 @@ namespace LoadingTest.C
             try
             {
                 _progressBar.value = 0f; // フェードイン中に前回の満タンが見えないよう、表示前に戻す
+                ShowRandomTip(); // フェードイン前に文言を決める(途中で変わって見えないように)
                 yield return Fade(0f, 1f);
 
                 AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
@@ -116,6 +123,12 @@ namespace LoadingTest.C
             {
                 FinishLoading(onCompleted);
             }
+        }
+
+        private void ShowRandomTip()
+        {
+            if (_tipLabel == null || _tipsData == null) return;
+            _tipLabel.text = _tipsData.GetRandomTip(_lastTipIndex, out _lastTipIndex);
         }
 
         // 実読み込みが一瞬で終わってもバーが見えるよう、表示値を一定速度で追従させる。

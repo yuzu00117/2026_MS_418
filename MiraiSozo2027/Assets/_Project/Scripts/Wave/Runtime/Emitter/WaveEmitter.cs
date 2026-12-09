@@ -35,6 +35,10 @@ namespace Aura.Wave
         private const float DefaultFanHalfAngle = 20.0f;         ///< 「扇の半角（度）」の初期値（泡の輪の見た目に合わせた、押している間ずっと輪を出す出し方）
         private const float DefaultFanCooldownSeconds = 0.12f;   ///< 「扇のクールタイム（秒）」の初期値（同じ出し方）
         private const float DefaultFanShotSpeed = 4.0f;          ///< 「扇の波の速さ（m/s）」の初期値（同じ出し方）
+        private const float DefaultFanNarrowDelaySeconds = 2.0f;  ///< 「しぼみ始めるまで（秒）」の初期値
+        private const float DefaultFanNarrowSeconds = 2.0f;       ///< 「しぼみきるまで（秒）」の初期値
+        private const float DefaultFanNarrowedHalfAngle = 5.0f;   ///< 「しぼみきった半角（度）」の初期値
+        private const float DefaultFanNarrowedRange = 15.0f;      ///< 「しぼみきった届く距離（m）」の初期値
 
         [Header("ビームの種類")]
         [InspectorLabel("ビームの情報")]
@@ -113,6 +117,40 @@ namespace Aura.Wave
                  "1 発ごとに「扇の 1 発の量（秒分）」を渡すので、受け手にはビームを当て続けるより速く溜まる（「1 発の量 ÷ 撃つ間隔」倍）\n" +
                  "オフなら、引き金を引いた瞬間に 1 発だけ撃つ。次を撃つには引き直す")]
         [SerializeField] private bool _isFanAutoRepeat = true;  ///< 引き金を引いている間、扇を撃ち続けるか
+
+        [InspectorLabel("長押しでしぼむ")]
+        [Tooltip("オンにすると、引き金を押し続けている間に撃つ扇が、だんだん細く・遠くまで届くようになる\n" +
+                 "押し始めから「しぼみ始めるまで（秒）」の間は、これまでと同じ（「扇の半角（度）」「扇の届く距離（m）」）。" +
+                 "その後「しぼみきるまで（秒）」をかけて、撃つ 1 発ごとに半角が「しぼみきった半角（度）」へ狭まり、届く距離が「しぼみきった届く距離（m）」へ伸びる\n" +
+                 "1 発の形は撃った瞬間に決まる（撃った後の輪は、その形のまま進む）。離すと元に戻り、次に押したときはまた最初から\n" +
+                 "押している間に撃ち続けるのは「押し続けると連射」がオンのとき（オフなら、押した瞬間の 1 発だけなので、しぼまない）\n" +
+                 "オフなら、これまでと同じ")]
+        [SerializeField] private bool _isFanNarrowingOnHold;  ///< 押し続けると、扇をしぼませて届く距離を伸ばすか
+
+        [InspectorLabel("しぼみ始めるまで（秒）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、押し始めてから、しぼみ始めるまでの時間（秒）。この間は、これまでと同じ形で撃つ")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowDelaySeconds = DefaultFanNarrowDelaySeconds;  ///< 押し始めてから、しぼみ始めるまでの時間（秒）
+
+        [InspectorLabel("しぼみきるまで（秒）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみ始めてから、しぼみきる（「しぼみきった半角（度）」「しぼみきった届く距離（m）」になる）までの時間（秒）\n" +
+                 "その間は、時間に合わせて一定の割合で変わる。0 なら、しぼみ始める時に一気に変わる。しぼみきった後は、離すまでその形のまま")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowSeconds = DefaultFanNarrowSeconds;  ///< しぼみ始めてから、しぼみきるまでの時間（秒）
+
+        [InspectorLabel("しぼみきった半角（度）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった扇の半角（度）。当たる向きも、泡の輪の大きさも、この角度に合わせる")]
+        [SerializeField, Range(1.0f, 89.0f)] private float _fanNarrowedHalfAngle = DefaultFanNarrowedHalfAngle;  ///< しぼみきった扇の半角（度）
+
+        [InspectorLabel("しぼみきった届く距離（m）")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった扇の届く距離（m）。当たる距離も、泡の輪が消える所も、この距離に合わせる\n" +
+                 "遠くまで届く 1 発ほど長く残るので、輪が同時に 64 個を超えるほど長くすると、古い輪から消える（目安: 届く距離 ÷ 扇の波の速さ ÷ 扇のクールタイム が 60 以下）")]
+        [SerializeField, Min(0.0f)] private float _fanNarrowedRange = DefaultFanNarrowedRange;  ///< しぼみきった扇の届く距離（m）
+
+        [InspectorLabel("撃った波が撃ち手についていく")]
+        [Tooltip("オンにすると、撃った後の扇の 1 発も、撃ち手の今の位置と向き（「ビームが出る位置」と狙いの向き）を軸に進む。" +
+                 "前に歩いても輪が置いていかれず、上下左右を向いても、輪がいつも今の向きにまっすぐ並ぶ（向きを変えると、遠くの輪ほど速く横へ動く）\n" +
+                 "当たり方も同じ軸で決める（毎フレーム、今の位置と向きで扇の中の物を集め直し、波面が届いた物に、1 発で 1 回だけ渡す）\n" +
+                 "オフなら、これまでと同じ（1 発は撃った位置と向きのまま進み、当たる物は撃った瞬間に決める）")]
+        [SerializeField] private bool _isFanFollowingShooter;  ///< 撃った後の扇の 1 発も、撃ち手の今の位置と向きを軸に進めるか
 
         [Header("狙い")]
         [InspectorLabel("ビームが出る位置")]
@@ -254,6 +292,30 @@ namespace Aura.Wave
         private bool _isTriggerHeld;         ///< 引き金を引いているか
         private bool _isFanShotRequested;    ///< 引き金を引いた瞬間か。扇では、次の LateUpdate で 1 発撃つ
         private float _lastFanShotTime = float.NegativeInfinity;  ///< 扇を最後に撃った時刻
+        private bool _isBeamViewHidden;      ///< ほかの部品が、ビームの見た目を隠しているか（IsBeamViewHidden）
+        private bool _isBendBlocked;         ///< ほかの部品が、念力で掴むのを止めているか（IsBendBlocked）
+        private float _triggerHeldStartTime; ///< 引き金を引き始めた時刻（「長押しでしぼむ」で、押している時間を数える）
+        private readonly FanShotAnchor _fanAnchor = new FanShotAnchor();  ///< 撃ち手の今の出る位置と向き（「撃った波が撃ち手についていく」の 1 発が読む）
+        private bool _hasFanAnchor;          ///< _fanAnchor に、撃ち手の位置と向きを 1 回でも書いたか
+        private float _fanAnchorForwardMove; ///< このフレームに撃ち手が狙いの向きへ進んだ距離（m。下がったら負）。ついていく 1 発の当たりで使う
+        private static readonly Comparison<FanTarget> ByTargetDistance = (a, b) => a.Hit.distance.CompareTo(b.Hit.distance);  ///< 扇の中の物を、出る位置から近い順に並べる
+        private readonly List<FanTarget> _fanTargets = new List<FanTarget>();  ///< ついていく 1 発のために、このフレームで集めた扇の中の物（出る位置から近い順）
+
+        /// @brief 扇の中で当たる物 1 つ（遮蔽を確かめた当たりと、撃つ向きからの角度）
+        private readonly struct FanTarget
+        {
+            public FanTarget(in RaycastHit hit, float angle)
+            {
+                Hit = hit;
+                Angle = angle;
+            }
+
+            /// @brief 当たり（distance は出る位置からの距離）
+            public RaycastHit Hit { get; }
+
+            /// @brief 撃つ向きから見た角度（度）
+            public float Angle { get; }
+        }
 
         /// @brief （古い形）出せるビームを選び直した後に起きる
         public event Action<BeamSourceInfo> SourceChanged;
@@ -390,6 +452,24 @@ namespace Aura.Wave
             set => _bendReleaseMode = value;
         }
 
+        /// @brief ほかの部品が、ビームの見た目を隠すか。実行中にコードから切り替える（Inspector には出さない。既定はオフ＝今までどおり）
+        /// オンの間は、見た目の部品（IBeamWaveView）にビームを描かせず消させる。見た目の「見せ方」に関係なく隠すので、見せる範囲（エコーなど）がビームに触れても見えない
+        /// 見た目だけを変える。当たり判定と、受け手に波を渡すことは変わらない（エコーで実体化するまで見えないタレットなど。EchoMaterializedBeam が切り替える）
+        public bool IsBeamViewHidden
+        {
+            get => _isBeamViewHidden;
+            set => _isBeamViewHidden = value;
+        }
+
+        /// @brief ほかの部品が、念力で掴むのを止めるか。実行中にコードから切り替える（Inspector には出さない。既定はオフ＝今までどおり）
+        /// オンの間は、BeamSourceInfo の「念力で曲げられる」がオンでも、曲げられないときと同じに扱う（点は並ぶが、新しくは掴めない）
+        /// オンにしたときに念力で掴まれている点は離さない。その点は、念力で離されるまで掴まれたままで、ビームも曲がったまま動かせる
+        public bool IsBendBlocked
+        {
+            get => _isBendBlocked;
+            set => _isBendBlocked = value;
+        }
+
         /// @brief 古い形の「出せるビーム」に入っているか（入っていれば、古い形で動く）
         private bool HasSources => _sources != null && _sources.Length > 0;
 
@@ -423,6 +503,7 @@ namespace Aura.Wave
             if (isHeld)
             {
                 MarkSourceKind();
+                _triggerHeldStartTime = Time.time;
                 // 扇は、次の LateUpdate で（カメラと手が動いた後の狙いで）撃つ。それまでに離しても撃つ
                 // 無効な間に引いた分は、有効になったときに撃たない
                 _isFanShotRequested = isActiveAndEnabled;
@@ -624,6 +705,12 @@ namespace Aura.Wave
                 && sinceLastFanShot >= Mathf.Max(_fanCooldownSeconds, MinFanRepeatInterval);
             bool isShotRequested = _isFanShotRequested;
             _isFanShotRequested = false;
+            _fanAnchorForwardMove = 0.0f;
+            if (_isFanFollowingShooter)
+            {
+                // ついていく 1 発は、撃つ前と進める前に、撃ち手の今の位置と向きを書き直しておく
+                UpdateFanAnchor();
+            }
             if (_fireShape == WaveFireShape.Fan && (isPressShot || isRepeatShot) && CurrentType != null)
             {
                 FireFanShot(GetFanShotStartTime(isShotRequested));
@@ -658,7 +745,16 @@ namespace Aura.Wave
             var frame = new BeamWaveFrame(chain.Positions, chain.FadingCorners, muzzle.up, type);
             foreach (IBeamWaveView view in _beamViews)
             {
-                if (IsEnabled(view))
+                if (!IsEnabled(view))
+                {
+                    continue;
+                }
+                // ほかの部品が隠している間は、描かせずに消させる（当たり判定と波を渡すことは、上で済ませている）
+                if (_isBeamViewHidden)
+                {
+                    view.HideBeam();
+                }
+                else
                 {
                     view.DrawBeam(frame);
                 }
@@ -692,6 +788,25 @@ namespace Aura.Wave
             return Mathf.Min(scheduled, now);
         }
 
+        /// @brief 「長押しでしぼむ」で、撃つ 1 発がどれだけしぼんでいるかを返す
+        /// オフのとき、引き金を引いていないとき、押し始めから「しぼみ始めるまで（秒）」の間は 0（これまでと同じ形）。
+        /// その後「しぼみきるまで（秒）」をかけて 1 まで一定の割合で増え、1 になったらそのまま
+        /// @param shotTime 撃った時刻（GetFanShotStartTime で決めた物）
+        /// @return 0（これまでの形）〜 1（しぼみきった形）
+        private float GetFanNarrowRate(float shotTime)
+        {
+            if (!_isFanNarrowingOnHold || !_isTriggerHeld)
+            {
+                return 0.0f;
+            }
+            float narrowingTime = shotTime - _triggerHeldStartTime - _fanNarrowDelaySeconds;
+            if (narrowingTime <= 0.0f)
+            {
+                return 0.0f;
+            }
+            return _fanNarrowSeconds > 0.0f ? Mathf.Clamp01(narrowingTime / _fanNarrowSeconds) : 1.0f;
+        }
+
         /// @brief 扇を 1 発撃つ。撃った瞬間の狙いで、扇の中で当たる物を集めておく。波を渡すのは、波面が届いたとき（UpdateFanShots）
         /// 見た目の部品には、撃った 1 発の情報を渡す（その後の見た目は、部品が自分で進める）
         /// @param startTime 撃った時刻（GetFanShotStartTime で決めた物）
@@ -699,12 +814,28 @@ namespace Aura.Wave
         {
             BeamSourceInfo source = CurrentSource;
             Transform muzzle = Muzzle;
-            Vector3 direction = GetAimDirection(muzzle, _fanRange);
-            var info = new FanShotInfo(muzzle.position, direction, muzzle.up, _fanRange, _fanHalfAngle,
-                Mathf.Max(MinFanShotSpeed, _fanShotSpeed), startTime, source.WaveType);
+            float narrowRate = GetFanNarrowRate(startTime);
+            float range = Mathf.Lerp(_fanRange, _fanNarrowedRange, narrowRate);
+            float halfAngle = Mathf.Lerp(_fanHalfAngle, _fanNarrowedHalfAngle, narrowRate);
+            float speed = Mathf.Max(MinFanShotSpeed, _fanShotSpeed);
+            FanShotInfo info;
+            if (_isFanFollowingShooter)
+            {
+                // ついていく 1 発は、位置と向きを撃ち手の今の値（_fanAnchor）から読む。当たる物は、進めながら毎フレーム集める（UpdateFanShots）
+                info = new FanShotInfo(_fanAnchor.Origin, _fanAnchor.Direction, _fanAnchor.Up, range, halfAngle,
+                    speed, startTime, source.WaveType, _fanAnchor);
+            }
+            else
+            {
+                Vector3 direction = GetAimDirection(muzzle, range);
+                info = new FanShotInfo(muzzle.position, direction, muzzle.up, range, halfAngle, speed, startTime, source.WaveType);
+            }
             FanWaveShot shot = GetIdleFanShot();
             shot.Begin(info, source.EnergyPerSecond * _fanShotSeconds);
-            CollectFanHits(shot);
+            if (!info.IsFollowing)
+            {
+                CollectFanHits(shot);
+            }
             _lastFanShotTime = startTime;
             foreach (IFanWaveView view in _fanViews)
             {
@@ -716,9 +847,12 @@ namespace Aura.Wave
         }
 
         /// @brief 撃った扇の 1 発を進める。波面が届いた物に、近い順に波を渡す
+        /// 撃ち手についていく 1 発は、このフレームの撃ち手の位置と向きで扇の中の物を集め直し（すべてのついていく 1 発で 1 回）、
+        /// 波面より手前にあって、まだ渡していない物に渡す
         /// 波面が届く距離に着き、渡す物も残っていなければ、その 1 発を終える（見た目の部品の輪などは、部品が自分で消す）
         private void UpdateFanShots()
         {
+            bool hasGatheredTargets = false;
             foreach (FanWaveShot shot in _fanShots)
             {
                 if (!shot.IsActive)
@@ -727,18 +861,99 @@ namespace Aura.Wave
                 }
                 FanShotInfo info = shot.Info;
                 float frontDistance = info.GetFrontDistance(Time.time);
-                while (shot.TryTakeArrivedHit(frontDistance, out RaycastHit hit))
+                if (info.IsFollowing)
                 {
-                    // 届く前に消えた物には渡さない
-                    if (hit.collider != null)
+                    if (!hasGatheredTargets)
                     {
-                        Deliver(info.Type, shot.Energy, hit, 0, false, shot.DeliveredTriggers);
+                        GatherFollowingFanTargets();
+                        hasGatheredTargets = true;
+                    }
+                    DeliverFollowingFanHits(shot, Mathf.Min(frontDistance, info.Range));
+                }
+                else
+                {
+                    while (shot.TryTakeArrivedHit(frontDistance, out RaycastHit hit))
+                    {
+                        // 届く前に消えた物には渡さない
+                        if (hit.collider != null)
+                        {
+                            Deliver(info.Type, shot.Energy, hit, 0, false, shot.DeliveredTriggers);
+                        }
                     }
                 }
                 // 受け手の処理でこの部品が無効にされたときは、1 発はもう終わっている
                 if (shot.IsActive && frontDistance >= info.Range && !shot.HasPendingHits)
                 {
                     shot.End();
+                }
+            }
+        }
+
+        /// @brief 撃ち手の今の出る位置と向きを、ついていく 1 発が読む _fanAnchor に書き直す
+        /// 向きは、今撃つ 1 発の届く距離（「長押しでしぼむ」なら、しぼんだ分も含む）で狙いを決める（撃つ 1 発と同じ）
+        private void UpdateFanAnchor()
+        {
+            Transform muzzle = Muzzle;
+            float range = Mathf.Lerp(_fanRange, _fanNarrowedRange, GetFanNarrowRate(Time.time));
+            Vector3 origin = muzzle.position;
+            Vector3 direction = GetAimDirection(muzzle, range);
+            // 前のフレームから狙いの向きへ進んだ距離。ついていく 1 発は、前のフレームの波面の距離をこの分だけ手前にして比べる
+            _fanAnchorForwardMove = _hasFanAnchor ? Vector3.Dot(origin - _fanAnchor.Origin, direction) : 0.0f;
+            _fanAnchor.Set(origin, direction, muzzle.up);
+            _hasFanAnchor = true;
+        }
+
+        /// @brief ついていく 1 発のために、撃ち手の今の位置と向きで、扇の中の物を集める（_fanTargets。近い順）
+        /// 進んでいるついていく 1 発のうち、いちばん遠くまで届く距離・いちばん広い半角で集め、1 発ごとの絞り込みは DeliverFollowingFanHits がする
+        private void GatherFollowingFanTargets()
+        {
+            float maxRange = 0.0f;
+            float maxHalfAngle = 0.0f;
+            foreach (FanWaveShot shot in _fanShots)
+            {
+                if (shot.IsActive && shot.Info.IsFollowing)
+                {
+                    maxRange = Mathf.Max(maxRange, shot.Info.Range);
+                    maxHalfAngle = Mathf.Max(maxHalfAngle, shot.Info.HalfAngle);
+                }
+            }
+            GatherFanTargets(_fanAnchor.Origin, _fanAnchor.Direction, maxRange, maxHalfAngle, _fanTargets);
+            _fanTargets.Sort(ByTargetDistance);
+        }
+
+        /// @brief ついていく 1 発で、このフレームに波面が通った所（前のフレームの波面より先で、今の波面まで）にあり、
+        /// その 1 発の半角の中にあって、まだ渡していない物に、近い順に波を渡す
+        /// 波面がもう通り過ぎた所の物には渡さない（撃ち続けたまま近くの物へ向きを変えても、先に進んだ輪はまとめて当たらない）
+        /// @param shot ついていく 1 発
+        /// @param reach 波面の、出る位置からの距離（届く距離より先にはしない）
+        private void DeliverFollowingFanHits(FanWaveShot shot, float reach)
+        {
+            FanShotInfo info = shot.Info;
+            // 前のフレームの波面の距離は、前のフレームの出る位置から測っている
+            // 撃ち手が前に進むと物までの距離も縮むので、進んだ分だけ手前にして比べる（歩いて近づいて、輪と物が 1 フレームですれ違っても渡す）
+            float passedDistance = shot.PassedDistance - _fanAnchorForwardMove;
+            shot.PassedDistance = reach;
+            for (int i = 0; i < _fanTargets.Count; ++i)
+            {
+                FanTarget target = _fanTargets[i];
+                if (target.Hit.distance <= passedDistance)
+                {
+                    continue;
+                }
+                if (target.Hit.distance > reach)
+                {
+                    break;
+                }
+                Collider collider = target.Hit.collider;
+                if (collider == null || target.Angle > info.HalfAngle || !shot.DeliveredColliders.Add(collider))
+                {
+                    continue;
+                }
+                Deliver(info.Type, shot.Energy, target.Hit, 0, false, shot.DeliveredTriggers);
+                // 受け手の処理でこの部品が無効にされたときは、1 発はもう終わっている
+                if (!shot.IsActive)
+                {
+                    return;
                 }
             }
         }
@@ -758,20 +973,34 @@ namespace Aura.Wave
             return created;
         }
 
-        /// @brief 扇の中で当たる物を集める。曲げ・跳ね返りはしない
-        /// 近くの候補を球で集め、正面から「扇の半角（度）」以内に絞り、最後に出る位置から遮蔽のレイを 1 本飛ばして、壁の裏の物を除く
+        /// @brief 撃った位置と向きのまま進む 1 発で、扇の中で当たる物を、撃った瞬間に集めておく。曲げ・跳ね返りはしない
         private void CollectFanHits(FanWaveShot shot)
         {
             FanShotInfo info = shot.Info;
-            Vector3 origin = info.Origin;
-            Vector3 direction = info.Direction;
-            int count = BeamPhysics.OverlapSphere(origin, info.Range, _hitMask, _triggerInteraction, IgnoreRoot,
+            GatherFanTargets(info.Origin, info.Direction, info.Range, info.HalfAngle, _fanTargets);
+            for (int i = 0; i < _fanTargets.Count; ++i)
+            {
+                shot.AddHit(_fanTargets[i].Hit);
+            }
+            shot.SortHits();
+        }
+
+        /// @brief 扇の中で当たる物を集める。曲げ・跳ね返りはしない
+        /// 近くの候補を球で集め、正面から半角以内に絞り、最後に出る位置から遮蔽のレイを 1 本飛ばして、壁の裏の物を除く
+        /// @param origin 出る位置
+        /// @param direction 撃つ向き（正規化したもの）
+        /// @param range 届く距離（m）
+        /// @param halfAngle 半角（度）
+        /// @param results 集めた物を入れる一覧（初めに空にする。並びは決まっていない）
+        private void GatherFanTargets(Vector3 origin, Vector3 direction, float range, float halfAngle, List<FanTarget> results)
+        {
+            results.Clear();
+            int count = BeamPhysics.OverlapSphere(origin, range, _hitMask, _triggerInteraction, IgnoreRoot,
                 out Collider[] candidates);
             for (int i = 0; i < count; ++i)
             {
                 Collider candidate = candidates[i];
                 // 出る位置から見た「候補のいちばん近い点」の向きで、扇の中かを見る
-                // 大きい物は、端が扇に入っていても、いちばん近い点が半角の外なら当たらない（判定はこの 1 点の近似）
                 Vector3 target = GetClosestPoint(candidate, origin);
                 Vector3 toTarget = target - origin;
                 if (toTarget.sqrMagnitude < MinTargetSqrDistance)
@@ -779,7 +1008,26 @@ namespace Aura.Wave
                     // 出る位置が候補の中にある物には渡さない（内側からのレイは本人に当たらず、遮蔽を確かめられない）
                     continue;
                 }
-                if (Vector3.Angle(direction, toTarget) > info.HalfAngle)
+                float angle = Vector3.Angle(direction, toTarget);
+                // いちばん近い点は、斜めから見ると狙った所からずれるので、扇が細いと真ん中を狙っても外れる
+                // そこで「狙いの線上の点（候補の中心の深さ）から、いちばん近い候補の点」でも見て、半角に近いほうを使う
+                // 狙いの線が候補を通っていれば、その点は線の上にあり、角度は 0 になる
+                if (angle > halfAngle)
+                {
+                    float axisDepth = Mathf.Clamp(Vector3.Dot(candidate.bounds.center - origin, direction), 0.0f, range);
+                    Vector3 axisTarget = GetClosestPoint(candidate, origin + direction * axisDepth);
+                    Vector3 toAxisTarget = axisTarget - origin;
+                    if (toAxisTarget.sqrMagnitude >= MinTargetSqrDistance)
+                    {
+                        float axisAngle = Vector3.Angle(direction, toAxisTarget);
+                        if (axisAngle < angle)
+                        {
+                            toTarget = toAxisTarget;
+                            angle = axisAngle;
+                        }
+                    }
+                }
+                if (angle > halfAngle)
                 {
                     continue;
                 }
@@ -791,7 +1039,7 @@ namespace Aura.Wave
                     _hitMask, _triggerInteraction, IgnoreRoot, out RaycastHit hit, _passedHits);
                 if (hasHit && hit.collider == candidate)
                 {
-                    shot.AddHit(hit);
+                    results.Add(new FanTarget(hit, angle));
                     continue;
                 }
                 // 素材が「通す」の候補は、遮蔽のレイに当たらずに素通りした物に入る（本人より手前に壁があれば、入っていない）
@@ -800,12 +1048,11 @@ namespace Aura.Wave
                 {
                     if (_passedHits[passedIndex].collider == candidate)
                     {
-                        shot.AddHit(_passedHits[passedIndex]);
+                        results.Add(new FanTarget(_passedHits[passedIndex], angle));
                         break;
                     }
                 }
             }
-            shot.SortHits();
         }
 
         /// @brief 出る位置から見た、候補のいちばん近い点を返す
@@ -826,7 +1073,8 @@ namespace Aura.Wave
         {
             _deliveredTriggers.Clear();
             _passedColliders.Clear();
-            bool isBendable = source.IsBendable;
+            // ほかの部品が掴むのを止めている間（IsBendBlocked）は、曲げられないビームと同じに扱う
+            bool isBendable = source.IsBendable && !_isBendBlocked;
             BeamPointChain chain = Chain;
             chain.UpdateAnchors(Time.time, isBendable, _bendReleaseMode, _bendHoldSeconds, _bendReturnSeconds, _bendMode);
             // 区間 0 を支点が曲げている間は、ビームを出す向きを、掴んだときの向きのまま止める（カメラと一緒に元の線が回らないようにする）
