@@ -294,6 +294,8 @@ namespace Aura.Wave
         private float _lastFanShotTime = float.NegativeInfinity;  ///< 扇を最後に撃った時刻
         private float _triggerHeldStartTime; ///< 引き金を引き始めた時刻（「長押しでしぼむ」で、押している時間を数える）
         private readonly FanShotAnchor _fanAnchor = new FanShotAnchor();  ///< 撃ち手の今の出る位置と向き（「撃った波が撃ち手についていく」の 1 発が読む）
+        private bool _hasFanAnchor;          ///< _fanAnchor に、撃ち手の位置と向きを 1 回でも書いたか
+        private float _fanAnchorForwardMove; ///< このフレームに撃ち手が狙いの向きへ進んだ距離（m。下がったら負）。ついていく 1 発の当たりで使う
         private static readonly Comparison<FanTarget> ByTargetDistance = (a, b) => a.Hit.distance.CompareTo(b.Hit.distance);  ///< 扇の中の物を、出る位置から近い順に並べる
         private readonly List<FanTarget> _fanTargets = new List<FanTarget>();  ///< ついていく 1 発のために、このフレームで集めた扇の中の物（出る位置から近い順）
 
@@ -676,6 +678,7 @@ namespace Aura.Wave
                 && sinceLastFanShot >= Mathf.Max(_fanCooldownSeconds, MinFanRepeatInterval);
             bool isShotRequested = _isFanShotRequested;
             _isFanShotRequested = false;
+            _fanAnchorForwardMove = 0.0f;
             if (_isFanFollowingShooter)
             {
                 // ついていく 1 発は、撃つ前と進める前に、撃ち手の今の位置と向きを書き直しておく
@@ -856,7 +859,12 @@ namespace Aura.Wave
         {
             Transform muzzle = Muzzle;
             float range = Mathf.Lerp(_fanRange, _fanNarrowedRange, GetFanNarrowRate(Time.time));
-            _fanAnchor.Set(muzzle.position, GetAimDirection(muzzle, range), muzzle.up);
+            Vector3 origin = muzzle.position;
+            Vector3 direction = GetAimDirection(muzzle, range);
+            // 前のフレームから狙いの向きへ進んだ距離。ついていく 1 発は、前のフレームの波面の距離をこの分だけ手前にして比べる
+            _fanAnchorForwardMove = _hasFanAnchor ? Vector3.Dot(origin - _fanAnchor.Origin, direction) : 0.0f;
+            _fanAnchor.Set(origin, direction, muzzle.up);
+            _hasFanAnchor = true;
         }
 
         /// @brief ついていく 1 発のために、撃ち手の今の位置と向きで、扇の中の物を集める（_fanTargets。近い順）
@@ -885,7 +893,9 @@ namespace Aura.Wave
         private void DeliverFollowingFanHits(FanWaveShot shot, float reach)
         {
             FanShotInfo info = shot.Info;
-            float passedDistance = shot.PassedDistance;
+            // 前のフレームの波面の距離は、前のフレームの出る位置から測っている
+            // 撃ち手が前に進むと物までの距離も縮むので、進んだ分だけ手前にして比べる（歩いて近づいて、輪と物が 1 フレームですれ違っても渡す）
+            float passedDistance = shot.PassedDistance - _fanAnchorForwardMove;
             shot.PassedDistance = reach;
             for (int i = 0; i < _fanTargets.Count; ++i)
             {
