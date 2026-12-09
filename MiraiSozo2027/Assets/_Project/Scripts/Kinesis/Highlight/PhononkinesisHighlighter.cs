@@ -2,6 +2,7 @@
 // 描き方はエコーの輪郭線と同じ（画面上でマスクを作り、フチを輪郭線、内側を薄い塗りつぶしにする）。
 // Renderer の設定（Universal Renderer Data）には何も足さなくてよい。カメラが描く直前にパスを差し込む。
 using System.Collections.Generic;
+using Aura.Echolocation;
 using Aura.Inspector;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -94,6 +95,8 @@ namespace Aura.Kinesis
         private PhononkinesisHighlightPass _pass;
         private readonly List<PhononkinesisHighlightItem> _items = new List<PhononkinesisHighlightItem>();
         private readonly Dictionary<PhononkinesisTarget, Renderer[]> _renderers = new Dictionary<PhononkinesisTarget, Renderer[]>();
+        // 対象ごとのエコーの EchoTarget（無ければ null）。毎フレーム探し直さないよう覚えておく。
+        private readonly Dictionary<PhononkinesisTarget, EchoTarget> _echoTargets = new Dictionary<PhononkinesisTarget, EchoTarget>();
         private readonly List<PhononkinesisTarget> _staleTargets = new List<PhononkinesisTarget>();
         private readonly Vector4[] _colors = new Vector4[4];
         private int _nextObjectId;
@@ -166,6 +169,8 @@ namespace Aura.Kinesis
 
         private void AddTarget(PhononkinesisTarget target, int state)
         {
+            // エコーで透明になっている物を光らせると、隠れている場所が分かってしまうため出さない。
+            if (IsHiddenByEcho(target)) return;
             if (_nextObjectId >= MaxObjectId) return;
             _nextObjectId++;
             var id = new Vector4(_nextObjectId / 255f, state / 255f, 0, 0);
@@ -183,6 +188,18 @@ namespace Aura.Kinesis
                     TargetBounds = bounds,
                 });
             }
+        }
+
+        // エコーの専用タグで「通常の描画を隠す」物は、実体化するまで（透明・照射中の間）隠れているとみなす。
+        // 隠さないタグの物や、EchoTarget の無い物・止めてある物は、いつも見えている（EchoTarget の State は常に実体化になる）。
+        private bool IsHiddenByEcho(PhononkinesisTarget target)
+        {
+            if (!_echoTargets.TryGetValue(target, out var echoTarget))
+            {
+                echoTarget = target.GetComponentInParent<EchoTarget>(true);
+                _echoTargets[target] = echoTarget;
+            }
+            return echoTarget && echoTarget.isActiveAndEnabled && echoTarget.State != EchoMaterializationState.Materialized;
         }
 
         private Renderer[] GetRenderers(PhononkinesisTarget target)
@@ -238,6 +255,10 @@ namespace Aura.Kinesis
             foreach (var target in _renderers.Keys)
                 if (!target || !target.isActiveAndEnabled) _staleTargets.Add(target);
             foreach (var target in _staleTargets) _renderers.Remove(target);
+            _staleTargets.Clear();
+            foreach (var target in _echoTargets.Keys)
+                if (!target || !target.isActiveAndEnabled) _staleTargets.Add(target);
+            foreach (var target in _staleTargets) _echoTargets.Remove(target);
         }
 
         private void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
