@@ -14,13 +14,14 @@ namespace Aura.Echolocation
         private readonly EchoUrpRenderBackend _backend;
         private readonly EchoShadowTexture _shadowTexture = new EchoShadowTexture();
         private readonly EchoObjectEffects _objectEffects = new EchoObjectEffects();
+        private readonly EchoHiddenHints _hiddenHints = new EchoHiddenHints();
         // 毎フレームの確保を避けるため、対象ごとのリストと並べ替え用の一覧は使い回す。
         private readonly Dictionary<Object, List<EchoRenderItem>> _effectGroups = new Dictionary<Object, List<EchoRenderItem>>();
         private readonly List<List<EchoRenderItem>> _sortedGroups = new List<List<EchoRenderItem>>();
         private readonly List<Object> _emptyGroups = new List<Object>();
         private readonly System.Comparison<List<EchoRenderItem>> _compareFarthestFirst;
         private Vector3 _cameraPosition;
-        public void Dispose() { _shadowTexture.Dispose(); _objectEffects.Dispose(); }
+        public void Dispose() { _shadowTexture.Dispose(); _objectEffects.Dispose(); _hiddenHints.Dispose(); }
         public void PruneObjectEffects() => _objectEffects.Prune();
         // Hidden/Echo/Compositeの、蓄積した色を画面へ合成するパス。
         private const int CompositePass = 0;
@@ -45,6 +46,8 @@ namespace Aura.Echolocation
             if (!controller || controller.RenderItems.Count == 0)
                 return;
             var resources = context.Get<UniversalResourceData>();
+            // エコーの表示が上に重なるよう、ヒントを先に画面へ描く。
+            _hiddenHints.Record(graph, resources, controller.RenderItems);
             var desc = graph.GetTextureDesc(resources.activeColorTexture);
             desc.name = "Echo accumulated highlights";
             desc.colorFormat = GraphicsFormat.R16G16B16A16_SFloat;
