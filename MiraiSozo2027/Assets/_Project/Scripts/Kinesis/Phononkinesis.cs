@@ -91,6 +91,8 @@ namespace Aura.Kinesis
 
         public PhononkinesisTarget HeldTarget => _heldTarget;
         public bool HasTarget => _hasTarget;
+        /// <summary>探索中にビームが当たっていて、今掴める対象（無ければ null）。</summary>
+        public PhononkinesisTarget CurrentTarget => _hasTarget ? _currentTarget : null;
 
         private void Awake()
         {

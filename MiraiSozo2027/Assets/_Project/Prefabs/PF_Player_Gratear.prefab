@@ -313,6 +313,7 @@ GameObject:
   - component: {fileID: -5704771431086666332}
   - component: {fileID: 3380333724038634786}
   - component: {fileID: 7415926535897932384}
+  - component: {fileID: 3314276819387772329}
   m_Layer: 0
   m_Name: PF_Player_Gratear
   m_TagString: Untagged
@@ -512,6 +513,9 @@ MonoBehaviour:
         _decaySpeed: 1
         _persistenceMode: 0
         _revertSeconds: 5
+        _isColliderEnabledWhileTransparent: 1
+        _isColliderEnabledWhileIrradiated: 1
+        _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
       _settingsVersion: 1
       _originalHoldDuration: 2
@@ -587,6 +591,9 @@ MonoBehaviour:
         _decaySpeed: 1
         _persistenceMode: 0
         _revertSeconds: 5
+        _isColliderEnabledWhileTransparent: 1
+        _isColliderEnabledWhileIrradiated: 1
+        _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
       _settingsVersion: 1
       _originalHoldDuration: 2
@@ -662,6 +669,9 @@ MonoBehaviour:
         _decaySpeed: 1
         _persistenceMode: 0
         _revertSeconds: 5
+        _isColliderEnabledWhileTransparent: 1
+        _isColliderEnabledWhileIrradiated: 1
+        _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
       _settingsVersion: 1
       _originalHoldDuration: 2
@@ -1036,6 +1046,37 @@ MonoBehaviour:
     _second: 1
   - _first: 0
     _second: 2
+--- !u!114 &3314276819387772329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 462271cc845bf5e4f8b83e002f0f0cc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Kinesis.PhononkinesisHighlighter
+  _nearbyColor: {r: 1, g: 0.6, b: 0, a: 1}
+  _aimedColor: {r: 0.3019608, g: 0.85098046, b: 1, a: 1}
+  _heldColor: {r: 0.30196083, g: 1, b: 0.5151025, a: 1}
+  _nearbyRadius: 15
+  _showNearbyWhileHolding: 0
+  _outlineRatio: 0.05
+  _minOutlineWidth: 1.5
+  _fillOpacity: 0.5
+  _gradientRatio: 0.25
+  _hasPattern: 1
+  _patternOpacity: 0.5
+  _patternScale: 2
+  _patternThickness: 4
+  _patternSpeed: 0.3
+  _patternThicknessVariation: 0.8
+  _patternOpacityVariation: 0.7
+  _patternWave: 0.7
+  _patternGlowWidth: 16
+  _isThroughWalls: 0
 --- !u!1001 &40192677664452904
 PrefabInstance:
   m_ObjectHideFlags: 0

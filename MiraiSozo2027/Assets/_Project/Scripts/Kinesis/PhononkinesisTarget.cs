@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Aura.PlayerControl;
 
@@ -28,6 +29,11 @@ namespace Aura.Kinesis
 
         public Rigidbody Rb { get; private set; }
 
+        // 有効な対象の一覧。強調表示で周りの対象を探すときに、毎フレーム全体を探し直さずに済むようにする。
+        private static readonly List<PhononkinesisTarget> s_activeTargets = new List<PhononkinesisTarget>();
+        /// <summary>今シーンにある有効な対象の一覧。</summary>
+        public static IReadOnlyList<PhononkinesisTarget> ActiveTargets => s_activeTargets;
+
         private bool _initialUseGravity;
         private bool _initialIsKinematic;
         private float _initialLinearDamping;
@@ -43,6 +49,23 @@ namespace Aura.Kinesis
             _initialIsKinematic = Rb.isKinematic;
             _initialLinearDamping = Rb.linearDamping;
             _initialConstraints = Rb.constraints;
+        }
+
+        private void OnEnable()
+        {
+            s_activeTargets.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            s_activeTargets.Remove(this);
+        }
+
+        // ドメインのリロードを切っていても、前回のプレイの一覧が残らないようにする。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActiveTargets()
+        {
+            s_activeTargets.Clear();
         }
 
         private void OnCollisionStay(Collision collision)
