@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Aura.PlayerControl;
 
@@ -26,7 +27,17 @@ namespace Aura.Kinesis
         [SerializeField] private bool _canBeGrabbed = true;
         public bool CanBeGrabbed => _canBeGrabbed;
 
+        [Tooltip("掴んでいる間も回転できるか。OFF（通常）なら掴んだ物は回らない。\n" +
+                 "軸を中心に回って動く物だけ ON にする")]
+        [SerializeField] private bool _canRotateWhileHeld = false;
+        public bool CanRotateWhileHeld => _canRotateWhileHeld;
+
         public Rigidbody Rb { get; private set; }
+
+        // 有効な対象の一覧。強調表示で周りの対象を探すときに、毎フレーム全体を探し直さずに済むようにする。
+        private static readonly List<PhononkinesisTarget> s_activeTargets = new List<PhononkinesisTarget>();
+        /// <summary>今シーンにある有効な対象の一覧。</summary>
+        public static IReadOnlyList<PhononkinesisTarget> ActiveTargets => s_activeTargets;
 
         private bool _initialUseGravity;
         private bool _initialIsKinematic;
@@ -43,6 +54,23 @@ namespace Aura.Kinesis
             _initialIsKinematic = Rb.isKinematic;
             _initialLinearDamping = Rb.linearDamping;
             _initialConstraints = Rb.constraints;
+        }
+
+        private void OnEnable()
+        {
+            s_activeTargets.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            s_activeTargets.Remove(this);
+        }
+
+        // ドメインのリロードを切っていても、前回のプレイの一覧が残らないようにする。
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetActiveTargets()
+        {
+            s_activeTargets.Clear();
         }
 
         private void OnCollisionStay(Collision collision)
@@ -83,7 +111,10 @@ namespace Aura.Kinesis
             Rb.isKinematic = false;
             Rb.useGravity = false;
             Rb.linearDamping = 1.0f; // ブレ防止
-            Rb.constraints = _initialConstraints | RigidbodyConstraints.FreezeRotation;
+            // 回って動く物（レバーなど）は、回転を止めると動けなくなるので止めない
+            Rb.constraints = _canRotateWhileHeld
+                ? _initialConstraints
+                : _initialConstraints | RigidbodyConstraints.FreezeRotation;
             IsTouchingPlayer = false;
             IsPlayerRiding = false;
         }

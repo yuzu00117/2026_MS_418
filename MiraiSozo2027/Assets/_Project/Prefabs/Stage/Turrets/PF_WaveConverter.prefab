@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: _waveKind
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8029367207833226123, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
+      propertyPath: _definition
+      value: 
+      objectReference: {fileID: 11400000, guid: f1a2c54b01ba9c34ca09f1feb04ff7ac, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

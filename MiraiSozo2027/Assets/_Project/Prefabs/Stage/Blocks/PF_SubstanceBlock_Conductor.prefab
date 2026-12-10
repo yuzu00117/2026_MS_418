@@ -122,6 +122,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4269919949893867722}
   - component: {fileID: 6444932241707138317}
+  - component: {fileID: 8617301584188772926}
   m_Layer: 0
   m_Name: PF_SubstanceBlock_Conductor
   m_TagString: Untagged
@@ -158,3 +159,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 430b1436b3d2497db2cc61bdd7f56361, type: 2}
+--- !u!114 &8617301584188772926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3163576569282451063}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 51d0a9e12e3b5ac499c3fa702a5c1694, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

@@ -10,6 +10,7 @@ namespace Aura.Echolocation.Editor
         private const string IrradiatedPath = "_settings._irradiated";
         private const string MaterializationPath = "_settings._materialization";
         private const string HiddenPath = SettingsPath + "._isNormalRenderingHidden";
+        private const string HiddenHintPath = SettingsPath + "._hiddenHint";
         private const string FillName = "_fill";
         private const string OutlineName = "_outline";
         private const string OriginalName = "_original";
@@ -49,6 +50,7 @@ namespace Aura.Echolocation.Editor
             if (!GetBool(HiddenPath)) return;
             EditorGUI.indentLevel++;
             DrawMaterializationConditions();
+            DrawHiddenHint();
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("照射中の表示", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("透明な間、エコーが当たっている部分の表示です。", MessageType.None);
@@ -75,6 +77,41 @@ namespace Aura.Echolocation.Editor
                 DrawField(MaterializationPath + "._revertSeconds", "透明に戻るまでの時間（秒）");
             EditorGUILayout.EndVertical();
             DrawColliderStates();
+        }
+
+        // 見え方ごとに、使う項目と意味が違うため、選んだ見え方に合わせた名前で出す。
+        private void DrawHiddenHint()
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField("透明な時の見え方", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox("透明な間だけ、「そこに何かある」と分かるように出す見え方です。照射中と実体化している時は出しません。", MessageType.None);
+            DrawField(HiddenHintPath + "._mode", "見え方");
+            var mode = (EchoHiddenHintMode)serializedObject.FindProperty(HiddenHintPath + "._mode").enumValueIndex;
+            if (mode != EchoHiddenHintMode.None)
+            {
+                DrawField(HiddenHintPath + "._intensity", "強さ");
+                switch (mode)
+                {
+                    case EchoHiddenHintMode.HeatHaze:
+                        DrawField(HiddenHintPath + "._color", "ふちに混ぜる色 / 不透明度");
+                        DrawField(HiddenHintPath + "._scale", "ゆがみの細かさ");
+                        DrawField(HiddenHintPath + "._speed", "ゆらめく速さ");
+                        DrawField(HiddenHintPath + "._rainbow", "虹色の強さ");
+                        EditorGUILayout.HelpBox("後ろの景色（水やガラスなど透明な物も含む）をゆがめて描きます。", MessageType.None);
+                        break;
+                    case EchoHiddenHintMode.RimGlow:
+                        DrawField(HiddenHintPath + "._color", "光の色 / 不透明度");
+                        DrawField(HiddenHintPath + "._scale", "光るふちの細さ");
+                        DrawField(HiddenHintPath + "._speed", "明滅の速さ");
+                        break;
+                    case EchoHiddenHintMode.Shimmer:
+                        DrawField(HiddenHintPath + "._color", "点の色 / 不透明度");
+                        DrawField(HiddenHintPath + "._scale", "点の細かさ");
+                        DrawField(HiddenHintPath + "._speed", "ちらつく速さ");
+                        break;
+                }
+            }
+            EditorGUILayout.EndVertical();
         }
 
         private void DrawColliderStates()

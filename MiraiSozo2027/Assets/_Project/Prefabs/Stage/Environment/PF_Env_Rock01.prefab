@@ -59,6 +59,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1625011292156205510}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5054650594600011570}
   m_SourcePrefab: {fileID: 100100000, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
 --- !u!1 &1992548239437195034 stripped
 GameObject:
@@ -87,3 +90,18 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 5128155311423371421, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
+--- !u!114 &5054650594600011570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992548239437195034}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 652e79cf175108745b4cd32d1554e3a8, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

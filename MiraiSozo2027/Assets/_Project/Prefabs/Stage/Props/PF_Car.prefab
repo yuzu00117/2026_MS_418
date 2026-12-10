@@ -576,6 +576,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2846619051384028923}
   - component: {fileID: 7650863194854034034}
+  - component: {fileID: 8073764739460665703}
   m_Layer: 0
   m_Name: PF_Car
   m_TagString: Untagged
@@ -617,6 +618,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 6deb538eba6246988f7cc6475b789b88, type: 2}
+--- !u!114 &8073764739460665703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8456914804589788150}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: dfbc8b376c661e54e86a4aaa80f1b59c, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &8794587394755321666
 GameObject:
   m_ObjectHideFlags: 0

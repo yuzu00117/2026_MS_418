@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: _waveKind
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3996706345460623890, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+      propertyPath: _definition
+      value: 
+      objectReference: {fileID: 11400000, guid: 816d8a4dc7d5f384c95c9e894ad6e426, type: 2}
     - target: {fileID: 7731606089974204641, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
