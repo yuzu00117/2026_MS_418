@@ -28,6 +28,10 @@ namespace Aura.StageSelect
         [Tooltip("詳細パネル等に表示するサムネイル画像（任意）")]
         [SerializeField] private Sprite _thumbnail;
 
+        [Header("Collectibles")]
+        [Tooltip("このステージに存在する収集アイテムの総数（ステージセレクト画面の表示に使用）")]
+        [SerializeField, Min(0)] private int _totalCollectibleCount = 3;
+
         [Header("Unlock Settings (将来の進捗連携用)")]
         [Tooltip("このステージを解放するためにクリアが必要な前提ステージID一覧")]
         [SerializeField] private List<string> _prerequisiteStageIds = new List<string>();
@@ -37,6 +41,7 @@ namespace Aura.StageSelect
         public string Description => _description;
         public SceneReference TargetScene => _targetScene;
         public Sprite Thumbnail => _thumbnail;
+        public int TotalCollectibleCount => _totalCollectibleCount;
         public IReadOnlyList<string> PrerequisiteStageIds => _prerequisiteStageIds;
     }
 }

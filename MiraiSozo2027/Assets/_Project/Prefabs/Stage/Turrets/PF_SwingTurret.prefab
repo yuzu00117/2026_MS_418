@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_SwingTurret
       objectReference: {fileID: 0}
+    - target: {fileID: 3996706345460623890, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+      propertyPath: _definition
+      value: 
+      objectReference: {fileID: 11400000, guid: d89984973bd24c746a96fd487f38a662, type: 2}
     - target: {fileID: 7731606089974204641, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -77,9 +81,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81c669235ce44202b51bb44b23bd86ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Aura.Gimmick::Aura.Gimmick.GimmickRotator
-  _axis: {x: 0, y: 1, z: 0}
-  _activeAngle: 90
-  _speed: 30
   _motionMode: 1
   _endWaitSeconds: 0.5
   _isActiveOnStart: 1
+  _axis: {x: 0, y: 1, z: 0}
+  _activeAngle: 90
+  _speed: 30

@@ -107,6 +107,11 @@ namespace Aura.Cameras
         private float _adsWeight; // 通常：0.0~1.0：ADS
         private bool _isWallRestricted;//壁によって距離制限されているかどうか
 
+        /// <summary>演出用シネマカメラなど外部機構にカメラ制御を委譲している間は true</summary>
+        public bool IsExternalControl { get; private set; }
+
+        private const float OpaqueDistanceMargin = 1f;
+
 
         // 内部キャッシュ・状態管理用変数
         private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
@@ -244,8 +249,74 @@ namespace Aura.Cameras
             }
         }
 
+        /// <summary>
+        /// 演出用カメラ（Cinemachine 等）へ一時的に制御を委譲／返却する
+        /// </summary>
+        public void SetExternalControl(bool isExternal)
+        {
+            if (IsExternalControl == isExternal) return;
+
+            IsExternalControl = isExternal;
+            if (isExternal)
+            {
+                // 演出開始時に ADS の位置・FOV や近距離透過が残らないよう、通常カメラ姿勢へ即時確定してから委譲する
+                SetAds(false);
+                _adsWeight = 0f;
+                _adsPitchOffset = 0f;
+                if (_adsPivot != null)
+                {
+                    _adsPivot.localRotation = Quaternion.identity;
+                }
+
+                ApplyNormalCameraPoseImmediate();
+
+                float opaqueDistance = Mathf.Max(_fadeStartDistance, _fadeEndDistance + MinFadeDistanceGap) + OpaqueDistanceMargin;
+                UpdatePlayerTransparency(opaqueDistance);
+            }
+        }
+
+        private void ApplyNormalCameraPoseImmediate()
+        {
+            if (_camera != null)
+            {
+                _camera.fieldOfView = GameOptions.Instance != null ? GameOptions.Instance.Values.fieldOfView : _defaultFov;
+            }
+
+            if (_target == null) return;
+
+            Quaternion cameraRotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            Vector3 targetFocusPosition = _target.position + Vector3.up * _targetHeight;
+            bool isFirstPerson = GameSettings.Instance != null && GameSettings.Instance.IsFirstPersonMode;
+
+            if (isFirstPerson)
+            {
+                transform.position = targetFocusPosition;
+            }
+            else
+            {
+                Vector3 idealOffset = (cameraRotation * Vector3.right * _sideOffset)
+                                    - (cameraRotation * Vector3.forward * _distance);
+                float idealDistance = idealOffset.magnitude;
+                if (idealDistance > MinOffsetDistance)
+                {
+                    Vector3 castDirection = idealOffset / idealDistance;
+                    float collisionDistance = CalculateCollisionDistance(targetFocusPosition, castDirection, idealDistance);
+                    _currentOffsetDistance = Mathf.Min(idealDistance, collisionDistance);
+                    _isWallRestricted = collisionDistance < idealDistance;
+                    transform.position = targetFocusPosition + castDirection * _currentOffsetDistance;
+                }
+                else
+                {
+                    transform.position = targetFocusPosition;
+                }
+            }
+
+            transform.rotation = cameraRotation;
+        }
+
         private void LateUpdate()
         {
+            if (IsExternalControl) return;
             if (_target == null || _actions == null) return;
 
             if (_cachedTarget != _target)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +31,10 @@ namespace Aura.StageSelect
         [SerializeField] private TMP_Text _detailDescriptionText;
         [SerializeField] private Image _detailThumbnailImage;
         [SerializeField] private GameObject _clearedBadge;
+        [SerializeField] private TMP_Text _detailCollectibleCountText;
+        [SerializeField] private Image[] _detailCollectibleSlotIcons;
+        [SerializeField] private Color _collectibleUncollectedColor = new Color(0.25f, 0.25f, 0.25f, 0.6f);
+        [SerializeField] private Color _collectibleCollectedColor = new Color(1.0f, 0.85f, 0.2f, 1.0f);
         [SerializeField] private Button _startButton;
         [SerializeField] private Button _backButton;
 
@@ -42,6 +47,7 @@ namespace Aura.StageSelect
         private RectTransform _canvasRect;
         private StageNode _currentNode;
         private StageSelectState _currentState = StageSelectState.Overview;
+        private readonly HashSet<int> _collectedSlotBuffer = new HashSet<int>();
 
         private void Awake()
         {
@@ -73,6 +79,7 @@ namespace Aura.StageSelect
             {
                 _controller.OnHighlightedNodeChanged += HandleHighlightedNodeChanged;
                 _controller.OnStateChanged += HandleStateChanged;
+                _controller.OnProgressRefreshed += HandleProgressRefreshed;
             }
         }
 
@@ -82,6 +89,7 @@ namespace Aura.StageSelect
             {
                 _controller.OnHighlightedNodeChanged -= HandleHighlightedNodeChanged;
                 _controller.OnStateChanged -= HandleStateChanged;
+                _controller.OnProgressRefreshed -= HandleProgressRefreshed;
             }
         }
 
@@ -113,6 +121,11 @@ namespace Aura.StageSelect
         {
             _currentState = state;
             _currentNode = node;
+            RefreshView();
+        }
+
+        private void HandleProgressRefreshed()
+        {
             RefreshView();
         }
 
@@ -168,6 +181,8 @@ namespace Aura.StageSelect
                 {
                     _clearedBadge.SetActive(_currentNode.IsCleared);
                 }
+
+                UpdateCollectibleView(data);
             }
 
             if (_controlGuideText != null)
@@ -185,6 +200,41 @@ namespace Aura.StageSelect
             if (isOverview)
             {
                 UpdateOverviewMarkerPosition();
+            }
+        }
+
+        private void UpdateCollectibleView(StageData data)
+        {
+            _collectedSlotBuffer.Clear();
+            IReadOnlyCollection<int> collectedSlots = _controller != null ? _controller.GetCollectedSlots(data) : null;
+            if (collectedSlots != null)
+            {
+                foreach (int slot in collectedSlots)
+                {
+                    _collectedSlotBuffer.Add(slot);
+                }
+            }
+
+            int totalCount = data.TotalCollectibleCount;
+            if (_detailCollectibleCountText != null)
+            {
+                _detailCollectibleCountText.text = $"{_collectedSlotBuffer.Count} / {totalCount}";
+            }
+
+            if (_detailCollectibleSlotIcons == null || _detailCollectibleSlotIcons.Length == 0) return;
+
+            for (int i = 0; i < _detailCollectibleSlotIcons.Length; i++)
+            {
+                Image icon = _detailCollectibleSlotIcons[i];
+                if (icon == null) continue;
+
+                bool isWithinRange = i < totalCount;
+                icon.gameObject.SetActive(isWithinRange);
+                if (!isWithinRange) continue;
+
+                icon.color = _collectedSlotBuffer.Contains(i)
+                    ? _collectibleCollectedColor
+                    : _collectibleUncollectedColor;
             }
         }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Aura.Toon.Editor
 {
@@ -17,7 +18,7 @@ namespace Aura.Toon.Editor
         {
             // Base
             { "_BaseMap", "ベースとなる色テクスチャ。物体の地の色や模様を決める。" },
-            { "_BaseColor", "ベースマップに掛ける色。白で元のテクスチャそのまま、暗くすると全体が暗くなる。" },
+            { BaseColorName, "ベースマップに掛ける色。白で元のテクスチャそのまま、暗くすると全体が暗くなる。A(アルファ)を 255 より下げると半透明になり、輪郭線は自動でオフになる(Use Outline で戻せる)。255 に戻すと不透明・輪郭線ありに戻る。" },
 
             // Normal
             { "_UseNormalMap", "法線マップを使う。細かい凹凸の陰影を出せるが、Lite がオンの間は無効になる。" },
@@ -49,6 +50,7 @@ namespace Aura.Toon.Editor
             { "_SpecularIntensity", "ハイライトの明るさ。上げるほど反射が強く出る。" },
 
             // Outline
+            { UseOutlineName, "輪郭線を描く。半透明のときは外側のふちだけに線が出る。" },
             { "_UseGlobalOutline", "プロジェクト共通の輪郭線設定(ToonStyleProfile)を使う。オフにするとこのマテリアルの個別値で描く。" },
             { "_OutlineColor", "輪郭線の色。" },
             { "_OutlineWidth", "輪郭線の太さ(ワールド上の長さ)。カメラから遠い物ほど細く見える。オブジェクトの拡大率には影響されない。0 で輪郭線を描かない。" },
@@ -65,6 +67,10 @@ namespace Aura.Toon.Editor
         };
 
         private const float ToggleOnThreshold = 0.5f;
+        private const string BaseColorName = "_BaseColor";
+        private const string UseOutlineName = "_UseOutline";
+        private const string SurfaceName = "_Surface";
+        private const string SurfaceUndoName = "透明設定の変更";
         private const string UseGlobalOutlineName = "_UseGlobalOutline";
         private const string UseGlobalStyleName = "_UseGlobalStyle";
         private const string RampMapName = "_RampMap";
@@ -162,6 +168,12 @@ namespace Aura.Toon.Editor
                 }
 
                 string name = property.name;
+                if (name == BaseColorName || name == UseOutlineName)
+                {
+                    DrawSurfaceProperty(materialEditor, property);
+                    continue;
+                }
+
                 int groupIndex = FindGroupIndex(name);
                 GlobalGroup group = groupIndex >= 0 ? Groups[groupIndex] : null;
 
@@ -439,6 +451,59 @@ namespace Aura.Toon.Editor
             }
 
             materialEditor.ShaderProperty(property, CreateLabel(property));
+        }
+
+        // 透明・輪郭線の切り替えにつながる項目。変更されたら描画設定も合わせる
+        private static void DrawSurfaceProperty(MaterialEditor materialEditor, MaterialProperty property)
+        {
+            EditorGUI.BeginChangeCheck();
+            DrawProperty(materialEditor, property);
+            if (!EditorGUI.EndChangeCheck())
+            {
+                return;
+            }
+
+            materialEditor.RegisterPropertyChangeUndo(SurfaceUndoName);
+            foreach (Object target in materialEditor.targets)
+            {
+                SyncSurface((Material)target);
+            }
+        }
+
+        public override void AssignNewShaderToMaterial(Material material, Shader oldShader, Shader newShader)
+        {
+            base.AssignNewShaderToMaterial(material, oldShader, newShader);
+
+            // シェーダーを替えると描画順が不透明用に戻るので、半透明だったマテリアルは半透明として設定し直す
+            if (material.GetFloat(SurfaceName) > ToggleOnThreshold)
+            {
+                material.SetFloat(SurfaceName, 0f);
+                SyncSurface(material);
+            }
+        }
+
+        // 値は CameraBehavior の SetMaterialTransparent / SetMaterialOpaque とそろえる。
+        // 例外は _ZWrite で、半透明 + 輪郭線ありのときは 1 にする(シェーダーの IsTransparentWithOutline が見る)
+        private static void SyncSurface(Material material)
+        {
+            bool isTransparent = material.GetColor(BaseColorName).a < 1f;
+            bool wasTransparent = material.GetFloat(SurfaceName) > ToggleOnThreshold;
+            if (isTransparent != wasTransparent)
+            {
+                // 切り替わった瞬間だけ既定に戻す。毎回書くと、手動で選んだ輪郭線と描画順が消えるため
+                material.SetFloat(UseOutlineName, isTransparent ? 0f : 1f);
+                material.renderQueue = isTransparent ? (int)RenderQueue.Transparent : -1;
+            }
+
+            bool hasOutline = material.GetFloat(UseOutlineName) > ToggleOnThreshold;
+            material.SetFloat(SurfaceName, isTransparent ? 1f : 0f);
+            material.SetFloat("_SrcBlend", (float)(isTransparent ? BlendMode.SrcAlpha : BlendMode.One));
+            material.SetFloat("_DstBlend", (float)(isTransparent ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
+            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)(isTransparent ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
+            material.SetFloat("_ZWrite", !isTransparent || hasOutline ? 1f : 0f);
+            material.SetOverrideTag("RenderType", isTransparent ? "Transparent" : "Opaque");
+            material.SetShaderPassEnabled("DepthOnly", !isTransparent);
         }
 
         // カスタム GUI にすると標準の下部欄が消えるので、同じものを明示的に描く

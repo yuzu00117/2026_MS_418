@@ -123,6 +123,7 @@ GameObject:
   - component: {fileID: 7866029164549494026}
   - component: {fileID: 9198435020337884211}
   - component: {fileID: 4951426336976920604}
+  - component: {fileID: 6905600456425524669}
   m_Layer: 0
   m_Name: PF_RotatingDoor
   m_TagString: Untagged
@@ -177,3 +178,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 2377e0fc8df84de988ae9bbcc8afe06a, type: 2}
+--- !u!114 &6905600456425524669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6807211214175469573}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 0b9a58a52f3d7a1419ae38cd205fef89, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
