@@ -517,6 +517,13 @@ MonoBehaviour:
         _isColliderEnabledWhileIrradiated: 1
         _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
+      _hiddenHint:
+        _mode: 0
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0.5
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
       _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
@@ -595,6 +602,13 @@ MonoBehaviour:
         _isColliderEnabledWhileIrradiated: 1
         _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
+      _hiddenHint:
+        _mode: 0
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0.5
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
       _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
@@ -673,6 +687,13 @@ MonoBehaviour:
         _isColliderEnabledWhileIrradiated: 1
         _isColliderEnabledWhileMaterialized: 1
         _isColliderDisabledWhileTransparent: 0
+      _hiddenHint:
+        _mode: 0
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0.5
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
       _settingsVersion: 1
       _originalHoldDuration: 2
       _originalOpacity: 1
@@ -927,11 +948,14 @@ MonoBehaviour:
   _fanShotSpeed: 4
   _isFanAutoRepeat: 1
   _isFanNarrowingOnHold: 1
-  _fanNarrowDelaySeconds: 1
-  _fanNarrowSeconds: 1
+  _fanNarrowDelaySeconds: 0.2
+  _fanNarrowSeconds: 0.5
   _fanNarrowedHalfAngle: 1
   _fanNarrowedRange: 12
   _isFanFollowingShooter: 1
+  _isFanHitMatchingRing: 1
+  _fanHitRingStartRadius: 0.1
+  _fanHitRingThickness: 0.15
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
   _ignoreRoot: {fileID: 8114588384119620780}
