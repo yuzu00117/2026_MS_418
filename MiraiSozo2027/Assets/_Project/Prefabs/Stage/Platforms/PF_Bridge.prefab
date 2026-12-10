@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7861908042721646306}
   - component: {fileID: 8494653005901991728}
   - component: {fileID: 5696320607735396524}
+  - component: {fileID: 457316970437491805}
   m_Layer: 7
   m_Name: PF_Bridge
   m_TagString: Untagged
@@ -65,6 +66,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 2377e0fc8df84de988ae9bbcc8afe06a, type: 2}
+--- !u!114 &457316970437491805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5150911757941854840}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 7e452b4137cf7ef48b3b4f19303f03ba, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &7156049050356310116
 GameObject:
   m_ObjectHideFlags: 0

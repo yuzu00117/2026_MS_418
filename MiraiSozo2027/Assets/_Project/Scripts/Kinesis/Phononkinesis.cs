@@ -91,6 +91,8 @@ namespace Aura.Kinesis
 
         public PhononkinesisTarget HeldTarget => _heldTarget;
         public bool HasTarget => _hasTarget;
+        /// <summary>探索中にビームが当たっていて、今掴める対象（無ければ null）。</summary>
+        public PhononkinesisTarget CurrentTarget => _hasTarget ? _currentTarget : null;
 
         private void Awake()
         {
@@ -356,8 +358,12 @@ namespace Aura.Kinesis
             }
 
             rb.linearVelocity = desiredVelocity;
-            rb.MoveRotation(_targetRotation);
-            rb.angularVelocity = Vector3.zero;
+            // 回って動く物（レバーなど）は、向きを戻すと動けなくなるので戻さない
+            if (!_heldTarget.CanRotateWhileHeld)
+            {
+                rb.MoveRotation(_targetRotation);
+                rb.angularVelocity = Vector3.zero;
+            }
         }
 
         /// <summary>

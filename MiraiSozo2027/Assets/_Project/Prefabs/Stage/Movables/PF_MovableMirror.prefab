@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8845976563210366389}
   - component: {fileID: 7980529246001081791}
   - component: {fileID: 7558185484401565963}
+  - component: {fileID: 8910832550766493402}
   m_Layer: 7
   m_Name: PF_MovableMirror
   m_TagString: Untagged
@@ -171,3 +172,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: d78a4af599574382be7f24526fb738fa, type: 2}
+--- !u!114 &8910832550766493402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8660977826586586635}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 5fb836cbbe642c54e8e3851b604cafde, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

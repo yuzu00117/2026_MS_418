@@ -20,6 +20,11 @@ namespace Aura.ObjectInfo
         [Tooltip("オンにすると、超音波のビームに反応する")]
         [SerializeField, ShowWaveTypeAsset(WaveKind.Ultrasound)] private bool _canReactToUltrasound;  ///< 超音波に反応するか
 
+        [InspectorLabel("共鳴波に反応する")]
+        [Tooltip("オンにすると、共鳴波のビームに反応する。共鳴波はギミック専用の波（プレイヤーは撃てない）\n" +
+                 "クリスタルのように、プレイヤーやほかのタレットの波では起動させたくない物に使う")]
+        [SerializeField, ShowWaveTypeAsset(WaveKind.Resonance)] private bool _canReactToResonance;  ///< 共鳴波に反応するか
+
         [InspectorLabel("動くまでの秒数（強さ 1）")]
         [Tooltip("動くまでに溜める量。強さ 1 のビームを当て続けたときの秒数で数える。例: 3 なら、強さ 1 のビームを 3 秒当てると動く\n" +
                  "強いビームほど早く動く（強さ 2 なら半分の時間）。0 なら、当たった瞬間に動く")]
@@ -45,6 +50,14 @@ namespace Aura.ObjectInfo
             set => _canReactToUltrasound = value;
         }
 
+        /// @brief 共鳴波に反応するか。実行中に変えてもよい
+        [ShowInEventMenu]
+        public bool CanReactToResonance
+        {
+            get => _canReactToResonance;
+            set => _canReactToResonance = value;
+        }
+
         /// @brief 動くまでに溜める量（強さ 1 のビームで当てる秒数）。強いビームほど早く溜まる。0 なら当たった瞬間に動く
         public float RequiredSeconds => _requiredSeconds;
 
@@ -53,7 +66,12 @@ namespace Aura.ObjectInfo
         /// @return 反応するなら true
         public bool CanReactTo(WaveKind kind)
         {
-            return kind == WaveKind.Ultrasound ? _canReactToUltrasound : _canReactToElectromagnetic;
+            switch (kind)
+            {
+                case WaveKind.Ultrasound: return _canReactToUltrasound;
+                case WaveKind.Resonance: return _canReactToResonance;
+                default: return _canReactToElectromagnetic;
+            }
         }
 
         /// @brief その種類の波に反応するか（WaveType のアセットで調べる）。対応表（SO_WaveTypeInfo）に無いアセットには反応しない
@@ -69,13 +87,11 @@ namespace Aura.ObjectInfo
         /// @param canReact 反応するなら true
         public void SetReaction(WaveKind kind, bool canReact)
         {
-            if (kind == WaveKind.Ultrasound)
+            switch (kind)
             {
-                _canReactToUltrasound = canReact;
-            }
-            else
-            {
-                _canReactToElectromagnetic = canReact;
+                case WaveKind.Ultrasound: _canReactToUltrasound = canReact; break;
+                case WaveKind.Resonance: _canReactToResonance = canReact; break;
+                default: _canReactToElectromagnetic = canReact; break;
             }
         }
 
@@ -85,6 +101,7 @@ namespace Aura.ObjectInfo
         {
             _canReactToElectromagnetic = true;
             _canReactToUltrasound = false;
+            _canReactToResonance = false;
         }
 
         /// @brief 超音波だけに反応するようにする。途中で反応する波が変わる敵・ギミック用（UnityEvent からも呼べる）
@@ -93,6 +110,16 @@ namespace Aura.ObjectInfo
         {
             _canReactToUltrasound = true;
             _canReactToElectromagnetic = false;
+            _canReactToResonance = false;
+        }
+
+        /// @brief 共鳴波だけに反応するようにする（UnityEvent からも呼べる）
+        [ShowInEventMenu]
+        public void ReactOnlyToResonance()
+        {
+            _canReactToResonance = true;
+            _canReactToElectromagnetic = false;
+            _canReactToUltrasound = false;
         }
 
         private void Awake()

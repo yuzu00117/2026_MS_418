@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8898142963595500890}
   - component: {fileID: 9037107038996776681}
   - component: {fileID: 4006309893735249083}
+  - component: {fileID: 6459649038261056305}
   m_Layer: 0
   m_Name: PF_RotatingMirror
   m_TagString: Untagged
@@ -65,6 +66,21 @@ MonoBehaviour:
   _axis: {x: 0, y: 1, z: 0}
   _activeAngle: 45
   _speed: 45
+--- !u!114 &6459649038261056305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174474444663835535}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: ff569d29bdbaca74594c860c27d06509, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &1439496310810878044
 GameObject:
   m_ObjectHideFlags: 0
