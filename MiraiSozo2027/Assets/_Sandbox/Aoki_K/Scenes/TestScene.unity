@@ -167,6 +167,7 @@ MonoBehaviour:
   _inertiaDamping: 0.5
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
+  _canRotateWhileHeld: 0
 --- !u!54 &75419279
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2029,6 +2030,7 @@ MonoBehaviour:
   _inertiaDamping: 0.5
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
+  _canRotateWhileHeld: 0
 --- !u!4 &748442641 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2903592319987240127, guid: fd69348c6cec3ca4fa704c3b143458d5, type: 3}
@@ -4611,7 +4613,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 933929050255397554, guid: a9574b113f508754b959fc67d6982c09, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.16
+      value: 3.14
       objectReference: {fileID: 0}
     - target: {fileID: 933929050255397554, guid: a9574b113f508754b959fc67d6982c09, type: 3}
       propertyPath: m_LocalPosition.z

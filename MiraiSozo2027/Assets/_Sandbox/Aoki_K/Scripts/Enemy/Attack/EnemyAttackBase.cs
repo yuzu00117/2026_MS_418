@@ -20,6 +20,11 @@ namespace Aura.EnemyAI
         public abstract bool IsAttacking { get; }
 
         /// <summary>
+        /// 攻撃開始から硬直終了までの合計時間（秒）。0以下の場合は不定長。
+        /// </summary>
+        public virtual float TotalAttackDuration => 0f;
+
+        /// <summary>
         /// ターゲットに対して攻撃を開始できる条件を満たしているか
         /// </summary>
         public virtual bool CanAttack(Transform target)
