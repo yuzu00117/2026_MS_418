@@ -42,6 +42,7 @@ namespace Aura.Wave
         private const float DefaultFanHitRingStartRadius = 0.1f;  ///< 「輪の出たときの半径（m）」の初期値（ConeRingView の出たときの輪の半径と同じ）
         private const float DefaultFanHitRingThickness = 0.15f;   ///< 「輪の太さ（半径に対する割合）」の初期値（ConeRingView の「管の太さ」の既定と同じ）
         private const float MaxFanHitRingThickness = 1.0f;        ///< 「輪の太さ（半径に対する割合）」に決められる最大
+        private const float MaxFanHalfAngle = 89.0f;              ///< 「扇の半角（度）」に決められる最大
 
         [Header("ビームの種類")]
         [InspectorLabel("ビームの情報")]
@@ -1015,7 +1016,7 @@ namespace Aura.Wave
         private void GatherFanTargets(Vector3 origin, Vector3 direction, float range, float halfAngle, List<FanTarget> results)
         {
             results.Clear();
-            int count = BeamPhysics.OverlapSphere(origin, range, _hitMask, _triggerInteraction, IgnoreRoot,
+            int count = BeamPhysics.OverlapSphere(origin, GetFanGatherRadius(range, halfAngle), _hitMask, _triggerInteraction, IgnoreRoot,
                 out Collider[] candidates);
             for (int i = 0; i < count; ++i)
             {
@@ -1059,7 +1060,7 @@ namespace Aura.Wave
                     _hitMask, _triggerInteraction, IgnoreRoot, out RaycastHit hit, _passedHits);
                 if (hasHit && hit.collider == candidate)
                 {
-                    results.Add(new FanTarget(ToFanFrontDistance(hit, origin, direction), angle));
+                    AddFanTarget(results, hit, origin, direction, range, angle);
                     continue;
                 }
                 // 素材が「通す」の候補は、遮蔽のレイに当たらずに素通りした物に入る（本人より手前に壁があれば、入っていない）
@@ -1068,7 +1069,7 @@ namespace Aura.Wave
                 {
                     if (_passedHits[passedIndex].collider == candidate)
                     {
-                        results.Add(new FanTarget(ToFanFrontDistance(_passedHits[passedIndex], origin, direction), angle));
+                        AddFanTarget(results, _passedHits[passedIndex], origin, direction, range, angle);
                         break;
                     }
                 }
@@ -1097,15 +1098,37 @@ namespace Aura.Wave
             return beyondStart <= 0.0f ? 0.0f : Mathf.Atan2(beyondStart, depth) * Mathf.Rad2Deg;
         }
 
-        /// @brief 当たりの distance を、波面が届く時を決める距離にする
-        /// 「当たる範囲を輪の太さに合わせる」なら、輪と同じく狙いの向きに測った深さ。オフなら、そのまま（出る位置からの距離）
-        private RaycastHit ToFanFrontDistance(RaycastHit hit, Vector3 origin, Vector3 direction)
+        /// @brief 扇の当たる物の候補を集める球の半径（m）
+        /// ふつうは届く距離。「当たる範囲を輪の太さに合わせる」なら、届く距離の深さでの輪の外側まで入るよう、
+        /// 届く距離と、その深さでの輪の外側の半径から求めた斜めの長さにする（輪の外側は、出る位置から届く距離より遠い）
+        /// @param range 届く距離（m）
+        /// @param halfAngle 半角（度）
+        private float GetFanGatherRadius(float range, float halfAngle)
+        {
+            if (!_isFanHitMatchingRing)
+            {
+                return range;
+            }
+            float ringOuterRadius = (_fanHitRingStartRadius + range * Mathf.Tan(Mathf.Clamp(halfAngle, 0.0f, MaxFanHalfAngle) * Mathf.Deg2Rad))
+                * (1.0f + _fanHitRingThickness);
+            return Mathf.Sqrt(range * range + ringOuterRadius * ringOuterRadius);
+        }
+
+        /// @brief 扇の当たりを一覧に足す。当たりの distance は、波面が届く時を決める距離にする
+        /// 「当たる範囲を輪の太さに合わせる」なら、輪と同じく狙いの向きに測った深さにし、届く距離より奥の物は足さない
+        /// （候補を集める球を広げたので、届く距離より奥の物も入ってくる。足すと、波面がいつまでも届かない）
+        /// オフなら、distance はそのまま（出る位置からの距離）
+        private void AddFanTarget(List<FanTarget> results, RaycastHit hit, Vector3 origin, Vector3 direction, float range, float angle)
         {
             if (_isFanHitMatchingRing)
             {
                 hit.distance = Mathf.Max(0.0f, Vector3.Dot(hit.point - origin, direction));
+                if (hit.distance > range)
+                {
+                    return;
+                }
             }
-            return hit;
+            results.Add(new FanTarget(hit, angle));
         }
 
         /// @brief 出る位置から見た、候補のいちばん近い点を返す
