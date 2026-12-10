@@ -79,6 +79,9 @@ namespace Aura.Wave.Editor
             "_fanNarrowedHalfAngle",
             "_fanNarrowedRange",
             "_isFanFollowingShooter",
+            "_isFanHitMatchingRing",
+            "_fanHitRingStartRadius",
+            "_fanHitRingThickness",
         };
 
         /// @brief 「長押しでしぼむ」がオンのときだけ出す項目
@@ -89,6 +92,14 @@ namespace Aura.Wave.Editor
             "_fanNarrowSeconds",
             "_fanNarrowedHalfAngle",
             "_fanNarrowedRange",
+        };
+
+        /// @brief 「当たる範囲を輪の太さに合わせる」がオンのときだけ出す項目
+        private const string FanHitMatchingRingPropertyPath = "_isFanHitMatchingRing";
+        private static readonly string[] FanHitMatchingRingPropertyPaths =
+        {
+            "_fanHitRingStartRadius",
+            "_fanHitRingThickness",
         };
 
         /// @brief Bend Release Mode が Hold Then Return のときだけ出す項目
@@ -111,6 +122,8 @@ namespace Aura.Wave.Editor
             // 複数を選んでオンとオフが混ざっているときも、しぼむ欄を出す
             SerializedProperty narrowing = serializedObject.FindProperty(FanNarrowingPropertyPath);
             bool isFanNarrowing = narrowing != null && (narrowing.hasMultipleDifferentValues || narrowing.boolValue);
+            SerializedProperty hitMatchingRing = serializedObject.FindProperty(FanHitMatchingRingPropertyPath);
+            bool isFanHitMatchingRing = hitMatchingRing != null && (hitMatchingRing.hasMultipleDifferentValues || hitMatchingRing.boolValue);
 
             SerializedProperty property = serializedObject.GetIterator();
             bool isEnteringChildren = true;
@@ -119,7 +132,8 @@ namespace Aura.Wave.Editor
                 isEnteringChildren = false;
                 if (!IsPropertyVisible(property.propertyPath, isBeam, isFan, isHoldThenReturn)
                     || !IsSourcePropertyVisible(property.propertyPath, hasSourceList, hasSingleSource)
-                    || (!isFanNarrowing && Array.IndexOf(FanNarrowingPropertyPaths, property.propertyPath) >= 0))
+                    || (!isFanNarrowing && Array.IndexOf(FanNarrowingPropertyPaths, property.propertyPath) >= 0)
+                    || (!isFanHitMatchingRing && Array.IndexOf(FanHitMatchingRingPropertyPaths, property.propertyPath) >= 0))
                 {
                     continue;
                 }

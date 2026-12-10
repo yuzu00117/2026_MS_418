@@ -39,6 +39,10 @@ namespace Aura.Wave
         private const float DefaultFanNarrowSeconds = 2.0f;       ///< 「しぼみきるまで（秒）」の初期値
         private const float DefaultFanNarrowedHalfAngle = 5.0f;   ///< 「しぼみきった半角（度）」の初期値
         private const float DefaultFanNarrowedRange = 15.0f;      ///< 「しぼみきった届く距離（m）」の初期値
+        private const float DefaultFanHitRingStartRadius = 0.1f;  ///< 「輪の出たときの半径（m）」の初期値（ConeRingView の出たときの輪の半径と同じ）
+        private const float DefaultFanHitRingThickness = 0.15f;   ///< 「輪の太さ（半径に対する割合）」の初期値（ConeRingView の「管の太さ」の既定と同じ）
+        private const float MaxFanHitRingThickness = 1.0f;        ///< 「輪の太さ（半径に対する割合）」に決められる最大
+        private const float MaxFanHalfAngle = 89.0f;              ///< 「扇の半角（度）」に決められる最大
 
         [Header("ビームの種類")]
         [InspectorLabel("ビームの情報")]
@@ -151,6 +155,22 @@ namespace Aura.Wave
                  "当たり方も同じ軸で決める（毎フレーム、今の位置と向きで扇の中の物を集め直し、波面が届いた物に、1 発で 1 回だけ渡す）\n" +
                  "オフなら、これまでと同じ（1 発は撃った位置と向きのまま進み、当たる物は撃った瞬間に決める）")]
         [SerializeField] private bool _isFanFollowingShooter;  ///< 撃った後の扇の 1 発も、撃ち手の今の位置と向きを軸に進めるか
+
+        [InspectorLabel("当たる範囲を輪の太さに合わせる")]
+        [Tooltip("オンにすると、扇の当たる範囲を、泡の輪の見た目（ConeRingView）の太さに合わせる。扇が細いとき（「長押しでしぼむ」など）に、輪が触れて見える物にも当たる\n" +
+                 "当たる範囲は、狙いの向きに測った深さ d の所で、軸から「（輪の出たときの半径 ＋ d × tan(半角)）×（1 ＋ 輪の太さ）」以内。" +
+                 "波面も輪と同じく、狙いの向きに測った深さで進む（扇の端の物にも、輪が触れたときに渡る）\n" +
+                 "オフなら、これまでと同じ（撃った位置を先とする円すいの中の物に、撃った位置からの距離で波面が届いたときに渡る）")]
+        [SerializeField] private bool _isFanHitMatchingRing;  ///< 扇の当たる範囲を、泡の輪の見た目の太さに合わせるか
+
+        [InspectorLabel("輪の出たときの半径（m）")]
+        [Tooltip("「当たる範囲を輪の太さに合わせる」がオンのとき、撃った位置での輪の半径（m）。泡の輪の見た目（ConeRingView）の出たときの半径（0.1 m）に合わせる")]
+        [SerializeField, Min(0.0f)] private float _fanHitRingStartRadius = DefaultFanHitRingStartRadius;  ///< 当たる範囲の、撃った位置での輪の半径（m）
+
+        [InspectorLabel("輪の太さ（半径に対する割合）")]
+        [Tooltip("「当たる範囲を輪の太さに合わせる」がオンのとき、輪の外側が、輪の半径より何割外まであるか。泡の輪の見た目（ConeRingView）の「管の太さ」に合わせる（既定 0.15）\n" +
+                 "0 なら、輪の真ん中の線までで当てる")]
+        [SerializeField, Range(0.0f, MaxFanHitRingThickness)] private float _fanHitRingThickness = DefaultFanHitRingThickness;  ///< 当たる範囲の、輪の太さ（輪の半径に対する割合）
 
         [Header("狙い")]
         [InspectorLabel("ビームが出る位置")]
@@ -313,7 +333,8 @@ namespace Aura.Wave
             /// @brief 当たり（distance は出る位置からの距離）
             public RaycastHit Hit { get; }
 
-            /// @brief 撃つ向きから見た角度（度）
+            /// @brief 当たるのに要る半角（度）。1 発の半角がこれ以上なら当たる
+            /// ふつうは撃つ向きから見た角度。「当たる範囲を輪の太さに合わせる」なら、輪がその物に届くのに要る半角
             public float Angle { get; }
         }
 
@@ -995,7 +1016,7 @@ namespace Aura.Wave
         private void GatherFanTargets(Vector3 origin, Vector3 direction, float range, float halfAngle, List<FanTarget> results)
         {
             results.Clear();
-            int count = BeamPhysics.OverlapSphere(origin, range, _hitMask, _triggerInteraction, IgnoreRoot,
+            int count = BeamPhysics.OverlapSphere(origin, GetFanGatherRadius(range, halfAngle), _hitMask, _triggerInteraction, IgnoreRoot,
                 out Collider[] candidates);
             for (int i = 0; i < count; ++i)
             {
@@ -1008,7 +1029,7 @@ namespace Aura.Wave
                     // 出る位置が候補の中にある物には渡さない（内側からのレイは本人に当たらず、遮蔽を確かめられない）
                     continue;
                 }
-                float angle = Vector3.Angle(direction, toTarget);
+                float angle = GetFanRequiredHalfAngle(direction, toTarget);
                 // いちばん近い点は、斜めから見ると狙った所からずれるので、扇が細いと真ん中を狙っても外れる
                 // そこで「狙いの線上の点（候補の中心の深さ）から、いちばん近い候補の点」でも見て、半角に近いほうを使う
                 // 狙いの線が候補を通っていれば、その点は線の上にあり、角度は 0 になる
@@ -1019,7 +1040,7 @@ namespace Aura.Wave
                     Vector3 toAxisTarget = axisTarget - origin;
                     if (toAxisTarget.sqrMagnitude >= MinTargetSqrDistance)
                     {
-                        float axisAngle = Vector3.Angle(direction, toAxisTarget);
+                        float axisAngle = GetFanRequiredHalfAngle(direction, toAxisTarget);
                         if (axisAngle < angle)
                         {
                             toTarget = toAxisTarget;
@@ -1039,7 +1060,7 @@ namespace Aura.Wave
                     _hitMask, _triggerInteraction, IgnoreRoot, out RaycastHit hit, _passedHits);
                 if (hasHit && hit.collider == candidate)
                 {
-                    results.Add(new FanTarget(hit, angle));
+                    AddFanTarget(results, hit, origin, direction, range, angle);
                     continue;
                 }
                 // 素材が「通す」の候補は、遮蔽のレイに当たらずに素通りした物に入る（本人より手前に壁があれば、入っていない）
@@ -1048,11 +1069,66 @@ namespace Aura.Wave
                 {
                     if (_passedHits[passedIndex].collider == candidate)
                     {
-                        results.Add(new FanTarget(_passedHits[passedIndex], angle));
+                        AddFanTarget(results, _passedHits[passedIndex], origin, direction, range, angle);
                         break;
                     }
                 }
             }
+        }
+
+        /// @brief 出る位置からその点までの向きで、扇が当たるのに要る半角（度）を返す
+        /// ふつうは、撃つ向きとの角度。「当たる範囲を輪の太さに合わせる」なら、狙いの向きに測った深さ d の所で、
+        /// 軸からの距離が「（輪の出たときの半径 ＋ d × tan(半角)）×（1 ＋ 輪の太さ）」以内になる、いちばん小さい半角
+        /// @param direction 撃つ向き（正規化したもの）
+        /// @param toTarget 出る位置からその点まで
+        /// @return 要る半角（度）。後ろの点は 180
+        private float GetFanRequiredHalfAngle(Vector3 direction, Vector3 toTarget)
+        {
+            if (!_isFanHitMatchingRing)
+            {
+                return Vector3.Angle(direction, toTarget);
+            }
+            float depth = Vector3.Dot(toTarget, direction);
+            if (depth <= 0.0f)
+            {
+                return 180.0f;
+            }
+            float lateral = (toTarget - direction * depth).magnitude;
+            float beyondStart = lateral / (1.0f + _fanHitRingThickness) - _fanHitRingStartRadius;
+            return beyondStart <= 0.0f ? 0.0f : Mathf.Atan2(beyondStart, depth) * Mathf.Rad2Deg;
+        }
+
+        /// @brief 扇の当たる物の候補を集める球の半径（m）
+        /// ふつうは届く距離。「当たる範囲を輪の太さに合わせる」なら、届く距離の深さでの輪の外側まで入るよう、
+        /// 届く距離と、その深さでの輪の外側の半径から求めた斜めの長さにする（輪の外側は、出る位置から届く距離より遠い）
+        /// @param range 届く距離（m）
+        /// @param halfAngle 半角（度）
+        private float GetFanGatherRadius(float range, float halfAngle)
+        {
+            if (!_isFanHitMatchingRing)
+            {
+                return range;
+            }
+            float ringOuterRadius = (_fanHitRingStartRadius + range * Mathf.Tan(Mathf.Clamp(halfAngle, 0.0f, MaxFanHalfAngle) * Mathf.Deg2Rad))
+                * (1.0f + _fanHitRingThickness);
+            return Mathf.Sqrt(range * range + ringOuterRadius * ringOuterRadius);
+        }
+
+        /// @brief 扇の当たりを一覧に足す。当たりの distance は、波面が届く時を決める距離にする
+        /// 「当たる範囲を輪の太さに合わせる」なら、輪と同じく狙いの向きに測った深さにし、届く距離より奥の物は足さない
+        /// （候補を集める球を広げたので、届く距離より奥の物も入ってくる。足すと、波面がいつまでも届かない）
+        /// オフなら、distance はそのまま（出る位置からの距離）
+        private void AddFanTarget(List<FanTarget> results, RaycastHit hit, Vector3 origin, Vector3 direction, float range, float angle)
+        {
+            if (_isFanHitMatchingRing)
+            {
+                hit.distance = Mathf.Max(0.0f, Vector3.Dot(hit.point - origin, direction));
+                if (hit.distance > range)
+                {
+                    return;
+                }
+            }
+            results.Add(new FanTarget(hit, angle));
         }
 
         /// @brief 出る位置から見た、候補のいちばん近い点を返す
