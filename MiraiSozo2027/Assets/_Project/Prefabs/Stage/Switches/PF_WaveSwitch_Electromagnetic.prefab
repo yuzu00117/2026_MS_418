@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1239458210293357974}
   - component: {fileID: 497763412330413702}
   - component: {fileID: 2638913662499906134}
+  - component: {fileID: 2285655099509544584}
   m_Layer: 0
   m_Name: PF_WaveSwitch_Electromagnetic
   m_TagString: Untagged
@@ -107,6 +108,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 2377e0fc8df84de988ae9bbcc8afe06a, type: 2}
+--- !u!114 &2285655099509544584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2829198992955279536}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 25f275711970e8049ba9886cdf8f3235, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &6007732289582781324
 GameObject:
   m_ObjectHideFlags: 0

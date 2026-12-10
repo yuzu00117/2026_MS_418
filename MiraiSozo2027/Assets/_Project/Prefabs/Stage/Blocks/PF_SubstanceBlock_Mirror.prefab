@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3305002669314833378}
   - component: {fileID: 5727505418877859428}
+  - component: {fileID: 6721382318263959201}
   m_Layer: 0
   m_Name: PF_SubstanceBlock_Mirror
   m_TagString: Untagged
@@ -46,6 +47,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: d78a4af599574382be7f24526fb738fa, type: 2}
+--- !u!114 &6721382318263959201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 977452588894150734}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 6b4ae790a07af414783dada530f6dd88, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &8473545027902538868
 GameObject:
   m_ObjectHideFlags: 0

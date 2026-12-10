@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5906012168038680013}
   - component: {fileID: 6862621621195247455}
   - component: {fileID: 6062239958192405179}
+  - component: {fileID: 4665902423963289642}
   m_Layer: 0
   m_Name: PF_Door
   m_TagString: Untagged
@@ -65,6 +66,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 2377e0fc8df84de988ae9bbcc8afe06a, type: 2}
+--- !u!114 &4665902423963289642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1461707943986644181}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: cbc6d5c456338154d94e7c09ac02ed8a, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &5424618991737362682
 GameObject:
   m_ObjectHideFlags: 0

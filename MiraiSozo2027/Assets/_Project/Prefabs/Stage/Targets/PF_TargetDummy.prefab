@@ -127,6 +127,7 @@ GameObject:
   - component: {fileID: 5249721845768453869}
   - component: {fileID: 663989784569094364}
   - component: {fileID: 8462005304806590763}
+  - component: {fileID: 2261692967345983061}
   m_Layer: 0
   m_Name: PF_TargetDummy
   m_TagString: Untagged
@@ -250,6 +251,21 @@ MonoBehaviour:
   _activeOffset: {x: 0, y: -2.4, z: 0}
   _speed: 3
   _canCarryRiders: 0
+--- !u!114 &2261692967345983061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135571898049806268}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: c360cf8f2623a5e4bb25461391dcf977, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1 &3261140419574215818
 GameObject:
   m_ObjectHideFlags: 0

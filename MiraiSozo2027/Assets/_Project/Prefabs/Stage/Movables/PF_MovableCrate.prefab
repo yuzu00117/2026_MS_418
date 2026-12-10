@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7941355852231919362}
   - component: {fileID: 8623743223568346333}
   - component: {fileID: 3954215848902757204}
+  - component: {fileID: 8268010870705682646}
   m_Layer: 7
   m_Name: PF_MovableCrate
   m_TagString: Untagged
@@ -157,3 +158,18 @@ MonoBehaviour:
   _inertiaDamping: 0.5
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
+--- !u!114 &8268010870705682646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6936629711011583580}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: c091697be7ad888448a5cd0c1975e035, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
