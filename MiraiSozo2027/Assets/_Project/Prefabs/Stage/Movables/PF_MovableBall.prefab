@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 6709169534337141385}
   - component: {fileID: 621943737117448717}
   - component: {fileID: 2460072501609244072}
+  - component: {fileID: 6256947017607558271}
   m_Layer: 7
   m_Name: PF_MovableBall
   m_TagString: Untagged
@@ -157,3 +158,18 @@ MonoBehaviour:
   _inertiaDamping: 0.5
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
+--- !u!114 &6256947017607558271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2675208459859026006}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: dd042ff8f35622448a96f57c2eee2fa2, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

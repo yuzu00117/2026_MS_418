@@ -122,6 +122,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1876568528544467046}
   - component: {fileID: 6814828662153906133}
+  - component: {fileID: 8427934566486397384}
   m_Layer: 0
   m_Name: PF_SubstanceBlock_Glass
   m_TagString: Untagged
@@ -158,3 +159,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: ce7317e4b36d4fc89fa8ef4405855c80, type: 2}
+--- !u!114 &8427934566486397384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 959805865953848050}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: d9bf8d3018990fc45b18cc4fefe0f438, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []

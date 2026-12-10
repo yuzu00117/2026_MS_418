@@ -122,6 +122,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2717739934007533714}
   - component: {fileID: 8424166900562594630}
+  - component: {fileID: 4840394781361542546}
   m_Layer: 0
   m_Name: PF_SubstanceBlock_Metal
   m_TagString: Untagged
@@ -158,3 +159,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 6deb538eba6246988f7cc6475b789b88, type: 2}
+--- !u!114 &4840394781361542546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6041340967234433499}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 6fc4ecc619298b547af9dd1fa1d0417f, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
