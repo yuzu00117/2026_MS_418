@@ -78,6 +78,7 @@ namespace Aura.EnemyAI
         private GameObject _activeChargeVfx;
 
         public override bool IsAttacking => _isAttacking;
+        public override float TotalAttackDuration => _chargeDuration + _postFireRecovery;
 
         private void Awake()
         {
