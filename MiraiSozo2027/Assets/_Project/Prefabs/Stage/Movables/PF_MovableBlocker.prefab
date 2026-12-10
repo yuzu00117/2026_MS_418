@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7105639845057112260}
   - component: {fileID: 6436038330904747768}
   - component: {fileID: 3067783004210741885}
+  - component: {fileID: 5709803148384819033}
   m_Layer: 7
   m_Name: PF_MovableBlocker
   m_TagString: Untagged
@@ -171,3 +172,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.Substance
   _type: {fileID: 11400000, guid: 9e67df7eac00463980ebab25942de53c, type: 2}
+--- !u!114 &5709803148384819033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3135203766808823038}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: a12521dddd7fd07428ef83dd97e71798, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
