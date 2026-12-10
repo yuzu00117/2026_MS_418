@@ -1,5 +1,5 @@
 # PR 作成時に Discord のフォーラムチャンネルへ通知するワークフロー。
-#  (1) develop 向けの PR、および main 向けで head が feature/* 以外の PR が opened / reopened / ready_for_review になったとき、
+#  (1) develop 向けの PR、および main 向けで head が feature/* 以外の PR が opened / reopened / ready_for_review / edited / synchronize になったとき(未通知の場合のみ)、
 #      PR ごとに新規スレッド(投稿)を Webhook で作成する。
 #      Draft・フォーク PR・Bot 起因のイベントは対象外。main 向けの PR は head が feature/* 以外のもののみ対象
 #      (main 向けの feature/* PR は retarget-pr-base.yml が develop に付け替えて dispatch で通知する)。
@@ -29,8 +29,15 @@ on:
         required: true
         type: string
   pull_request:
-    types: [opened, reopened, ready_for_review]
+    # edited(宛先の手動変更など)と synchronize(push)も対象にする。PR 作成時に衝突していると
+    # GitHub はワークフローを起動しないため、後の変更で通知を拾う。通知済みなら下の重複ガードで何もしない。
+    types: [opened, reopened, ready_for_review, edited, synchronize]
     branches: [develop, main]
+
+# 同じ PR で複数のイベントが同時に来ても、重複ガードをすり抜けて二重投稿しないよう直列にする。
+concurrency:
+  group: discord-pr-notify-${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+  cancel-in-progress: false
 
 jobs:
   notify:
