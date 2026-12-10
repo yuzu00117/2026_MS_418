@@ -931,6 +931,9 @@ MonoBehaviour:
   _fanNarrowedHalfAngle: 1
   _fanNarrowedRange: 12
   _isFanFollowingShooter: 1
+  _isFanHitMatchingRing: 1
+  _fanHitRingStartRadius: 0.1
+  _fanHitRingThickness: 0.15
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
   _ignoreRoot: {fileID: 8114588384119620780}
