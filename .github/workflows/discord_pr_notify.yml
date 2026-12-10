@@ -28,9 +28,12 @@ on:
         description: 通知対象の PR 番号
         required: true
         type: string
-  pull_request:
-    # edited(宛先の手動変更など)と synchronize(push)も対象にする。PR 作成時に衝突していると
-    # GitHub はワークフローを起動しないため、後の変更で通知を拾う。通知済みなら下の重複ガードで何もしない。
+  # pull_request_target にしている。pull_request は PR が衝突していると起動せず、通知が漏れるため。
+  # 公開リポジトリでは初期設定で禁止されているので、Actions ポリシーでこのファイルと retarget-pr-base.yml だけに許可している。
+  # このファイルは main にあるものが使われる。PR のコードは checkout も実行もしない(Secrets を持つため)。
+  pull_request_target:
+    # edited(宛先の手動変更など)と synchronize(push)も対象にする。作成時の通知が失敗したときの予備。
+    # 通知済みなら下の重複ガードで何もしない。
     types: [opened, reopened, ready_for_review, edited, synchronize]
     branches: [develop, main]
 
