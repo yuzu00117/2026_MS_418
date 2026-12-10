@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5711423412475786009}
+  - component: {fileID: 1735044361899024388}
   m_Layer: 0
   m_Name: PF_SwitchDoor
   m_TagString: Untagged
@@ -33,6 +34,21 @@ Transform:
   - {fileID: 1014724386754051242}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1735044361899024388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8863122241117987367}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
+  _definition: {fileID: 11400000, guid: 96fce43d229415246b52ff5e3542da3a, type: 2}
+  _isManualRendererSelectionEnabled: 0
+  _renderers: []
 --- !u!1001 &2720241423688948862
 PrefabInstance:
   m_ObjectHideFlags: 0
