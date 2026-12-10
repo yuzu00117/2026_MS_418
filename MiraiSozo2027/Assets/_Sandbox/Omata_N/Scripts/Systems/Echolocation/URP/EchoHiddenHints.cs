@@ -56,7 +56,7 @@ namespace Aura.Echolocation
                 if (!IsVisible(item)) continue;
                 var hint = item.Rule.HiddenHint;
                 // 大きな床などでも、近い所に立てば近いと分かるよう、中心ではなく一番近い所までの距離で比べる。
-                var look = hint.GetLook(Mathf.Sqrt(item.Renderer.bounds.SqrDistance(player)));
+                var look = hint.GetLook(EchoHiddenHintDistance.FromRenderer(item.Renderer, player));
                 if (look.Intensity <= 0) continue;
                 _items.Add(item);
                 _looks.Add(look);

@@ -64,6 +64,9 @@ namespace Aura.Echolocation
         /// <summary>プレイヤーとの距離での見た目。</summary>
         public EchoHiddenHintLook GetLook(float distance) => EchoHiddenHintLook.Lerp(Far, Near, GetWeight(distance));
 
+        /// <summary>一番濃い時の見た目を、一番薄い時へ写す。</summary>
+        public void CopyNearToFar() => _far = Near.Copy();
+
         public EchoHiddenHintSettings Copy()
         {
             var copy = (EchoHiddenHintSettings)MemberwiseClone();

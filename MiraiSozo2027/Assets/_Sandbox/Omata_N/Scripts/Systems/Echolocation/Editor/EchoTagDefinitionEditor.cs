@@ -109,20 +109,13 @@ namespace Aura.Echolocation.Editor
             EditorGUILayout.HelpBox("カーブの横は近づき具合（0=変化が始まる距離、1=一番濃くなる距離）、縦は見た目（0=一番薄い時、1=一番濃い時）です。最初は直線です。", MessageType.None);
             EditorGUI.indentLevel--;
             DrawHintAppearance(HiddenHintPath + "._far", "一番薄い時の見た目", mode);
-            if (GUILayout.Button("一番濃い時の見た目を、一番薄い時へコピー"))
-            {
-                // 強さだけ変えれば済むことが多いため、まず同じ見た目にそろえられるようにする。
-                foreach (var name in HintAppearanceFields)
-                {
-                    var from = serializedObject.FindProperty(HiddenHintPath + "._near." + name);
-                    var to = serializedObject.FindProperty(HiddenHintPath + "._far." + name);
-                    if (from.propertyType == SerializedPropertyType.Color) to.colorValue = from.colorValue;
-                    else to.floatValue = from.floatValue;
-                }
-            }
+            // 強さだけ変えれば済むことが多いため、まず同じ見た目にそろえられるようにする。
+            // 複数のタグを選んでいるときも、それぞれのタグ自身の一番濃い時から写す。
+            if (GUILayout.Button(CopyNearToFarLabel))
+                CopyFromMaterialized(CopyNearToFarLabel, rule => rule.HiddenHint.CopyNearToFar());
         }
 
-        private static readonly string[] HintAppearanceFields = { "_color", "_intensity", "_scale", "_speed", "_rainbow" };
+        private const string CopyNearToFarLabel = "一番濃い時の見た目を、一番薄い時へコピー";
 
         // 見え方ごとに、使う項目と意味が違うため、選んだ見え方に合わせた名前で出す。
         private void DrawHintAppearance(string path, string title, EchoHiddenHintMode mode)
@@ -239,6 +232,7 @@ namespace Aura.Echolocation.Editor
             EditorGUILayout.HelpBox(notice, MessageType.None);
         }
 
+        // 選んでいるタグそれぞれの設定を、そのタグ自身の値で変える。Undoできるようにまとめて記録する。
         private void CopyFromMaterialized(string undoName, Action<EchoTagColorRule> copy)
         {
             serializedObject.ApplyModifiedProperties();

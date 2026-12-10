@@ -82,6 +82,36 @@ namespace Aura.Echolocation.Tests
         }
 
         [Test]
+        public void DistanceFollowsRotatedLongObject()
+        {
+            // 長さ10の細長い棒を45度回すと、世界の軸にそろえた箱は約7x7に膨らむ。
+            var bounds = new Bounds(Vector3.zero, new Vector3(10, 0.2f, 0.2f));
+            var localToWorld = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0, 45, 0), Vector3.one);
+            // 棒から離れた、膨らんだ箱の角の近く。
+            var point = new Vector3(3, 0, 3);
+            Assert.That(EchoHiddenHintDistance.FromLocalBounds(localToWorld, bounds, point), Is.EqualTo(Mathf.Sqrt(18) - 0.1f).Within(1e-3f));
+            // 棒の真上は、棒までの距離。
+            Assert.That(EchoHiddenHintDistance.FromLocalBounds(localToWorld, bounds, new Vector3(0, 2, 0)), Is.EqualTo(1.9f).Within(1e-4f));
+            // 中にいるときは0。
+            Assert.That(EchoHiddenHintDistance.FromLocalBounds(localToWorld, bounds, Vector3.zero), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void CopyNearToFarCopiesOwnNear()
+        {
+            var settings = CreateFade();
+            settings.Near.Color = Color.green;
+            settings.Near.Scale = 3;
+            settings.CopyNearToFar();
+            Assert.That(settings.Far.Color, Is.EqualTo(Color.green));
+            Assert.That(settings.Far.Scale, Is.EqualTo(3));
+            Assert.That(settings.Far.Intensity, Is.EqualTo(1));
+            // 写した後は別の見た目として変えられる。
+            settings.Far.Intensity = 0.2f;
+            Assert.That(settings.Near.Intensity, Is.EqualTo(1));
+        }
+
+        [Test]
         public void CopyIsIndependent()
         {
             var original = CreateFade();
