@@ -18,11 +18,14 @@ namespace Aura.Echolocation
         private static readonly int SceneColorId = Shader.PropertyToID("_EchoHintSceneColor");
         private static readonly Vector4 IdentityScaleBias = new Vector4(1, 1, 0, 0);
         private readonly List<EchoRenderItem> _items = new List<EchoRenderItem>();
+        // _itemsと同じ順番で、プレイヤーとの距離に合わせて混ぜた見た目を持つ。
+        private readonly List<EchoHiddenHintLook> _looks = new List<EchoHiddenHintLook>();
         private Material _material;
 
         sealed class Data
         {
             public List<EchoRenderItem> Items;
+            public List<EchoHiddenHintLook> Looks;
             public Material Material;
             public TextureHandle SceneColor;
         }
@@ -42,15 +45,22 @@ namespace Aura.Echolocation
             return target && target.State == EchoMaterializationState.Transparent;
         }
 
-        public void Record(RenderGraph graph, UniversalResourceData resources, IReadOnlyList<EchoRenderItem> renderItems)
+        public void Record(RenderGraph graph, UniversalResourceData resources, EchoController controller)
         {
             _items.Clear();
+            _looks.Clear();
             bool needsSceneColor = false;
-            foreach (var item in renderItems)
+            var player = GetPlayerPosition(controller);
+            foreach (var item in controller.RenderItems)
             {
                 if (!IsVisible(item)) continue;
+                var hint = item.Rule.HiddenHint;
+                // 大きな床などでも、近い所に立てば近いと分かるよう、中心ではなく一番近い所までの距離で比べる。
+                var look = hint.GetLook(Mathf.Sqrt(item.Renderer.bounds.SqrDistance(player)));
+                if (look.Intensity <= 0) continue;
                 _items.Add(item);
-                needsSceneColor |= item.Rule.HiddenHint.Mode == EchoHiddenHintMode.HeatHaze;
+                _looks.Add(look);
+                needsSceneColor |= hint.Mode == EchoHiddenHintMode.HeatHaze;
             }
             if (_items.Count == 0 || !EnsureMaterial()) return;
             // 陽炎の後ろに水などの透明な物があっても映るよう、URPの不透明物だけのコピーではなく、
@@ -59,6 +69,7 @@ namespace Aura.Echolocation
 
             using var builder = graph.AddRasterRenderPass<Data>("Echo.HiddenHint", out var data);
             data.Items = _items;
+            data.Looks = _looks;
             data.Material = _material;
             data.SceneColor = sceneColor;
             if (sceneColor.IsValid()) builder.UseTexture(sceneColor, AccessFlags.Read);
@@ -69,22 +80,28 @@ namespace Aura.Echolocation
             builder.SetRenderFunc((Data passData, RasterGraphContext ctx) =>
             {
                 if (passData.SceneColor.IsValid()) ctx.cmd.SetGlobalTexture(SceneColorId, passData.SceneColor);
-                foreach (var item in passData.Items)
+                for (int i = 0; i < passData.Items.Count; i++)
                 {
+                    var item = passData.Items[i];
                     if (!item.Renderer) continue;
-                    var hint = item.Rule.HiddenHint;
+                    var look = passData.Looks[i];
                     // 設定した色はsRGBのため、ほかのエコー表示と同じくLinearの時は変換する。
                     // SetGlobalColorは変換の扱いが分かりにくいため、変換済みの値をVectorで渡す。
-                    var color = QualitySettings.activeColorSpace == ColorSpace.Linear ? hint.Color.linear : hint.Color;
+                    var color = QualitySettings.activeColorSpace == ColorSpace.Linear ? look.Color.linear : look.Color;
                     ctx.cmd.SetGlobalVector(ColorId, color);
-                    ctx.cmd.SetGlobalVector(ParamsId, new Vector4(hint.Intensity, hint.Scale, hint.Speed, hint.Rainbow));
+                    ctx.cmd.SetGlobalVector(ParamsId, new Vector4(look.Intensity, look.Scale, look.Speed, look.Rainbow));
                     // パスの順番は、完全な透明を除いたEchoHiddenHintModeの並びと同じ。
-                    int pass = (int)hint.Mode - 1;
+                    int pass = (int)item.Rule.HiddenHint.Mode - 1;
                     for (int subMesh = 0; subMesh < item.SubMeshCount; subMesh++)
                         ctx.cmd.DrawRenderer(item.Renderer, passData.Material, subMesh, pass);
                 }
             });
         }
+
+        // 表示対象から外すルートはプレイヤー本体（プレイヤーのプレハブではルートを指定している）なので、その位置をプレイヤーの位置とする。
+        // 未設定のときはControllerを付けた物（プレイヤーに付ける）の位置を使う。
+        private static Vector3 GetPlayerPosition(EchoController controller) =>
+            (controller.ExcludedRoot ? controller.ExcludedRoot : controller.transform).position;
 
         private static TextureHandle CopySceneColor(RenderGraph graph, UniversalResourceData resources)
         {

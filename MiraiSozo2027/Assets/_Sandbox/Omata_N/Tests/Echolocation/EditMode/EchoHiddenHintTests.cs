@@ -1,0 +1,95 @@
+using NUnit.Framework;
+using UnityEngine;
+namespace Aura.Echolocation.Tests
+{
+    public sealed class EchoHiddenHintTests
+    {
+        static EchoHiddenHintSettings CreateFade()
+        {
+            var settings = new EchoHiddenHintSettings { Mode = EchoHiddenHintMode.HeatHaze, IsDistanceFadeEnabled = true, FullDistance = 2, FadeStartDistance = 12 };
+            settings.Near.Intensity = 1;
+            settings.Far.Intensity = 0;
+            return settings;
+        }
+
+        [Test]
+        public void WithoutDistanceFadeAlwaysUsesNear()
+        {
+            var settings = CreateFade();
+            settings.IsDistanceFadeEnabled = false;
+            Assert.That(settings.GetLook(100).Intensity, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ChangesLinearlyBetweenTheTwoDistances()
+        {
+            var settings = CreateFade();
+            Assert.That(settings.GetLook(20).Intensity, Is.EqualTo(0));
+            Assert.That(settings.GetLook(12).Intensity, Is.EqualTo(0));
+            Assert.That(settings.GetLook(7).Intensity, Is.EqualTo(0.5f).Within(1e-5f));
+            Assert.That(settings.GetLook(2).Intensity, Is.EqualTo(1));
+            Assert.That(settings.GetLook(0).Intensity, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CurveShapesTheChange()
+        {
+            var settings = CreateFade();
+            // 変化が始まってもしばらく薄いままにする、急に濃くなるカーブ。
+            settings.Curve = new AnimationCurve(new Keyframe(0, 0), new Keyframe(0.5f, 0.1f), new Keyframe(1, 1));
+            Assert.That(settings.GetLook(7).Intensity, Is.EqualTo(0.1f).Within(1e-3f));
+        }
+
+        [Test]
+        public void ReversedDistancesSwitchAtFullDistance()
+        {
+            var settings = CreateFade();
+            settings.FadeStartDistance = 1;
+            Assert.That(settings.GetLook(2).Intensity, Is.EqualTo(1));
+            Assert.That(settings.GetLook(2.1f).Intensity, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void IsVisibleWhenOnlyFarIsVisible()
+        {
+            var settings = CreateFade();
+            settings.Near.Intensity = 0;
+            settings.Far.Intensity = 0.3f;
+            Assert.That(settings.IsVisible, Is.True);
+            settings.IsDistanceFadeEnabled = false;
+            Assert.That(settings.IsVisible, Is.False);
+        }
+
+        [Test]
+        public void LegacyAppearanceMovesToNear()
+        {
+            // 距離で変える前のタグは、見た目を直接持っていた。
+            const string legacy = "{\"_mode\":3,\"_color\":{\"r\":1,\"g\":0,\"b\":0,\"a\":1},\"_intensity\":0.8,\"_scale\":2,\"_speed\":3,\"_rainbow\":0.1}";
+            var settings = new EchoHiddenHintSettings();
+            JsonUtility.FromJsonOverwrite(legacy, settings);
+            Assert.That(settings.Mode, Is.EqualTo(EchoHiddenHintMode.Shimmer));
+            Assert.That(settings.Near.Color, Is.EqualTo(Color.red));
+            Assert.That(settings.Near.Intensity, Is.EqualTo(0.8f));
+            Assert.That(settings.Near.Scale, Is.EqualTo(2));
+            Assert.That(settings.Near.Speed, Is.EqualTo(3));
+            Assert.That(settings.Near.Rainbow, Is.EqualTo(0.1f));
+            // 移した後は距離で変えないため、今までと同じ見え方になる。
+            Assert.That(settings.IsDistanceFadeEnabled, Is.False);
+            // 保存し直して読み込んでも、移した値を古い値で上書きしない。
+            settings.Near.Intensity = 0.2f;
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(settings), settings);
+            Assert.That(settings.Near.Intensity, Is.EqualTo(0.2f));
+        }
+
+        [Test]
+        public void CopyIsIndependent()
+        {
+            var original = CreateFade();
+            var copy = original.Copy();
+            copy.Near.Intensity = 0.1f;
+            copy.Curve.MoveKey(1, new Keyframe(1, 0.5f));
+            Assert.That(original.Near.Intensity, Is.EqualTo(1));
+            Assert.That(original.Curve.Evaluate(1), Is.EqualTo(1));
+        }
+    }
+}
