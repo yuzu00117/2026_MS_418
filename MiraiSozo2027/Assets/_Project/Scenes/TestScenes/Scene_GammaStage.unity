@@ -14983,7 +14983,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.12533386
+      value: 0.6776036
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalScale.z
@@ -14999,7 +14999,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19951,6 +19951,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6862621621195247455, guid: f7f1fc269c667c04787f7d949dae4904, type: 3}
+      propertyPath: _activeOffset.z
+      value: 4.583333
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24240,7 +24244,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2
+      value: 4.12
       objectReference: {fileID: 0}
     - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
       propertyPath: m_LocalPosition.z
@@ -30742,6 +30746,18 @@ PrefabInstance:
       value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.221
+      objectReference: {fileID: 0}
+    - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.221
+      objectReference: {fileID: 0}
+    - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.221
+      objectReference: {fileID: 0}
+    - target: {fileID: 8681290486454184906, guid: 6af2c4b2e2bf1f449b7ec1d73154c61e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -32712,7 +32728,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: -0.207
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.z
