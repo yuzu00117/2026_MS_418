@@ -1,3 +1,4 @@
+using System;
 using Aura.Wave;
 using Aura.Echolocation;
 using UnityEngine;
@@ -24,9 +25,6 @@ namespace Aura.PlayerControl
         [SerializeField] private float _jumpForce = 5.0f;
         [SerializeField] private float _rotateSpeed = 720f; // 1秒当たりの最大回転角度（度/秒）
 
-        [Tooltip("AnimatorのSpeedパラメータ変化の滑らかさ（Blend Treeのスムージング）")]
-        [SerializeField] private float _animDampTime = 0.1f;
-
         [Header("References")]
         [SerializeField] private Transform _cameraTransform;
         [SerializeField] private GroundChecker _groundChecker;
@@ -36,7 +34,6 @@ namespace Aura.PlayerControl
         [SerializeField] private Transform _aimPivot;
 
         private Rigidbody _rb;
-        private Animator _animator;
 
         private WaveEmitter _waveEmitter;
         private EchoController _echoController;
@@ -46,27 +43,37 @@ namespace Aura.PlayerControl
 
         private InputSystem_Actions _actions => GameManager.Actions;
 
+        /// <summary>
+        /// 0.0（停止）〜 1.0（最大速度）の正規化移動速度（アニメーション同期用）
+        /// </summary>
+        public float NormalizedMoveSpeed { get; private set; }
+
+        /// <summary>
+        /// 現在接地しているか
+        /// </summary>
+        public bool IsGrounded => _groundChecker != null && _groundChecker.IsGrounded;
+
+        /// <summary>
+        /// ジャンプが開始された瞬間に発火するイベント
+        /// </summary>
+        public event Action OnJumpStarted;
+
         // 移動制御用キャッシュ変数
         private Vector3 _moveDirection = Vector3.zero;
         // Rigidbodyの補間と食い違わないよう、Updateでは目標の向きだけを決め、回転はFixedUpdateで行う
         private Quaternion _targetRotation = Quaternion.identity;
         private bool _isAiming; // ADS中はカメラの向きへすぐに合わせるため、回転の速さの制限を使わない
         private float _currentMoveSpeed = 0f;
-        private bool _jumpRequested = false;
+        private bool _isJumpRequested = false;
         private bool _isWaitingFireRelease = false;
 
-        // Animator パラメータハッシュ
         // 入力がほぼ0の時に向きがぶれないよう、これより小さい移動量は止まっている扱いにする
         private const float MinMoveSqrMagnitude = 0.001f;
-
-        private static readonly int AnimParamSpeed = Animator.StringToHash("Speed");
-        private static readonly int AnimParamIsJumping = Animator.StringToHash("isJumping");
 
         private void Awake()
         {
             // コンポーネントの取得
             _rb = GetComponent<Rigidbody>();
-            _animator = GetComponent<Animator>();
             _waveEmitter = GetComponent<WaveEmitter>();
             _echoController = GetComponent<EchoController>();
             _phononkinesis = GetComponent<Phononkinesis>();
@@ -85,6 +92,7 @@ namespace Aura.PlayerControl
 
         private void OnDisable()
         {
+            NormalizedMoveSpeed = 0f;
             if(_cameraBehavior != null)
             {
                 _cameraBehavior.SetAds(false);   
@@ -149,7 +157,7 @@ namespace Aura.PlayerControl
             _currentMoveSpeed = maxSpeedForCurrentMode * inputMagnitude;
 
             // 0.0(停止) 〜 1.0(最高速ダッシュ) の正規化速度
-            float normalizedSpeed = _runSpeed > 0f ? (_currentMoveSpeed / _runSpeed) : 0f;
+            NormalizedMoveSpeed = _runSpeed > 0f ? (_currentMoveSpeed / _runSpeed) : 0f;
 
             // キャラクターの目標の向き（実際の回転はFixedUpdateで行う）
             // ADS中はカメラの左右の向きに合わせ、それ以外は移動方向へ向ける
@@ -163,26 +171,11 @@ namespace Aura.PlayerControl
                 _targetRotation = Quaternion.LookRotation(_moveDirection, Vector3.up);
             }
 
-            // アニメーション更新
-            UpdateAnimator(normalizedSpeed);
-
             // ジャンプの検知
-            bool isGrounded = _groundChecker != null && _groundChecker.IsGrounded;
-            if (_actions.Player.Jump.triggered && isGrounded)
+            if (_actions.Player.Jump.triggered && IsGrounded && !_isJumpRequested)
             {
-                _jumpRequested = true;
-                if (_animator != null)
-                {
-                    _animator.SetBool(AnimParamIsJumping, true);
-                }
-            }
-            else if (isGrounded)
-            {
-                // 接地中はジャンプ状態を解除
-                if (_animator != null)
-                {
-                    _animator.SetBool(AnimParamIsJumping, false);
-                }
+                _isJumpRequested = true;
+                OnJumpStarted?.Invoke();
             }
 
             // ADS
@@ -258,19 +251,6 @@ namespace Aura.PlayerControl
         }
 
         /// <summary>
-        /// アニメーションパラメータの更新
-        /// Blend Tree（Speed Float）と既存のBoolステートの両方に対応するハイブリッド仕様
-        /// </summary>
-        private void UpdateAnimator(float normalizedSpeed)
-        {
-            if (_animator == null) return;
-
-            // Blend Tree 用: 0.0 (Idle) ~ 0.4 (Walk) ~ 1.0 (Run)
-            _animator.SetFloat(AnimParamSpeed, normalizedSpeed, _animDampTime, Time.deltaTime);
-
-        }
-
-        /// <summary>
         /// 物理演算の更新（毎フレーム安定した力・速度を適用）
         /// </summary>
         void FixedUpdate()
@@ -285,12 +265,12 @@ namespace Aura.PlayerControl
                 : Quaternion.RotateTowards(_rb.rotation, _targetRotation, _rotateSpeed * Time.fixedDeltaTime));
 
             // 3. ジャンプの物理適用
-            if (_jumpRequested)
+            if (_isJumpRequested)
             {
                 // 上方向の速度をリセットして安定して跳べるようにする
                 _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, 0f, _rb.linearVelocity.z);
                 _rb.AddForce(Vector3.up * _jumpForce, ForceMode.Impulse);
-                _jumpRequested = false;
+                _isJumpRequested = false;
             }
         }
 

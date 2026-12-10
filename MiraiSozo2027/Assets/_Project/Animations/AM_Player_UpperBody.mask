@@ -1,0 +1,325 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AM_Player_UpperBody
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+  m_Elements:
+  - m_Path: 
+    m_Weight: 1
+  - m_Path: Gratia_Mesh
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/Dolph_Body
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/Dolph_Colkar
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/Dolph_Collar_Part
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/L_Eye_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/L_Eye_GRP/Dolph_L_Eye
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/R_Eye_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Dolphin_Pilot/R_Eye_GRP/Dolph_R_Eye
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_01
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_01/bholder_pc1_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_01/bholder_pc2_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_01/bholder_pc3_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_01/bholder_pc4_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_02
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_02/bholder_pc1_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_02/bholder_pc2_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_02/bholder_pc3_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_02/bholder_pc4_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_03
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_03/bholder_pc1_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_03/bholder_pc2_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_03/bholder_pc3_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_03/bholder_pc4_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_04
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_04/bholder_pc1_4
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_04/bholder_pc2_4
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_04/bholder_pc3_4
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Ball_Holder_04/bholder_pc4_4
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/BHolde_Base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Hip_Ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Hip_Bot_Ring
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Hip_Top_Ring
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Ball_Holder_Main/Hip_Tube
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Lower_Body/Leg_Ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/index_finger_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/index_finger_GRP/Fball_joint_end_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/index_finger_GRP/Fball_joint_start_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/index_finger_GRP/finger_end_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/index_finger_GRP/finger_mid_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/middle_finger_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/middle_finger_GRP/Fball_joint_end_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/middle_finger_GRP/Fball_joint_start_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/middle_finger_GRP/finger_end_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/middle_finger_GRP/finger_mid_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/hand_ball_base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/hand_connector
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/index_base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/middle_base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/palm
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/palm_piece
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/pinky_base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/wrist
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/palm_GRP/wrist_connector
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/pinky_finger_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/pinky_finger_GRP/Fball_joint_end_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/pinky_finger_GRP/Fball_joint_start_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/pinky_finger_GRP/finger_end_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/pinky_finger_GRP/finger_mid_3
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/thumb_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/thumb_GRP/thumb_mid
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/thumb_GRP/thumb_mid1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/thumb_GRP/Tmb_bjoint_start
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/hand_GRP/thumb_GRP/Tmb_bjoint_start1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/L_mid_arm
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/L_mid_arm/L_arm_base_ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/L_mid_arm/L_arm_piece_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/L_Arm_GRP/L_mid_arm/L_arm_piece_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/Gun_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/Gun_GRP/gun_base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/Gun_GRP/gun_holder
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/Gun_GRP/gun_rotator
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/R_mid_arm
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/R_mid_arm/R_arm_base_ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/R_mid_arm/R_arm_piece_1
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/R_Arm_GRP/R_mid_arm/R_arm_piece_2
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/Ant_Pack
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/Ant_Pack_Link
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/antenna_outlet
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/L_Antenna_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/L_Antenna_GRP/L_Ant_Ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/L_Antenna_GRP/L_Ant_Pole
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/L_Antenna_GRP/L_Ant_Ring_Bot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/L_Antenna_GRP/L_Ant_Ring_Top
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/R_Antenna_GRP
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/R_Antenna_GRP/R_Ant_Ball
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/R_Antenna_GRP/R_Ant_Pole
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/R_Antenna_GRP/R_Ant_Ring_Bot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Antenna_Pack_GRP/R_Antenna_GRP/R_Ant_Ring_Top
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/ChestCore
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/ChestPlate
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Dome_Inner
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/DomeRim
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/HeadDome
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Hip_Base
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Hip_Base_Ring
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Inner_Dome_Platform
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_arm_base_holder
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_PowerPack
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_PowerPack/L_back_cable
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_PowerPack/L_pack_cable_connector
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_PowerPack/L_ppack_bot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_PowerPack/L_ppack_top
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/L_Shoulderpad
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_arm_base_holder
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_PowerPack
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_PowerPack/R_back_cable
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_PowerPack/R_pack_cable_connector
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_PowerPack/R_ppack_bot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_PowerPack/R_ppack_top
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/R_Shoulderpad
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Torso_Bot
+    m_Weight: 1
+  - m_Path: Gratia_Mesh/Upper_Body/Torso_GRP/Torso_Bot_Sides
+    m_Weight: 1
+  - m_Path: Root_JNT
+    m_Weight: 0
+  - m_Path: Root_JNT/Ball_Holder_JNT
+    m_Weight: 0
+  - m_Path: Root_JNT/Ball_Holder_JNT/Rolling_Ball_Root_JNT
+    m_Weight: 0
+  - m_Path: Root_JNT/Ball_Holder_JNT/Rolling_Ball_Root_JNT/Rolling_Ball_JNT
+    m_Weight: 0
+  - m_Path: Root_JNT/Hips_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/L_Dol_Eye_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/L_Mouth_Edge_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/Mouth_Bot_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/Mouth_Top_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/R_Dol_Eye_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/Dol_Neck_JNT/Dol_Head_JNT/R_Mouth_Edge_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/L_Dol_shoulder_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/L_Dol_shoulder_JNT/L_Dol_fin_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/R_Dol_shoulder_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/R_Dol_shoulder_JNT/R_Dol_arm_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Dol_Spine1_JNT/Dol_Spine2_JNT/R_Dol_shoulder_JNT/R_Dol_fin_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/Dol_Hips_JNT/Tail_Fin_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Index_01_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Index_01_JNT/L_Index_02_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Middle_01_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Middle_01_JNT/L_Middle_02_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Pinky_01_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Pinky_01_JNT/L_Pinky_02_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Thumb_01_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/L_Arm_Big_Ball_JNT/L_Hand_JNT/L_Thumb_01_JNT/L_Thumb_02_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/R_Arm_Big_Ball_JNT
+    m_Weight: 1
+  - m_Path: Root_JNT/Hips_JNT/R_Arm_Big_Ball_JNT/R_Hand_JNT
+    m_Weight: 1
