@@ -7,6 +7,7 @@ using Aura.Inspector;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.Serialization;
 
 namespace Aura.Kinesis
 {
@@ -40,7 +41,8 @@ namespace Aura.Kinesis
         [SerializeField, Min(0)] private float _nearbyRadius = 15f;
         [InspectorLabel("掴んでいる間も①を出す")]
         [Tooltip("オンにすると、物を掴んでいる間も周りの掴める物に①の色を付ける。")]
-        [SerializeField] private bool _showNearbyWhileHolding;
+        [SerializeField, FormerlySerializedAs("_showNearbyWhileHolding")]
+        private bool _canShowNearbyWhileHolding;
 
         [Header("見た目")]
         [InspectorLabel("輪郭の太さ（中心までの割合）")]
@@ -94,7 +96,9 @@ namespace Aura.Kinesis
         private Material _material;
         private PhononkinesisHighlightPass _pass;
         private readonly List<PhononkinesisHighlightItem> _items = new List<PhononkinesisHighlightItem>();
-        private readonly Dictionary<PhononkinesisTarget, Renderer[]> _renderers = new Dictionary<PhononkinesisTarget, Renderer[]>();
+        // 対象ごとの、形を持つ Renderer とそのサブメッシュ数。毎フレーム GetComponent しないよう、最初に一度だけ集めて覚えておく。
+        // （Id と範囲は使わず、Renderer と SubMeshCount だけを入れておく）
+        private readonly Dictionary<PhononkinesisTarget, PhononkinesisHighlightItem[]> _renderers = new Dictionary<PhononkinesisTarget, PhononkinesisHighlightItem[]>();
         // 対象ごとのエコーの EchoTarget（無ければ null）。毎フレーム探し直さないよう覚えておく。
         private readonly Dictionary<PhononkinesisTarget, EchoTarget> _echoTargets = new Dictionary<PhononkinesisTarget, EchoTarget>();
         private readonly List<PhononkinesisTarget> _staleTargets = new List<PhononkinesisTarget>();
@@ -149,15 +153,15 @@ namespace Aura.Kinesis
             if (held != null) AddTarget(held, HeldState);
             if (aimed != null) AddTarget(aimed, AimedState);
 
-            bool showNearby = _nearbyRadius > 0 && (held == null || _showNearbyWhileHolding);
-            if (showNearby)
+            bool canShowNearby = _nearbyRadius > 0 && (held == null || _canShowNearbyWhileHolding);
+            if (canShowNearby)
             {
                 Vector3 center = transform.position;
                 float radiusSq = _nearbyRadius * _nearbyRadius;
                 foreach (var target in PhononkinesisTarget.ActiveTargets)
                 {
                     if (target == held || target == aimed || !target.CanBeGrabbed) continue;
-                    Renderer[] renderers = GetRenderers(target);
+                    PhononkinesisHighlightItem[] renderers = GetRenderers(target);
                     if (!TryGetBounds(renderers, out Bounds bounds)) continue;
                     // 大きな物でも端が範囲に入れば出すよう、中心ではなく一番近い面までの距離で比べる。
                     if (bounds.SqrDistance(center) > radiusSq) continue;
@@ -174,19 +178,16 @@ namespace Aura.Kinesis
             if (_nextObjectId >= MaxObjectId) return;
             _nextObjectId++;
             var id = new Vector4(_nextObjectId / 255f, state / 255f, 0, 0);
-            Renderer[] renderers = GetRenderers(target);
+            PhononkinesisHighlightItem[] renderers = GetRenderers(target);
             // 輪郭の太さを物の大きさで決めるため、物全体の範囲を一緒に渡す。
             if (!TryGetBounds(renderers, out Bounds bounds)) return;
-            foreach (var renderer in renderers)
+            foreach (var cached in renderers)
             {
-                if (!IsDrawable(renderer)) continue;
-                _items.Add(new PhononkinesisHighlightItem
-                {
-                    Renderer = renderer,
-                    SubMeshCount = GetSubMeshCount(renderer),
-                    Id = id,
-                    TargetBounds = bounds,
-                });
+                if (!IsDrawable(cached.Renderer)) continue;
+                var item = cached;
+                item.Id = id;
+                item.TargetBounds = bounds;
+                _items.Add(item);
             }
         }
 
@@ -202,14 +203,15 @@ namespace Aura.Kinesis
             return echoTarget && echoTarget.isActiveAndEnabled && echoTarget.State != EchoMaterializationState.Materialized;
         }
 
-        private Renderer[] GetRenderers(PhononkinesisTarget target)
+        private PhononkinesisHighlightItem[] GetRenderers(PhononkinesisTarget target)
         {
             if (_renderers.TryGetValue(target, out var cached)) return cached;
-            var found = new List<Renderer>();
+            var found = new List<PhononkinesisHighlightItem>();
             foreach (var renderer in target.GetComponentsInChildren<Renderer>(true))
             {
                 // 形の無い線・パーティクルなどは輪郭にならないので、メッシュを持つものだけを使う。
-                if (renderer is MeshRenderer || renderer is SkinnedMeshRenderer) found.Add(renderer);
+                int subMeshCount = GetSubMeshCount(renderer);
+                if (subMeshCount > 0) found.Add(new PhononkinesisHighlightItem { Renderer = renderer, SubMeshCount = subMeshCount });
             }
             var result = found.ToArray();
             _renderers[target] = result;
@@ -218,7 +220,7 @@ namespace Aura.Kinesis
 
         private static bool IsDrawable(Renderer renderer)
         {
-            return renderer && renderer.enabled && renderer.gameObject.activeInHierarchy && GetSubMeshCount(renderer) > 0;
+            return renderer && renderer.enabled && renderer.gameObject.activeInHierarchy;
         }
 
         private static int GetSubMeshCount(Renderer renderer)
@@ -235,12 +237,13 @@ namespace Aura.Kinesis
             }
         }
 
-        private static bool TryGetBounds(Renderer[] renderers, out Bounds bounds)
+        private static bool TryGetBounds(PhononkinesisHighlightItem[] renderers, out Bounds bounds)
         {
             bounds = default;
             bool hasBounds = false;
-            foreach (var renderer in renderers)
+            foreach (var cached in renderers)
             {
+                var renderer = cached.Renderer;
                 if (!IsDrawable(renderer)) continue;
                 if (hasBounds) bounds.Encapsulate(renderer.bounds);
                 else { bounds = renderer.bounds; hasBounds = true; }
