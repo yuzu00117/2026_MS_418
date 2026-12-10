@@ -81,6 +81,7 @@ namespace Aura.Echolocation
         private bool _isNormalRenderingHidden;
         [SerializeField] private EchoDisplaySettings _irradiated = new EchoDisplaySettings();
         [SerializeField] private EchoMaterializationSettings _materialization = new EchoMaterializationSettings();
+        [SerializeField] private EchoHiddenHintSettings _hiddenHint = new EchoHiddenHintSettings();
         // 新規作成時も0だが、移行しても既定値が変わらないため問題ない。
         [SerializeField] private int _settingsVersion;
         [NonSerialized] private EchoTagColorRule _irradiatedRule;
@@ -92,6 +93,8 @@ namespace Aura.Echolocation
         /// <summary>透明・照射中に使う表示。</summary>
         public EchoDisplaySettings Irradiated => _irradiated ??= new EchoDisplaySettings();
         public EchoMaterializationSettings Materialization => _materialization ??= new EchoMaterializationSettings();
+        /// <summary>透明な間だけ出す、ヒントの見え方。</summary>
+        public EchoHiddenHintSettings HiddenHint => _hiddenHint ??= new EchoHiddenHintSettings();
         [SerializeField, Min(0), Tooltip("WholeObjectの残存秒数。ContactRegionはライトと同じく現在届いている表面だけを表示します。")]
         private float _originalHoldDuration = DefaultOriginalHoldDuration;
         public float OriginalHoldDuration { get => Original.EffectivePersistence; set { _originalHoldDuration = value; Original.HasPersistence = value > 0; Original.PersistenceSeconds = value; } }
@@ -139,7 +142,7 @@ namespace Aura.Echolocation
             rule._isEnabled = _isEnabled; rule._tagName = _tagName; rule._definition = _definition;
             rule._isNormalRenderingHidden = _isNormalRenderingHidden; rule._contactResolution = _contactResolution;
             rule._fillOcclusion = _fillOcclusion; rule._outlineOcclusion = _outlineOcclusion; rule._originalOcclusion = _originalOcclusion;
-            rule._materialization = Materialization;
+            rule._materialization = Materialization; rule._hiddenHint = HiddenHint;
         }
 
         /// <summary>①の色。progressは実体化までの進み具合（0～1）。</summary>
@@ -245,6 +248,7 @@ namespace Aura.Echolocation
             _originalOpacity = FiniteClamp(_originalOpacity, 0, 1, 1);
             _contactResolution = Mathf.ClosestPowerOfTwo(Mathf.Clamp(_contactResolution, MinimumContactResolution, MaximumContactResolution));
             Irradiated.Validate();
+            HiddenHint.Validate();
         }
 
         internal static float FiniteClamp(float value, float min, float max, float fallback) =>
@@ -254,6 +258,7 @@ namespace Aura.Echolocation
             var copy = (EchoTagColorRule)MemberwiseClone();
             copy._fill = Fill.Copy(); copy._outline = Outline.Copy(); copy._original = Original.Copy();
             copy._irradiated = Irradiated.Copy(); copy._materialization = Materialization.Copy();
+            copy._hiddenHint = HiddenHint.Copy();
             copy._irradiatedRule = null;
             return copy;
         }
