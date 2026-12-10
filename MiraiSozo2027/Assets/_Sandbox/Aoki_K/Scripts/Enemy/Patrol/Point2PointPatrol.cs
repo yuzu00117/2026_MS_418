@@ -15,6 +15,7 @@ namespace Aura.EnemyAI
     {
         public const string PatrolPointsContainerName = "PatrolPoints";
         private const float DefaultWaitDuration = 0.5f;
+        private const float RetryWaitOnPathFailure = 0.5f;
         private const float GizmoHeightOffset = 0.15f;
         private const float GizmoPointSphereRadius = 0.25f;
         private static readonly Color GizmoPointColor = new Color(0.2f, 0.85f, 1f, 0.9f);
@@ -81,6 +82,21 @@ namespace Aura.EnemyAI
                     AdvanceIndex();
                     mover.MoveTo(_cachedWorldPoints[_currentIndex], _patrolSpeed, isImmediate: true);
                 }
+                return;
+            }
+
+            if (mover.HasPathFailed)
+            {
+                if (_cachedWorldPoints.Count <= 1)
+                {
+                    mover.Stop();
+                    return;
+                }
+
+                // 到達不能な経由点の場合は短時間待機して次の経由点へスキップする
+                _isWaiting = true;
+                _waitTimer = RetryWaitOnPathFailure;
+                mover.Stop();
                 return;
             }
 

@@ -32,6 +32,7 @@ namespace Aura.EnemyAI
 
         private NavMeshAgent _agent;
         private bool _hasDestination;
+        private bool _hasDestinationRequestFailed;
         private Vector3 _lastDestination;
         private float _lastDestinationUpdateTime = float.NegativeInfinity;
 
@@ -43,7 +44,7 @@ namespace Aura.EnemyAI
         public bool IsOnNavMesh => _agent != null && _agent.enabled && _agent.isOnNavMesh;
 
         /// <summary>
-        /// 設定された目的地へ到達したか（pathPending 中の誤判定を防ぐ）
+        /// 設定された目的地へ到達したか（pathPending 中や到達不能パスの誤判定を防ぐ）
         /// </summary>
         public bool HasReachedDestination
         {
@@ -54,12 +55,47 @@ namespace Aura.EnemyAI
                     return false;
                 }
 
+                if (_hasDestinationRequestFailed || _agent.pathStatus != NavMeshPathStatus.PathComplete)
+                {
+                    return false;
+                }
+
+                float reachDistance = _agent.stoppingDistance + _arrivalTolerance;
                 if (!_agent.hasPath)
+                {
+                    Vector3 toDestination = _lastDestination - transform.position;
+                    toDestination.y = 0f;
+                    return toDestination.sqrMagnitude <= reachDistance * reachDistance;
+                }
+
+                return _agent.remainingDistance <= reachDistance;
+            }
+        }
+
+        /// <summary>
+        /// 目的地への経路が無効、または部分経路で行き止まりまで到達しそれ以上進めないか
+        /// </summary>
+        public bool HasPathFailed
+        {
+            get
+            {
+                if (!_hasDestination || !IsOnNavMesh || _agent.pathPending)
+                {
+                    return false;
+                }
+
+                if (_hasDestinationRequestFailed || _agent.pathStatus == NavMeshPathStatus.PathInvalid)
                 {
                     return true;
                 }
 
-                return _agent.remainingDistance <= _agent.stoppingDistance + _arrivalTolerance;
+                if (_agent.pathStatus == NavMeshPathStatus.PathPartial)
+                {
+                    float reachDistance = _agent.stoppingDistance + _arrivalTolerance;
+                    return !_agent.hasPath || _agent.remainingDistance <= reachDistance;
+                }
+
+                return false;
             }
         }
 
@@ -88,10 +124,11 @@ namespace Aura.EnemyAI
 
             if (isImmediate || !_hasDestination || (hasIntervalElapsed && hasTargetMoved))
             {
-                _agent.SetDestination(targetPosition);
+                bool hasSetDestination = _agent.SetDestination(targetPosition);
                 _lastDestination = targetPosition;
                 _lastDestinationUpdateTime = Time.time;
                 _hasDestination = true;
+                _hasDestinationRequestFailed = !hasSetDestination;
             }
         }
 
@@ -101,6 +138,7 @@ namespace Aura.EnemyAI
         public void Stop()
         {
             _hasDestination = false;
+            _hasDestinationRequestFailed = false;
 
             if (!IsOnNavMesh)
             {

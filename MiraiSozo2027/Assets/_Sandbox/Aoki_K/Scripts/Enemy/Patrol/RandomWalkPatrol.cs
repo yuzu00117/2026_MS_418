@@ -77,6 +77,15 @@ namespace Aura.EnemyAI
                 return;
             }
 
+            if (mover.HasPathFailed)
+            {
+                // 到達不能な経路を引いた場合は短時間待機してから別候補を再抽選
+                _isWaiting = true;
+                _waitTimer = RetryWaitOnSampleFailure;
+                mover.Stop();
+                return;
+            }
+
             if (!mover.HasReachedDestination)
             {
                 return;
@@ -123,7 +132,8 @@ namespace Aura.EnemyAI
                     center.y,
                     center.z + randomCircle.y);
 
-                if (mover.TrySampleNavMeshPosition(candidate, _navMeshSampleDistance, out Vector3 sampled))
+                if (mover.TrySampleNavMeshPosition(candidate, _navMeshSampleDistance, out Vector3 sampled)
+                    && IsWithinWanderRadius(center, sampled))
                 {
                     mover.MoveTo(sampled, _patrolSpeed, isImmediate: true);
                     return;
@@ -134,6 +144,13 @@ namespace Aura.EnemyAI
             _isWaiting = true;
             _waitTimer = RetryWaitOnSampleFailure;
             mover.Stop();
+        }
+
+        private bool IsWithinWanderRadius(Vector3 center, Vector3 targetPosition)
+        {
+            float deltaX = targetPosition.x - center.x;
+            float deltaZ = targetPosition.z - center.z;
+            return (deltaX * deltaX + deltaZ * deltaZ) <= _wanderRadius * _wanderRadius;
         }
 
         private void OnDrawGizmosSelected()

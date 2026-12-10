@@ -14515,13 +14515,13 @@ MonoBehaviour:
   _hitRadius: 0.4
   _targetLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1024
   _obstacleLayers:
     serializedVersion: 2
     m_Bits: 384
   _ignoreLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 2048
   _impactVfxPrefab: {fileID: 1559463056959459241, guid: 41016194c2c498841aed310f5236cb8d, type: 3}
   _impactVfxLifetime: 2
   _isImpactOnTimeoutEnabled: 1

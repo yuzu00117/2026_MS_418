@@ -42,7 +42,7 @@ namespace Aura.EnemyAI
 
             if (!_controller.Attack.IsAttacking)
             {
-                if (sensor.IsWithinLoseRange() && sensor.HasLineOfSightToTarget())
+                if (sensor.IsWithinLoseRange())
                 {
                     _controller.ChangeState(EnemyStateId.Chase);
                 }
