@@ -5,13 +5,12 @@ namespace Aura.UI.Options
 {
     /// <summary>
     /// メニューの色・枠・開閉アニメーション・波紋・説明ウィンドウの設定。
-    /// Resources/OptionMenuTheme を自動で読み込む（OptionMenuAnimationのThemeに指定すれば差し替えられる）。
+    /// OptionMenuAnimationのThemeに指定したものを使う。未指定ならコードの初期値で動く。
     /// Play中にInspectorで変更すると、その場で見た目に反映される（角の丸みは次のPlayから）。
     /// </summary>
     [CreateAssetMenu(fileName = "OptionMenuTheme", menuName = "Aura/UI/Option Menu Theme")]
     public sealed class OptionMenuTheme : ScriptableObject
     {
-        private const string ResourcePath = "OptionMenuTheme";
         private static OptionMenuTheme _current;
         private static OptionMenuTheme _default;
 
@@ -21,7 +20,7 @@ namespace Aura.UI.Options
         public static OptionMenuTheme Current => _current != null ? _current : (_current = GetDefault());
 
         /// <summary>
-        /// 使用するテーマを切り替える。nullならResources/OptionMenuThemeに戻す。
+        /// 使用するテーマを切り替える。nullなら初期値のテーマに戻す。
         /// シーンごとに指定するため、テーマ未指定のシーンでは前のシーンのテーマを引き継がない。
         /// </summary>
         public static void Use(OptionMenuTheme theme)
@@ -35,13 +34,9 @@ namespace Aura.UI.Options
         private static OptionMenuTheme GetDefault()
         {
             if (_default != null) return _default;
-            _default = Resources.Load<OptionMenuTheme>(ResourcePath);
-            // アセットが見つからない場合も、初期値で動くようにする。
-            if (_default == null)
-            {
-                _default = CreateInstance<OptionMenuTheme>();
-                _default.hideFlags = HideFlags.DontSave;
-            }
+            // テーマが指定されていない場合も、初期値で動くようにする。
+            _default = CreateInstance<OptionMenuTheme>();
+            _default.hideFlags = HideFlags.DontSave;
             return _default;
         }
 

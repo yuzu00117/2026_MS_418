@@ -11,15 +11,16 @@ namespace Aura.UI.Options
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class OptionMenuAnimation : MonoBehaviour
     {
-        private const string RevealShaderPath = "OptionMenuReveal";
         private const float MaxFrameStep = 1f / 30f;
         // 畳むパネルの大きさがこの割合を下回ると薄くしていく。
         private const float CollapseFadeShare = 0.4f;
         private static readonly int RevealOriginId = Shader.PropertyToID("_OptionRevealOrigin");
         private static readonly int RevealRadiusId = Shader.PropertyToID("_OptionRevealRadius");
         private static readonly int RevealSoftnessId = Shader.PropertyToID("_OptionRevealSoftness");
-        [Tooltip("色・時間・波紋などの設定。未指定ならResources/OptionMenuThemeを使います。")]
+        [Tooltip("色・時間・波紋などの設定。未指定ならコードの初期値を使います。")]
         [SerializeField] private OptionMenuTheme _theme;
+        [Tooltip("項目を波紋に合わせて表示するシェーダー（OptionMenuReveal）。未指定なら項目を最初から表示します。")]
+        [SerializeField] private Shader _revealShader;
         [Tooltip("有効にすると、波紋を枠の内側だけに描画します。")]
         [SerializeField] private bool _clipToPanel = true;
         [Tooltip("閉じる演出の最後からCompleteClosingを呼ぶ場合に有効にします。")]
@@ -70,7 +71,7 @@ namespace Aura.UI.Options
 
         public bool IsClosing => _onClosed != null;
 
-        /// <summary>このCanvasで使うテーマ。未指定ならnull（Resources/OptionMenuThemeを使う）。</summary>
+        /// <summary>このCanvasで使うテーマ。未指定ならnull（初期値のテーマを使う）。</summary>
         public OptionMenuTheme AssignedTheme => _theme;
         /// <summary>ポーズ画面とオプション画面の間を移る演出の再生中か。</summary>
         public bool IsTransitioning => _transition != null;
@@ -272,10 +273,9 @@ namespace Aura.UI.Options
         private Material GetRevealMaterial()
         {
             if (_revealMaterial != null) return _revealMaterial;
-            var shader = Resources.Load<Shader>(RevealShaderPath);
             // シェーダーが使えない環境では、項目を最初から表示して波紋だけを再生する。
-            if (shader == null || !shader.isSupported) return null;
-            _revealMaterial = new Material(shader) { name = "Option Menu Reveal", hideFlags = HideFlags.DontSave };
+            if (_revealShader == null || !_revealShader.isSupported) return null;
+            _revealMaterial = new Material(_revealShader) { name = "Option Menu Reveal", hideFlags = HideFlags.DontSave };
             return _revealMaterial;
         }
 
