@@ -65,7 +65,56 @@ MonoBehaviour:
       _decaySpeed: 0.25
       _persistenceMode: 0
       _revertSeconds: 4
+      _isColliderEnabledWhileTransparent: 1
+      _isColliderEnabledWhileIrradiated: 1
+      _isColliderEnabledWhileMaterialized: 1
       _isColliderDisabledWhileTransparent: 0
+    _hiddenHint:
+      _mode: 1
+      _near:
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0.5
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
+      _isDistanceFadeEnabled: 1
+      _fullDistance: 3
+      _fadeStartDistance: 15
+      _curve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 1
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 1
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _far:
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
+      _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+      _intensity: -1
+      _scale: 1
+      _speed: 1
+      _rainbow: 0.5
     _settingsVersion: 1
     _originalHoldDuration: 0.1
     _originalOpacity: 1
