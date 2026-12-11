@@ -94,6 +94,8 @@ GameObject:
   m_Component:
   - component: {fileID: 933929050255397554}
   - component: {fileID: 1269027668618605089}
+  - component: {fileID: 2285525481042402594}
+  - component: {fileID: -7263686585287784221}
   - component: {fileID: 4984803859099123494}
   - component: {fileID: 8221586343381377824}
   - component: {fileID: 455605119841050066}
@@ -141,7 +143,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Entities.Enemy
   _maxHp: 3
   _currentHp: 0
-  _invincibleTime: 0.5
+  _invincibleTime: 2
+--- !u!114 &2285525481042402594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5995688591857113507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81e7cd43784ca214cad57aa91782c924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageReceiver
+  _hasInitialArmor: 0
+  _canArmorReactToElectromagnetic: 0
+  _canArmorReactToUltrasound: 1
+  _armorRequiredSeconds: 2
+  _armorDecayPerSecond: 0.5
+  _onArmorBroken:
+    m_PersistentCalls:
+      m_Calls: []
+  _canHpReactToElectromagnetic: 1
+  _canHpReactToUltrasound: 1
+  _damageRequiredSeconds: 1
+  _damageDecayPerSecond: 0.2
+--- !u!114 &-7263686585287784221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5995688591857113507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41e8428fe2e427b4698698fff53bb6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.EntityDamageFeedback
+  _isHitShakeEnabled: 1
+  _hitShakeStrength: 0.08
+  _hitShakeDuration: 0.15
+  _isDeathShakeEnabled: 1
+  _deathShakeStrength: 0.18
+  _deathShakeDuration: 0.25
+  _vfxSpawnPoint: {fileID: 7586526712259162086}
+  _hitVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
+  _deathVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
+  _vfxLifetime: 1.5
 --- !u!195 &4984803859099123494
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -500,5 +548,10 @@ Animator:
 --- !u!4 &7219849628799443386 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 906bf74ec6130bc49bc3e534cab96b7d, type: 3}
+  m_PrefabInstance: {fileID: 7185694971606779473}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7586526712259162086 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8435111978148107849, guid: 906bf74ec6130bc49bc3e534cab96b7d, type: 3}
   m_PrefabInstance: {fileID: 7185694971606779473}
   m_PrefabAsset: {fileID: 0}

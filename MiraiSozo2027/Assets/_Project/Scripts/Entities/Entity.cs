@@ -21,6 +21,11 @@ namespace Aura.Entities
         public event Action<int, int> OnHpChanged;
 
         /// <summary>
+        /// イベント：ダメージを受けたときに呼び出される＜ダメージ量＞
+        /// </summary>
+        public event Action<int> OnDamageTaken;
+
+        /// <summary>
         /// イベント：HPが0になって死亡したときに呼び出される
         /// </summary>
         public event Action OnDied;
@@ -64,6 +69,7 @@ namespace Aura.Entities
             _currentHp = Mathf.Max(0, _currentHp - damage);
             OnHpChanged?.Invoke(_currentHp, _maxHp);
             OnDamaged(damage);
+            OnDamageTaken?.Invoke(damage);
             if (_currentHp <= 0)
             {
                 IsDead = true;

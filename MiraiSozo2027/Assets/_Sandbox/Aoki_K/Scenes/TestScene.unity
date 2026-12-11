@@ -560,6 +560,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
@@ -3329,6 +3330,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
@@ -3506,6 +3508,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
