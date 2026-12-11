@@ -16,6 +16,7 @@ namespace Aura.Wave
     /// ・撃ち方は「ビーム（点と線）」と「扇（近距離）」の 2 つ（Fire Shape）。ビームは引き金を引いている間ずっと出る
     ///   扇はショットガンのような単発で、引き金を引いた瞬間に 1 発撃つ。正面から「扇の半角（度）」以内の物すべてに、
     ///   波面（見た目では輪の先頭）が届いたときに波を渡す。曲げ・跳ね返りはせず、壁の裏には届かない
+    ///   扇で「長押しでしぼむ」と「しぼみきったらビームにする」がオンなら、しぼみきった後はビームを出す（離すと扇に戻る）
     /// ・これは波の実体（当たり判定と、波を渡すこと）だけを受け持つ。見た目は、同じ GameObject に付けた見た目の部品
     ///   （ビームは IBeamWaveView、扇は IFanWaveView）に形を渡して描かせる。部品が無ければ、再生を始めるときに今の見た目
     ///   （BeamLineView、泡の輪の ConeRingView）を足す。見た目の部品を替えても、当たり方は変わらない
@@ -148,6 +149,13 @@ namespace Aura.Wave
         [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった扇の届く距離（m）。当たる距離も、泡の輪が消える所も、この距離に合わせる\n" +
                  "遠くまで届く 1 発ほど長く残るので、輪が同時に 64 個を超えるほど長くすると、古い輪から消える（目安: 届く距離 ÷ 扇の波の速さ ÷ 扇のクールタイム が 60 以下）")]
         [SerializeField, Min(0.0f)] private float _fanNarrowedRange = DefaultFanNarrowedRange;  ///< しぼみきった扇の届く距離（m）
+
+        [InspectorLabel("しぼみきったらビームにする")]
+        [Tooltip("「長押しでしぼむ」がオンのとき、しぼみきった後は扇をやめて、ビーム（点と線）を出す。押している間ずっと出し、離すと扇の撃ち方に戻る（次に押したときは、また扇から始まる）\n" +
+                 "ビームの届く距離・強さは、ビームと同じく「ビームの情報」（BeamSourceInfo）から読む。ビームの欄（判定の半径、点と線など）も、ビームのときと同じ物を使う\n" +
+                 "「撃ち方」の設定は扇のまま変えない（今どちらで出しているかは、コードからは ActiveFireShape で分かる）\n" +
+                 "オフなら、これまでと同じ（しぼみきった扇を撃ち続ける）")]
+        [SerializeField] private bool _isBeamWhenNarrowed;  ///< しぼみきった後は、扇をやめてビームを出すか
 
         [InspectorLabel("撃った波が撃ち手についていく")]
         [Tooltip("オンにすると、撃った後の扇の 1 発も、撃ち手の今の位置と向き（「ビームが出る位置」と狙いの向き）を軸に進む。" +
@@ -301,6 +309,7 @@ namespace Aura.Wave
         private readonly List<FanWaveShot> _fanShots = new List<FanWaveShot>();  ///< 扇の 1 発（波面が進んでいるものと、使い回すために取っておくもの）
         private readonly List<IBeamWaveView> _beamViews = new List<IBeamWaveView>();  ///< ビームの見た目の部品（同じ GameObject に付いている物）
         private readonly List<IFanWaveView> _fanViews = new List<IFanWaveView>();     ///< 扇の見た目の部品（同じ GameObject に付いている物）
+        private readonly List<WaveFireEffect> _fireEffects = new List<WaveFireEffect>();  ///< エフェクトの部品（同じ GameObject に付いている物）。エフェクトを出す段階では、見た目の部品を隠す
         private InfoBeamLine _bodyLine;      ///< ビームの実体の線（確かめる用。見た目の部品とは別）
         private bool _isBeamShown;           ///< ビームの見た目の部品に、ビームを描かせているか（止めたときに 1 回だけ消させるため）
         private BeamPointChain _chain;       ///< 点と線のビームの点と曲げ方。Chain から使う
@@ -388,6 +397,45 @@ namespace Aura.Wave
                 _fireShape = value;
                 ApplyFireShape();
             }
+        }
+
+        /// @brief 今の撃ち方の段階（扇／しぼんでいる扇／ビーム）。エフェクトの部品（WaveFireEffect）などが、段階ごとに見た目を切り替えるのに使う
+        /// 引き金を引いていないときは、引いたときの最初の段階（「撃ち方」が扇なら扇、ビームならビーム）を返す
+        public WaveFireStage CurrentFireStage
+        {
+            get
+            {
+                if (_fireShape == WaveFireShape.Beam)
+                {
+                    return WaveFireStage.Beam;
+                }
+                float narrowRate = GetFanNarrowRate(Time.time);
+                if (narrowRate <= 0.0f)
+                {
+                    return WaveFireStage.Fan;
+                }
+                return narrowRate >= 1.0f && _isBeamWhenNarrowed ? WaveFireStage.Beam : WaveFireStage.Narrowing;
+            }
+        }
+
+        /// @brief 今実際に出している撃ち方。「撃ち方」が扇でも、「しぼみきったらビームにする」でしぼみきった後はビーム
+        public WaveFireShape ActiveFireShape => CurrentFireStage == WaveFireStage.Beam ? WaveFireShape.Beam : WaveFireShape.Fan;
+
+        /// @brief 今の撃ち方で波を出す向き（狙いの向き）を返す。視点があれば、視点の正面で当たる位置へ「ビームが出る位置」から向ける
+        /// 届く距離は、今の段階の物（ビームなら「ビームの情報」の届く距離、扇なら、しぼんだ分も含めた扇の届く距離）で狙う
+        public Vector3 GetFireDirection()
+        {
+            float range;
+            if (ActiveFireShape == WaveFireShape.Beam)
+            {
+                BeamSourceInfo source = CurrentSource;
+                range = source != null ? source.Range : 0.0f;
+            }
+            else
+            {
+                range = Mathf.Lerp(_fanRange, _fanNarrowedRange, GetFanNarrowRate(Time.time));
+            }
+            return GetAimDirection(Muzzle, range);
         }
 
         /// @brief 引き金を引いていて、撃てる状態か（波の種類が決まっていて、この部品が有効か）
@@ -621,6 +669,7 @@ namespace Aura.Wave
         {
             GetComponents(_beamViews);
             GetComponents(_fanViews);
+            GetComponents(_fireEffects);
         }
 
         /// @brief ビームの曲がり（すべての支点）を即座にリセットして真っすぐに戻す
@@ -709,7 +758,9 @@ namespace Aura.Wave
         {
             // カメラと手が動いた後に、波の判定と見た目を合わせる
             _lastHits.Clear();
-            if (_fireShape == WaveFireShape.Beam && IsFiring)
+            // 「しぼみきったらビームにする」なら、扇でもしぼみきった後はビームを出す
+            WaveFireShape activeShape = ActiveFireShape;
+            if (activeShape == WaveFireShape.Beam && IsFiring)
             {
                 UpdateBeam(Time.deltaTime);
             }
@@ -732,7 +783,7 @@ namespace Aura.Wave
                 // ついていく 1 発は、撃つ前と進める前に、撃ち手の今の位置と向きを書き直しておく
                 UpdateFanAnchor();
             }
-            if (_fireShape == WaveFireShape.Fan && (isPressShot || isRepeatShot) && CurrentType != null)
+            if (activeShape == WaveFireShape.Fan && (isPressShot || isRepeatShot) && CurrentType != null)
             {
                 FireFanShot(GetFanShotStartTime(isShotRequested));
             }
@@ -764,14 +815,16 @@ namespace Aura.Wave
             WaveType type = source.WaveType;
             BeamPointChain chain = Chain;
             var frame = new BeamWaveFrame(chain.Positions, chain.FadingCorners, muzzle.up, type);
+            bool isHiddenByEffect = IsViewHiddenByEffect(WaveFireStage.Beam, source.WaveKind);
             foreach (IBeamWaveView view in _beamViews)
             {
                 if (!IsEnabled(view))
                 {
                     continue;
                 }
-                // ほかの部品が隠している間は、描かせずに消させる（当たり判定と波を渡すことは、上で済ませている）
-                if (_isBeamViewHidden)
+                // ほかの部品が隠している間と、エフェクトの部品がビームのエフェクトを出している間は、描かせずに消させる
+                // （当たり判定と波を渡すことは、上で済ませている）
+                if (_isBeamViewHidden || isHiddenByEffect)
                 {
                     view.HideBeam();
                 }
@@ -858,6 +911,11 @@ namespace Aura.Wave
                 CollectFanHits(shot);
             }
             _lastFanShotTime = startTime;
+            // エフェクトの部品が、今の段階（扇／しぼんでいる扇）のエフェクトを出しているなら、見た目の部品に 1 発を渡さない
+            if (IsViewHiddenByEffect(narrowRate > 0.0f ? WaveFireStage.Narrowing : WaveFireStage.Fan, source.WaveKind))
+            {
+                return;
+            }
             foreach (IFanWaveView view in _fanViews)
             {
                 if (IsEnabled(view))
@@ -1411,6 +1469,19 @@ namespace Aura.Wave
             {
                 gameObject.AddComponent<ConeRingView>();
             }
+        }
+
+        /// @brief エフェクトの部品のどれかが、その段階と波の種類で、見た目の部品を隠すか
+        private bool IsViewHiddenByEffect(WaveFireStage stage, WaveKind kind)
+        {
+            foreach (WaveFireEffect effect in _fireEffects)
+            {
+                if (IsEnabled(effect) && effect.HidesView(stage, kind))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// @brief 見た目の部品が、まだ消されていないか
