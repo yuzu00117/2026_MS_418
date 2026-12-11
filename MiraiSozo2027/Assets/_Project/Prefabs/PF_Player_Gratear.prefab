@@ -350,11 +350,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2848166820a21424dacfa7ac6bdf7ecb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  _runSpeed: 8
-  _walkSpeed: 5.5
+  _runSpeed: 12
+  _walkSpeed: 6
   _walkOnModifierKey: 1
-  _jumpForce: 7
   _rotateSpeed: 720
+  _jumpHeight: 2.025
+  _timeToJumpApex: 0.3
+  _fallGravityMultiplier: 1.5
   _cameraTransform: {fileID: 0}
   _groundChecker: {fileID: 4120551395615623928}
   _adsPosition: {fileID: 9068258674680285731}
@@ -535,8 +537,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -620,8 +661,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -705,8 +785,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -978,6 +1097,8 @@ MonoBehaviour:
   _fanHitRingThickness: 0.15
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
+  _minAimConvergeDistance: 2
+  _maxAimDeviationAngle: 20
   _ignoreRoot: {fileID: 8114588384119620780}
   _hitMask:
     serializedVersion: 2
