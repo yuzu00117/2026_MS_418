@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>開く演出の間だけ、波紋の内側に描画を限定するUI要素。</summary>
     public sealed class OptionMenuRevealItem

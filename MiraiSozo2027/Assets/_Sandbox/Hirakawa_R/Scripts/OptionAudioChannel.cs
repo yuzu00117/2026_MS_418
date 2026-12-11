@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>AudioSourceごとの元音量を保ちながら、カテゴリー音量を掛ける。</summary>
     [RequireComponent(typeof(AudioSource))]

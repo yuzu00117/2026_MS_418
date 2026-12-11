@@ -1,6 +1,6 @@
 using System;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     [Flags]
     public enum OptionSettingsCategory

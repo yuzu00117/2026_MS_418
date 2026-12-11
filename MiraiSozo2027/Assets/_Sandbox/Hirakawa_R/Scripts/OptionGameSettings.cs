@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     public class OptionGameSettings : MonoBehaviour
     {

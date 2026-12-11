@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>Canvas側の演出とメニューの開閉を接続する。</summary>
     [RequireComponent(typeof(CanvasGroup))]

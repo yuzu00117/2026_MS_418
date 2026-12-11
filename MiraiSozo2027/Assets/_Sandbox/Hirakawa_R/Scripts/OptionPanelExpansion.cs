@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>
     /// メニューと説明ウィンドウの開閉で使う、機械が展開するような動き。

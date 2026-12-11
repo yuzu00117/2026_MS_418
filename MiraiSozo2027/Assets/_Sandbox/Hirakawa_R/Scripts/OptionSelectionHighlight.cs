@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>
     /// キーボード・パッドで今選んでいる項目に枠を重ねて表示する。

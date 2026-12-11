@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using MiraiSozo.Options;
+using Aura.UI.Options;
 using Aura.Core;
 using Aura.Entities;
 using Aura.Kinesis;

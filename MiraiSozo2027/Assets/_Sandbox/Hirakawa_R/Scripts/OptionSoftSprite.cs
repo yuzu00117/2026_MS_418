@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>パネルやボタンの角を丸くする9スライス用スプライトを実行時に生成する。</summary>
     public static class OptionSoftSprite

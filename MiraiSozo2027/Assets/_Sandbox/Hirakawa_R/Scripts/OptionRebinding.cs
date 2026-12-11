@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     public static class OptionRebinding
     {

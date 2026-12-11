@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     [DefaultExecutionOrder(-500)]
     public sealed class GameOptions : MonoBehaviour

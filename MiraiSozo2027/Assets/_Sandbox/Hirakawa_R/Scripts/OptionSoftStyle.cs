@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>Prefabを変更せずに、実行時にメニューへ柔らかいSF調の見た目を適用する。</summary>
     public static class OptionSoftStyle

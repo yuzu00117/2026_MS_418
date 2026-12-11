@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>メニューの効果音を鳴らす。音量はオプションのSE音量に従い、鳴らす音はOptionMenuThemeで設定する。</summary>
     public sealed class OptionMenuSound : MonoBehaviour

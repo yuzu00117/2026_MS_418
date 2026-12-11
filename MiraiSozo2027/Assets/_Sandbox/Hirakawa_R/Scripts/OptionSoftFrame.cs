@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>パネルに重ねる柔らかいSF調の枠装飾（細い枠線・外側の淡い光・縁取り・内側の線）。色と幅はOptionMenuThemeで変更できる。</summary>
     [RequireComponent(typeof(CanvasRenderer))]

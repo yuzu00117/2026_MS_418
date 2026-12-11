@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>パネルを表示している間、背景で控えめなソナーの波紋を一定間隔で流す。</summary>
     public sealed class OptionAmbientSonar : MonoBehaviour

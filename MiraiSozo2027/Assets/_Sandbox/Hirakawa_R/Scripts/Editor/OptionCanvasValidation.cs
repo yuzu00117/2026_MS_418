@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options.Editor
+namespace Aura.UI.Options.Editor
 {
     /// <summary>現在のPlay中のSceneで、GameManagerと配置済みCanvasの接続を検査する。</summary>
     public static class OptionCanvasValidation

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>マウスを乗せたボタンの説明を、パネルの右側にメニューと同じ見た目の縦長ウィンドウで表示する。</summary>
     public sealed class OptionDescriptionWindow : MonoBehaviour

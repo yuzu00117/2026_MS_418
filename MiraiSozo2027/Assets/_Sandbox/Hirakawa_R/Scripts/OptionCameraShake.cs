@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>演出からPlayを呼ぶ。軽減100%なら揺れを発生させない。</summary>
     [DefaultExecutionOrder(100)]

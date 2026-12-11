@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>ボタンに重ねる柔らかいSF調の装飾（周囲の光・左端の表示灯・下線・右端の点）。</summary>
     [RequireComponent(typeof(CanvasRenderer))]

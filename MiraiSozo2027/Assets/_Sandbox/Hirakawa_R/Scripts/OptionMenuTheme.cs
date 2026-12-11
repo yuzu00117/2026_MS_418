@@ -1,14 +1,14 @@
 using System;
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>
     /// メニューの色・枠・開閉アニメーション・波紋・説明ウィンドウの設定。
     /// Resources/OptionMenuTheme を自動で読み込む（OptionMenuAnimationのThemeに指定すれば差し替えられる）。
     /// Play中にInspectorで変更すると、その場で見た目に反映される（角の丸みは次のPlayから）。
     /// </summary>
-    [CreateAssetMenu(fileName = "OptionMenuTheme", menuName = "MiraiSozo/Option Menu Theme")]
+    [CreateAssetMenu(fileName = "OptionMenuTheme", menuName = "Aura/UI/Option Menu Theme")]
     public sealed class OptionMenuTheme : ScriptableObject
     {
         private const string ResourcePath = "OptionMenuTheme";

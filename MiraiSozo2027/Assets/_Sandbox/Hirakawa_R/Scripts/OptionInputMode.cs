@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>
     /// メニューのマウス操作とキー操作を切り替える。マウスを動かすとキー操作の選択を外し、

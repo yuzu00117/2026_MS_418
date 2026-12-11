@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>
     /// 確認ダイアログなどの小さなウィンドウを、メニューと同じ機械的な展開で開閉する。

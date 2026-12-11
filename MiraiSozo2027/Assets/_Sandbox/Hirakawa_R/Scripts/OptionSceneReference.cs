@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>InspectorでSceneファイルを直接指定するための参照。実行時はシーンのパスで読み込む。</summary>
     [Serializable]

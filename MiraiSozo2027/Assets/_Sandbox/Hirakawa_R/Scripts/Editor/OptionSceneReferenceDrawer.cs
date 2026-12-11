@@ -2,7 +2,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace MiraiSozo.Options.Editor
+namespace Aura.UI.Options.Editor
 {
     /// <summary>OptionSceneReferenceをSceneファイルの欄として表示し、指定したシーンをBuild Settingsへ自動で追加する。</summary>
     [CustomPropertyDrawer(typeof(OptionSceneReference))]

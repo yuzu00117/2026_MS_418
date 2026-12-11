@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
-using MiraiSozo.Options;
+using Aura.UI.Options;
 using Aura.Entities;
 
 namespace Aura.Core

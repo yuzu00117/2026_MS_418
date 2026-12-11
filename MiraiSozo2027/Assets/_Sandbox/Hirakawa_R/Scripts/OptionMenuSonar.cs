@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>メニューを開くときのソナーの波紋を描画する。発信点から時間差で3つの輪が広がる。</summary>
     [RequireComponent(typeof(CanvasRenderer))]

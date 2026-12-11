@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>機械的な開閉の途中、パネルが細い帯の間だけ中央を横切る光のライン。</summary>
     public sealed class OptionDeployLine

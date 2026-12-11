@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>オプションの共通色とキー設定一覧のレイアウト。</summary>
     public static class OptionMenuLayout

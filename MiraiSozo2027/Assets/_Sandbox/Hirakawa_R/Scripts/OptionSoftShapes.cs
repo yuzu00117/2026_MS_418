@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>柔らかいSF調の装飾で使う、角丸・円・ぼかし線の頂点を追加する。</summary>
     public static class OptionSoftShapes

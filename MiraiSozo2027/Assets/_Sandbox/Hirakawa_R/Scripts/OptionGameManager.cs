@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     public class OptionGameManager : MonoBehaviour
     {

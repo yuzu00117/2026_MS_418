@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>ボタンに柔らかいSF調の装飾を付け、選択・マウスオンに合わせてなめらかに点灯させる。</summary>
     [RequireComponent(typeof(Selectable))]
