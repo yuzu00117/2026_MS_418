@@ -242,6 +242,9 @@ MonoBehaviour:
   _plate: {fileID: 3690656175291946816}
   _sinkDepth: 0.05
   _speed: 0.5
+  _isGlowEnabled: 1
+  _glowRenderer: {fileID: 3346335320964906240}
+  _glowColor: {r: 1, g: 0.3, b: 0.2, a: 1}
 --- !u!1 &8633555629594106316
 GameObject:
   m_ObjectHideFlags: 0

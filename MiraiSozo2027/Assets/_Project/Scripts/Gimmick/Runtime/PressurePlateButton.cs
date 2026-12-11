@@ -7,6 +7,7 @@ namespace Aura.Gimmick
     /// ボタンの GameObject に付ける。起動すると「沈む深さ」だけ下がり、止まると元の高さに戻る
     /// この部品を外すか無効にすると、ボタンは元の高さのまま動かない（無効にしたときは元の高さに戻す）
     /// ボタンには Rigidbody を付けない（付けると、感圧板のトリガーがボタン自身を載った物として数えてしまう）
+    /// 「沈んだら光らせる」を ON にすると、沈んだ深さに合わせてボタンを光らせる（マテリアルの Emission を ON にしておく）
     [DisallowMultipleComponent]
     public sealed class PressurePlateButton : MonoBehaviour
     {
@@ -22,6 +23,22 @@ namespace Aura.Gimmick
         [Tooltip("1 秒あたりに動く距離（親から見た長さ）。戻るときも同じ速さ")]
         [SerializeField, Min(0.001f)] private float _speed = 0.5f;  ///< 1 秒あたりに動く距離
 
+        [InspectorLabel("沈んだら光らせる")]
+        [Tooltip("ON にすると、沈んだ深さに合わせてボタンを光らせる（沈み切ると「光の色」になる）。OFF なら光らせない")]
+        [SerializeField] private bool _isGlowEnabled = false;  ///< 沈んだら光らせるか
+
+        [InspectorLabel("光らせる見た目")]
+        [Tooltip("発光色を変える Renderer。空なら、この GameObject に付いたものを使う。マテリアルの Emission（トゥーンなら Use Emission）を ON にし、発光色は黒にしておく")]
+        [SerializeField] private Renderer _glowRenderer;  ///< 発光色を変える Renderer
+
+        [InspectorLabel("光の色")]
+        [Tooltip("沈み切ったときの発光の色。途中は沈んだ深さに合わせて明るくなる")]
+        [SerializeField, ColorUsage(false, true)] private Color _glowColor = new Color(1.0f, 0.3f, 0.2f);  ///< 沈み切ったときの発光の色
+
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< 発光色
+
+        private MaterialPropertyBlock _block;
+        private float _glowRatio = -1.0f;    ///< 今の光の割合（0〜1）。-1 はまだ塗っていない
         private Vector3 _restLocalPosition;  ///< 沈んでいないときの位置（親から見た位置）
         private bool _hasRestPosition;       ///< 沈んでいないときの位置を覚えたか
 
@@ -38,6 +55,10 @@ namespace Aura.Gimmick
                     _plate = transform.parent.GetComponentInChildren<PressurePlate>();
                 }
             }
+            if (_glowRenderer == null)
+            {
+                _glowRenderer = GetComponent<Renderer>();
+            }
             _restLocalPosition = transform.localPosition;
             _hasRestPosition = true;
         }
@@ -48,6 +69,7 @@ namespace Aura.Gimmick
             bool isPressed = _plate != null && _plate.isActiveAndEnabled && _plate.IsActive;
             Vector3 target = isPressed ? _restLocalPosition + Vector3.down * _sinkDepth : _restLocalPosition;
             transform.localPosition = Vector3.MoveTowards(transform.localPosition, target, _speed * Time.fixedDeltaTime);
+            UpdateGlow();
         }
 
         private void OnDisable()
@@ -57,6 +79,39 @@ namespace Aura.Gimmick
             {
                 transform.localPosition = _restLocalPosition;
             }
+            ClearGlow();
+        }
+
+        /// @brief 沈んだ深さに合わせて、ボタンの発光色を変える
+        private void UpdateGlow()
+        {
+            if (!_isGlowEnabled || _glowRenderer == null)
+            {
+                ClearGlow();
+                return;
+            }
+            float ratio = _sinkDepth > 0.0f ? Mathf.Clamp01(CurrentDepth / _sinkDepth) : (_plate != null && _plate.IsActive ? 1.0f : 0.0f);
+            if (Mathf.Approximately(ratio, _glowRatio))
+            {
+                return;
+            }
+            _glowRatio = ratio;
+            // MaterialPropertyBlock はフィールドの初期化では作れないので、使うときに作る
+            _block ??= new MaterialPropertyBlock();
+            _glowRenderer.GetPropertyBlock(_block);
+            _block.SetColor(EmissionColorId, _glowColor * ratio);
+            _glowRenderer.SetPropertyBlock(_block);
+        }
+
+        /// @brief 光らせた色を消し、マテリアルの色に戻す
+        private void ClearGlow()
+        {
+            if (_glowRatio < 0.0f || _glowRenderer == null)
+            {
+                return;
+            }
+            _glowRatio = -1.0f;
+            _glowRenderer.SetPropertyBlock(null);
         }
     }
 }

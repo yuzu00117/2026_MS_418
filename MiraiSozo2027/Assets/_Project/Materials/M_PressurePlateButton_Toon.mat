@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _EMISSION
   - _TOON_SPECULAR
   m_InvalidKeywords:
   - _USEGLOBALOUTLINE_ON
@@ -64,7 +65,7 @@ Material:
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _UseEmission: 0
+    - _UseEmission: 1
     - _UseGlobalOutline: 1
     - _UseGlobalStyle: 1
     - _UseNormalMap: 0
