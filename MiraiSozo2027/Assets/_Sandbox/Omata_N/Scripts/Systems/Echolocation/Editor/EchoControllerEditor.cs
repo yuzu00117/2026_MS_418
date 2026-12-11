@@ -102,14 +102,14 @@ namespace Aura.Echolocation.Editor
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("エフェクト", EditorStyles.boldLabel);
             DrawScanEffect(ScanEffectPath, "使用中に再生するエフェクト",
-                "エコーをONにすると、スキャン中心の子として生成して再生します。OFF後に波が消えきったら放出を止め、出ている粒子は寿命まで残ります。");
+                "エコーを使っている間、Prefabのループ1周期ごとに1回分を出し直します。出すたびにその時のスキャン中心の位置と向きを写します。OFF後に波が消えきったら出し直しを止め、出ているエフェクトは最後まで再生します。");
             DrawScanEffect(StartEffectPath, "開始した時のエフェクト",
                 "ADS中でない時にエコーをONにした時だけ、1回再生します（ループしないPrefabを使います）。上のループと同時に再生します。");
             DrawScanEffect(AdsScanEffectPath, "ADS中に再生するエフェクト",
                 "エコーを使っている間、ADS中はこちらに切り替えてループします。ADS中にONにしなくても、ADSを始めた時点で切り替わります。未設定ならADS中も上のエフェクトのままです。");
             DrawScanEffect(AdsStartEffectPath, "ADS中に開始した時のエフェクト",
                 "ADS中にエコーをONにした時だけ、1回再生します（ループしないPrefabを使います）。ADS中のループと同時に再生します。");
-            EditorGUILayout.HelpBox("大きさ・速さ・向きは生成したエフェクトだけを変え、元のPrefabは変えません。開き角はPrefabの形のままです。ADS中かどうかはプレイヤー側から EchoController.IsAiming で受け取ります。", MessageType.Info);
+            EditorGUILayout.HelpBox("どのエフェクトも出した瞬間の位置と向きでワールドに置き、「出してから追従する時間」が過ぎたらその場に固定します（0なら出した瞬間に固定）。大きさ・速さ・向きは出す時に決め、生成したエフェクトだけを変えます。元のPrefabは変えません。開き角はPrefabの形のままです。ADS中かどうかはプレイヤー側から EchoController.IsAiming で受け取ります。", MessageType.Info);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("対象と表示", EditorStyles.boldLabel);
@@ -156,6 +156,7 @@ namespace Aura.Echolocation.Editor
                 DrawField(path + "._isPitchFollowed", "上下の傾きも合わせる");
                 EditorGUI.indentLevel--;
             }
+            DrawField(path + "._followDuration", "出してから追従する時間（秒）");
             EditorGUI.indentLevel--;
             EditorGUILayout.HelpBox(help, MessageType.None);
         }
