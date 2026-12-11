@@ -274,7 +274,7 @@ AudioSource:
   m_Resource: {fileID: 8300000, guid: 8f92ee10016ddc543ac56959813dac6d, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0
-  m_Pitch: 1
+  m_Pitch: 1.1
   Loop: 1
   Mute: 0
   Spatialize: 0
@@ -372,7 +372,7 @@ AudioLowPassFilter:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.22692133
+      value: 0.038199183
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -408,7 +408,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.PlayerControl.RollingSound
   _maxSpeed: 8
-  _maxVolume: 1
+  _maxVolume: 0.5
   _fadeSpeed: 8
 --- !u!1 &5560471028929981594
 GameObject:
@@ -1287,7 +1287,7 @@ MonoBehaviour:
   _aimedColor: {r: 0.3019608, g: 0.85098046, b: 1, a: 1}
   _heldColor: {r: 0.30196083, g: 1, b: 0.5151025, a: 1}
   _nearbyRadius: 15
-  _showNearbyWhileHolding: 0
+  _canShowNearbyWhileHolding: 0
   _outlineRatio: 0.05
   _minOutlineWidth: 1.5
   _fillOpacity: 0.5
