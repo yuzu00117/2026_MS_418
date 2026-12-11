@@ -322,15 +322,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.EnemyAI.EnemyBallAttack
   _attackRange: 5
+  _postAttackStiffDuration: 2
   _chargeVfxPrefab: {fileID: 1483516128657777894, guid: 718b8a9a0c8a62249a1e96b4a316deb5, type: 3}
   _projectilePrefab: {fileID: 3364658729856023893, guid: 95cfaee0ff5a8eb49ab6266b25c612b6, type: 3}
   _muzzlePoint: {fileID: 3897030016046402456}
   _fallbackMuzzleOffset: {x: 0, y: 1.2, z: 0.8}
   _aimHeightOffset: 1
   _isAimingAtTarget: 1
-  _chargeDuration: 0.56
+  _chargeDuration: 0.84
   _postFireRecovery: 0.4
-  _cooldown: 2
+  _isChargeVfxSpeedSynced: 1
   _postFireChargeVfxLifetime: 1
   _projectileSpeed: 12
   _projectileLifetime: 2
