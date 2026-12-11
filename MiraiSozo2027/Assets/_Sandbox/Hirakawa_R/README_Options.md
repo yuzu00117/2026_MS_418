@@ -59,16 +59,16 @@ Prefab・Scene・Materialは命名規則に合わせて改名し、GUIDを保持
 
 ポーズ画面の5項目は同じ通常色を使い、開いた直後は「ゲームに戻る」を選択します。初期選択は `InGameOptionMenu.OpenMenu()` の `SelectControl("Resume")` で指定しています。
 
-ポーズメニューを開くと、`Menu Overlay` の `OptionMenuAnimation` がまず枠を機械的に展開します。中央から細い光のラインが横へ伸び、一瞬止まってから上下へ開きます。閉じるときは逆に上下が閉じて一本のラインになり、中央へ縮んで消えます（設定アセットの `Close Duration`、初期値 0.26 秒）。開閉の動きは `OptionPanelExpansion` にまとめています。広がりきった後、枠の上端中央より少し外側から下端まで青い波紋を広げます。枠が広がる時間は設定アセットの `Open Duration`（初期値 0.36 秒）で調整できます。枠内の項目（ボタン・文字・装飾）は波紋が通過した範囲だけが描画され、波紋の広がりと同時に見えていきます。この表示制御には `Resources/OptionMenuReveal.shader` を使い、演出中だけ各Graphicのマテリアルを差し替えます（標準マテリアルを使う要素のみが対象です）。演出中はパネルのマウス操作を止め、キーボード・ゲームパッドの初期選択は開いた直後から有効です。波紋は枠の内側だけに描画します（`Clip To Panel` で切り替え可）。波紋の時間は設定アセットの `Wave Duration`（初期値 0.45 秒）で調整できます。演出の途中でオプション画面へ移った場合や閉じた場合は、すぐに元の表示へ戻します。追加の演出は `On Opening` と `On Closing` に登録します。
+ポーズメニューを開くと、`Menu Overlay` の `OptionMenuAnimation` がまず枠を機械的に展開します。中央から細い光のラインが横へ伸び、一瞬止まってから上下へ開きます。閉じるときは逆に上下が閉じて一本のラインになり、中央へ縮んで消えます（設定アセットの `Close Duration`、初期値 0.26 秒）。開閉の動きは `OptionPanelExpansion` にまとめています。広がりきった後、枠の上端中央より少し外側から下端まで青い波紋を広げます。枠が広がる時間は設定アセットの `Open Duration`（初期値 0.36 秒）で調整できます。枠内の項目（ボタン・文字・装飾）は波紋が通過した範囲だけが描画され、波紋の広がりと同時に見えていきます。この表示制御には `Assets/_Project/Shaders/OptionMenuReveal.shader` を使い（`OptionMenuAnimation` の **Reveal Shader** に指定。未指定なら項目を最初から表示します）、演出中だけ各Graphicのマテリアルを差し替えます（標準マテリアルを使う要素のみが対象です）。演出中はパネルのマウス操作を止め、キーボード・ゲームパッドの初期選択は開いた直後から有効です。波紋は枠の内側だけに描画します（`Clip To Panel` で切り替え可）。波紋の時間は設定アセットの `Wave Duration`（初期値 0.45 秒）で調整できます。演出の途中でオプション画面へ移った場合や閉じた場合は、すぐに元の表示へ戻します。追加の演出は `On Opening` と `On Closing` に登録します。
 
 見た目は `#00BFFF` と `#E0FFFF` を基調にした柔らかいSF調で、Prefabを変更せずに実行時に適用しています（`OptionSoftStyle`）。パネルとボタン、キー設定の枠は角を丸くします。角丸は、スプライトが未設定かUnity標準のものだけに適用し、独自の画像を指定した場合はそのまま使います。ポーズ画面とオプション画面には `Soft Frame`（細い黒枠・外側の淡い光・白い縁取り・内側の細い線）を、ポーズ画面のボタンには `OptionSoftButton`（周囲の光・左端の表示灯・下線・右端の点。選択やマウスオンでなめらかに点灯）を付けます。角の半径は `OptionSoftStyle`、形と寸法は `OptionSoftFrame`・`OptionSoftButtonGraphic` の定数で調整できます。
 
 ### 見た目と演出の設定（Inspector）
 
-色・枠・ボタン装飾・開閉アニメーション・波紋・背景の波紋・説明ウィンドウの設定は、`Resources/OptionMenuTheme.asset` にまとめています。アセットを選択してInspectorで変更してください。Play中に変更すると、その場で見た目に反映されます（角の丸みのみ次のPlayから）。
-アセットは自動で読み込むため、Prefabや他のSceneでの割り当ては不要です。別の設定を使いたい場合は、`Create > MiraiSozo > Option Menu Theme` で作成し、`Menu Overlay` の `OptionMenuAnimation` の **Theme** に指定します。テーマはCanvasを接続したときに切り替わり、Themeが未指定のSceneでは前のSceneのテーマを引き継がず `Resources/OptionMenuTheme` に戻ります。開閉と波紋の時間もこのアセットで設定します（以前 `OptionMenuAnimation` にあった時間の項目は使いません）。
+色・枠・ボタン装飾・開閉アニメーション・波紋・背景の波紋・説明ウィンドウの設定は、`Assets/_Project/ScriptableObjects/OptionMenuTheme.asset` にまとめています。アセットを選択してInspectorで変更してください。Play中に変更すると、その場で見た目に反映されます（角の丸みのみ次のPlayから）。
+このアセットは `PF_InGameOptions` と `PF_OptionsCanvas` の `Menu Overlay` にある `OptionMenuAnimation` の **Theme** に指定しています（名前で自動読み込みはしません）。別の設定を使いたい場合は、`Create > Aura > UI > Option Menu Theme` で作成し、**Theme** に指定します。テーマはCanvasを接続したときに切り替わり、Themeが未指定のSceneでは前のSceneのテーマを引き継がず、コードに書いた初期値で動きます（効果音は鳴りません）。開閉と波紋の時間もこのアセットで設定します（以前 `OptionMenuAnimation` にあった時間の項目は使いません）。
 
-効果音は設定アセットの「効果音」で指定します（初期設定：タブ切り替えは `Audio/カーソル移動6`、メニュー・オプション画面・確認画面の開閉と画面の切り替えは `Audio/ビープ音1`）。説明ウィンドウが現れたときは、同じ音を小さく鳴らします（`Description Sound Volume`、初期値 0.35）。再生の遅れを防ぐため、音は最初に読み込んでおき、先頭の無音を切り取ってから鳴らします。音量はオプションのSE音量に従い、メニューを閉じた後も鳴り終わるよう `InGameOptionMenu` のオブジェクトの下で鳴らします（`OptionMenuSound`）。
+効果音は設定アセットの「効果音」で指定します（初期設定：タブ切り替えは `Assets/_Project/Audio/UI/カーソル移動6`、メニュー・オプション画面・確認画面の開閉と画面の切り替えは `Assets/_Project/Audio/UI/ビープ音1`）。説明ウィンドウが現れたときは、同じ音を小さく鳴らします（`Description Sound Volume`、初期値 0.35）。再生の遅れを防ぐため、音は最初に読み込んでおき、先頭の無音を切り取ってから鳴らします。音量はオプションのSE音量に従い、メニューを閉じた後も鳴り終わるよう `InGameOptionMenu` のオブジェクトの下で鳴らします（`OptionMenuSound`）。
 
 マウスとキー操作は自動で切り替わります（`OptionInputMode`）。マウスを動かすとキー操作の選択表示が消え、キーやゲームパッドのボタンを押すとマウスオンの表示が消えて、表示中の画面の一番上の項目から選択が始まります。キー設定の入力待ち中は切り替えません。
 
