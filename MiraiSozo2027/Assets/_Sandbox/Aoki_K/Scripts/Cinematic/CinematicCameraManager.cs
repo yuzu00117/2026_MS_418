@@ -23,6 +23,7 @@ namespace Aura.Cinematic
         private const int AnchorCameraPriority = 50;
         private const int ActiveShotPriority = 1000;
         private const int InactiveShotPriority = 0;
+        private const int AnchorLiveMaxWaitFrames = 3;
         private const float SkipGraceDuration = 0.25f;
         private const float DefaultReturnBlendDuration = 0.4f;
 
@@ -81,6 +82,8 @@ namespace Aura.Cinematic
 
         private bool _isPlaying;
         private bool _isSkipRequested;
+        private bool _isAnchorActivated;
+        private bool _isListeningAnchorActivation;
         private bool _isPlayerInputLocked;
         private bool _isPlayerActionsEnabledBeforeLock;
         private bool _isPauseBlocked;
@@ -348,8 +351,8 @@ namespace Aura.Cinematic
             BeginCinematicControl(request);
             request.Sequence?.OnSequenceStarted?.Invoke();
 
-            // 1フレームだけ AnchorCamera を Live 状態に確定させ、現在のプレイヤー視点からガクつきなくブレンド開始させる
-            yield return null;
+            // AnchorCamera が実際に Live 状態へ確定するまで待機し、現在のプレイヤー視点から確実にブレンド開始させる
+            yield return WaitUntilAnchorCameraLiveRoutine();
 
             if (request.TimelineDirector != null)
             {
@@ -391,6 +394,8 @@ namespace Aura.Cinematic
                 {
                     SetCameraPriority(_activeShotCamera, InactiveShotPriority);
                 }
+
+                ResetSplineDollyPositionIfNeeded(targetCam);
 
                 if (!targetCam.gameObject.activeSelf)
                 {
@@ -482,6 +487,58 @@ namespace Aura.Cinematic
             }
         }
 
+        private IEnumerator WaitUntilAnchorCameraLiveRoutine()
+        {
+            // WaveEmitter.LateUpdate() 等から発火された場合、最初の yield return null は
+            // CinemachineBrain.LateUpdate() より前の次フレーム Update で再開することがある。
+            // また ActiveVirtualCamera は前回再生の値が残留するため、
+            // CameraActivatedEvent で今回の Brain 更新による AnchorCamera 確定を検知する。
+            for (int i = 0; i < AnchorLiveMaxWaitFrames; i++)
+            {
+                if (_isAnchorActivated)
+                {
+                    break;
+                }
+
+                yield return null;
+
+                if (_cinemachineBrain == null || _gameplayAnchorCamera == null)
+                {
+                    break;
+                }
+            }
+
+            StopListeningAnchorActivation();
+        }
+
+        private void BeginListeningAnchorActivation()
+        {
+            _isAnchorActivated = false;
+            if (!_isListeningAnchorActivation)
+            {
+                CinemachineCore.CameraActivatedEvent.AddListener(HandleCameraActivated);
+                _isListeningAnchorActivation = true;
+            }
+        }
+
+        private void StopListeningAnchorActivation()
+        {
+            if (_isListeningAnchorActivation)
+            {
+                CinemachineCore.CameraActivatedEvent.RemoveListener(HandleCameraActivated);
+                _isListeningAnchorActivation = false;
+            }
+        }
+
+        private void HandleCameraActivated(ICinemachineCamera.ActivationEventParams evt)
+        {
+            if (ReferenceEquals(evt.Origin, _cinemachineBrain)
+                && ReferenceEquals(evt.IncomingCamera, _gameplayAnchorCamera))
+            {
+                _isAnchorActivated = true;
+            }
+        }
+
         private IEnumerator WaitSecondsOrSkip(float duration)
         {
             float elapsed = 0f;
@@ -534,16 +591,21 @@ namespace Aura.Cinematic
             _gameplayAnchorCamera.transform.SetPositionAndRotation(_mainCamera.transform.position, _mainCamera.transform.rotation);
             _gameplayAnchorCamera.Lens.FieldOfView = _mainCamera.fieldOfView;
             _gameplayAnchorCamera.Priority = new PrioritySettings { Enabled = true, Value = AnchorCameraPriority };
+            _gameplayAnchorCamera.PreviousStateIsValid = false;
             _gameplayAnchorCamera.gameObject.SetActive(true);
 
             _originalBrainBlend = _cinemachineBrain.DefaultBlend;
             _cinemachineBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
+            BeginListeningAnchorActivation();
             _cinemachineBrain.enabled = true;
+            _cinemachineBrain.ResetState();
             _gameplayAnchorCamera.Prioritize();
         }
 
         private void EndCinematicControl(bool canExecutePendingClear = true)
         {
+            StopListeningAnchorActivation();
+
             // 1. CinemachineBrain を即座に無効化し、CameraBehavior へ速やかに復帰
             if (_cinemachineBrain != null)
             {
@@ -689,6 +751,17 @@ namespace Aura.Cinematic
                 }
             }
             _savedCameraStates.Clear();
+        }
+
+        private static void ResetSplineDollyPositionIfNeeded(CinemachineCamera targetCam)
+        {
+            if (targetCam == null) return;
+            if (targetCam.TryGetComponent(out CinemachineSplineDolly splineDolly))
+            {
+                // 待機中や前回再生で進んだ位置が残らないよう、ショット開始時に始点へ戻す
+                splineDolly.CameraPosition = 0f;
+                targetCam.PreviousStateIsValid = false;
+            }
         }
 
         private static void SetCameraPriority(CinemachineCamera cam, int priority)
