@@ -3669,6 +3669,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &-3965037649351716783
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3209692221015281852}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3253624460273316111
 GameObject:
   m_ObjectHideFlags: 0
@@ -4763,6 +4775,43 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &810018202611180001
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3994170656003694842}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &810018202611180002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3994170656003694842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1a3999862443edbafa44012f8fbda5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiraiSozo.Options.OptionMenuAnimation
+  _theme: {fileID: 11400000, guid: 3bd4b3c6804ef074da4f47fdb2396ae8, type: 2}
+  _revealShader: {fileID: 4800000, guid: f209caddf33735e4cb8833f28dbe0b09, type: 3}
+  _clipToPanel: 1
+  _hasClosingAnimation: 0
+  _onOpening:
+    m_PersistentCalls:
+      m_Calls: []
+  _onClosing:
+    m_PersistentCalls:
+      m_Calls: []
+  _onOptionsOpening:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &4017572236629503188
 GameObject:
   m_ObjectHideFlags: 0
@@ -5659,7 +5708,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -370.666667}
+  m_AnchoredPosition: {x: 40, y: -370.66666}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4955094278380451196
@@ -6396,6 +6445,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &-1791788301294616679
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5422602824567817949}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5536671335919797407
 GameObject:
   m_ObjectHideFlags: 0
@@ -6470,7 +6531,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -114.666667}
+  m_AnchoredPosition: {x: 40, y: -114.666664}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6528295975243281503
@@ -6666,7 +6727,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -29.333333}
+  m_AnchoredPosition: {x: 40, y: -29.333332}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7038726112470227434
@@ -7368,7 +7429,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -285.333333}
+  m_AnchoredPosition: {x: 40, y: -285.33334}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7735714241094848112
@@ -11189,58 +11250,3 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!225 &810018202611180001
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3994170656003694842}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!114 &810018202611180002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3994170656003694842}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1a3999862443edbafa44012f8fbda5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::MiraiSozo.Options.OptionMenuAnimation
-  _hasClosingAnimation: 0
-  _onOpening:
-    m_PersistentCalls:
-      m_Calls: []
-  _onClosing:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!225 &-1791788301294616679
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5422602824567817949}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!225 &-3965037649351716783
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3209692221015281852}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0

@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e1a9d5b2f4e8a9d6c1b0a3f5e7d21, type: 3}
+  m_Name: OptionMenuTheme
+  m_EditorClassIdentifier: 
+  <Accent>k__BackingField: {r: 0, g: 0.7490196, b: 1, a: 1}
+  <Light>k__BackingField: {r: 0.8784314, g: 1, b: 1, a: 1}
+  <Surface>k__BackingField: {r: 0.8784314, g: 1, b: 1, a: 0.6509804}
+  <Text>k__BackingField: {r: 0.050980393, g: 0.09019608, b: 0.13725491, a: 1}
+  <PanelRadius>k__BackingField: 22
+  <ButtonRadius>k__BackingField: 14
+  <SlotRadius>k__BackingField: 10
+  <OutlineColor>k__BackingField: {r: 0, g: 0, b: 0, a: 0.85}
+  <OutlineWidth>k__BackingField: 1.5
+  <HaloColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.28}
+  <HaloWidth>k__BackingField: 16
+  <RimColor>k__BackingField: {r: 1, g: 1, b: 1, a: 0.75}
+  <RimWidth>k__BackingField: 2
+  <InnerLineColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.3}
+  <InnerLineOffset>k__BackingField: 7
+  <InnerLineWidth>k__BackingField: 1
+  <ButtonGlowColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.4}
+  <IndicatorColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.45}
+  <IndicatorActiveColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 1}
+  <UnderlineColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.25}
+  <UnderlineActiveColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.8}
+  <DotColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.35}
+  <DotActiveColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 1}
+  <HighlightDuration>k__BackingField: 0.14
+  <OpenDuration>k__BackingField: 0.36
+  <CloseDuration>k__BackingField: 0.26
+  <WidthShare>k__BackingField: 0.4
+  <HoldShare>k__BackingField: 0.1
+  <StartWidth>k__BackingField: 0.02
+  <LineThickness>k__BackingField: 6
+  <Overshoot>k__BackingField: 1.4
+  <DeployLineColor>k__BackingField: {r: 0, g: 0.7490196, b: 1, a: 1}
+  <DeployLineThickness>k__BackingField: 3
+  <CollapseShare>k__BackingField: 0.4
+  <WaveDuration>k__BackingField: 0.45
+  <WaveTailColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.38}
+  <WaveCrestColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.95}
+  <WaveCoreColor>k__BackingField: {r: 0.88, g: 1, b: 1, a: 0.9}
+  <ScannedColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.07}
+  <RingCount>k__BackingField: 3
+  <RingDelay>k__BackingField: 0.17
+  <RingFalloff>k__BackingField: 0.5
+  <TailLength>k__BackingField: 64
+  <CrestWidth>k__BackingField: 3
+  <FrontFeather>k__BackingField: 5
+  <RevealSoftness>k__BackingField: 16
+  <OriginOffset>k__BackingField: 36
+  <AmbientEnabled>k__BackingField: 1
+  <AmbientInterval>k__BackingField: 3
+  <AmbientDuration>k__BackingField: 1.6
+  <AmbientIntensity>k__BackingField: 0.22
+  <TabSwitchSound>k__BackingField: {fileID: 8300000, guid: e761f83cfa1162f43840fc91382865ea, type: 3}
+  <WindowSound>k__BackingField: {fileID: 8300000, guid: eb928f3ea20164246acea460686a8901, type: 3}
+  <SoundVolume>k__BackingField: 0.2
+  <DescriptionSoundVolume>k__BackingField: 0.35
+  <DescriptionWidth>k__BackingField: 340
+  <DescriptionMinimumHeight>k__BackingField: 400
+  <DescriptionGap>k__BackingField: 28
+  <DescriptionTitleSize>k__BackingField: 28
+  <DescriptionBodySize>k__BackingField: 19
+  <DescriptionBodyColor>k__BackingField: {r: 0.050980393, g: 0.09019608, b: 0.13725491, a: 0.85}
+  <DescriptionDividerColor>k__BackingField: {r: 0, g: 0.75, b: 1, a: 0.5}

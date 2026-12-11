@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
-namespace MiraiSozo.Options.Editor
+namespace Aura.UI.Options.Editor
 {
     public static class OptionSceneSetup
     {
