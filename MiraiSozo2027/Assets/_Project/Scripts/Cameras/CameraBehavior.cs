@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 using MiraiSozo.Options;
 using Aura.Core;
 using Aura.Entities;
@@ -11,21 +10,6 @@ namespace Aura.Cameras
 {
     public class CameraBehavior : MonoBehaviour
     {
-        private struct PlayerRendererData
-        {
-            public Renderer Renderer;
-            public Material[] OriginalSharedMaterials;
-        }
-
-        private struct PlayerMaterialData
-        {
-            public Material Material;
-            public Color OriginalColor;
-            public bool HasBaseColor;
-            public bool HasColor;
-            public int OriginalRenderQueue;
-        }
-
         private InputSystem_Actions _actions => GameManager.Actions;
         private float _yaw;
         private float _pitch;
@@ -115,26 +99,17 @@ namespace Aura.Cameras
 
         // 内部キャッシュ・状態管理用変数
         private readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
-        private readonly List<PlayerRendererData> _playerRenderers = new List<PlayerRendererData>();
-        private readonly List<PlayerMaterialData> _playerMaterials = new List<PlayerMaterialData>();
+        private readonly List<Renderer> _playerRenderers = new List<Renderer>();
 
         private Transform _cachedTarget;
         private Phononkinesis _playerPhononkinesis;
+        private MaterialPropertyBlock _fadePropertyBlock;
         private float _currentOffsetDistance;
         private float _currentPlayerAlpha = -1f;
-        private bool _isMaterialTransparent;
+        private bool _isFadeApplied;
 
-        // シェーダープロパティIDキャッシュ
-        private static readonly int PropBaseColor = Shader.PropertyToID("_BaseColor");
-        private static readonly int PropColor = Shader.PropertyToID("_Color");
-        private static readonly int PropSurface = Shader.PropertyToID("_Surface");
-        private static readonly int PropBlend = Shader.PropertyToID("_Blend");
-        private static readonly int PropSrcBlend = Shader.PropertyToID("_SrcBlend");
-        private static readonly int PropDstBlend = Shader.PropertyToID("_DstBlend");
-        private static readonly int PropSrcBlendAlpha = Shader.PropertyToID("_SrcBlendAlpha");
-        private static readonly int PropDstBlendAlpha = Shader.PropertyToID("_DstBlendAlpha");
-        private static readonly int PropZWrite = Shader.PropertyToID("_ZWrite");
-        private static readonly int PropBlendModePreserveSpecular = Shader.PropertyToID("_BlendModePreserveSpecular");
+        // シェーダープロパティIDキャッシュ（MS/Toon のディザ透過率）
+        private static readonly int PropFadeAlpha = Shader.PropertyToID("_FadeAlpha");
 
         public float SensitivityX => _sensitivityX;
         public float SensitivityY => _sensitivityY;
@@ -194,6 +169,7 @@ namespace Aura.Cameras
             {
                 _defaultFov = _camera.fieldOfView;
             }
+            _fadePropertyBlock = new MaterialPropertyBlock();
             _currentOffsetDistance = Mathf.Sqrt(_distance * _distance + _sideOffset * _sideOffset);
         }
 
@@ -209,7 +185,7 @@ namespace Aura.Cameras
 
         private void OnDestroy()
         {
-            CleanupMaterialInstances();
+            ResetPlayerTransparency();
         }
 
         private void HandlePlayerSpawned(Player player)
@@ -580,75 +556,42 @@ namespace Aura.Cameras
         }
 
         /// <summary>
-        /// 追従ターゲットを設定し、透過制御用のRenderer・Materialをキャッシュする
+        /// 追従ターゲットを設定し、ディザ透過制御用のRendererをキャッシュする
         /// </summary>
         private void InitializeTarget(Transform newTarget)
         {
-            // すでに同じターゲットで初期化済みの場合は二重初期化（マテリアルの破棄）を防ぐ
+            // すでに同じターゲットで初期化済みの場合は再初期化を防ぐ
             if (_cachedTarget == newTarget && _playerRenderers.Count > 0)
             {
                 _target = newTarget;
                 return;
             }
 
-            CleanupMaterialInstances();
+            ResetPlayerTransparency();
 
             _target = newTarget;
             _cachedTarget = newTarget;
             _currentOffsetDistance = Mathf.Sqrt(_distance * _distance + _sideOffset * _sideOffset);
             _currentPlayerAlpha = -1f;
-            _isMaterialTransparent = false;
+            _isFadeApplied = false;
 
             if (_target == null) return;
 
             _playerPhononkinesis = _target.GetComponent<Phononkinesis>();
 
             Renderer[] renderers = _target.GetComponentsInChildren<Renderer>(true);
-            foreach (Renderer rend in renderers)
+            for (int i = 0; i < renderers.Length; i++)
             {
+                Renderer rend = renderers[i];
                 // LineRenderer（フォノンキネシスの光線）やパーティクル等は除外し、メッシュのみ対象とする
                 if (!(rend is SkinnedMeshRenderer) && !(rend is MeshRenderer)) continue;
 
-                // インスタンス化前の元の共有マテリアル配列を保持しておく
-                Material[] originalShared = rend.sharedMaterials;
-                _playerRenderers.Add(new PlayerRendererData
-                {
-                    Renderer = rend,
-                    OriginalSharedMaterials = originalShared
-                });
-
-                Material[] materials = rend.materials;
-                foreach (Material mat in materials)
-                {
-                    if (mat == null) continue;
-
-                    bool hasBaseColor = mat.HasProperty(PropBaseColor);
-                    bool hasColor = mat.HasProperty(PropColor);
-                    Color originalColor = Color.white;
-
-                    if (hasBaseColor)
-                    {
-                        originalColor = mat.GetColor(PropBaseColor);
-                    }
-                    else if (hasColor)
-                    {
-                        originalColor = mat.GetColor(PropColor);
-                    }
-
-                    _playerMaterials.Add(new PlayerMaterialData
-                    {
-                        Material = mat,
-                        OriginalColor = originalColor,
-                        HasBaseColor = hasBaseColor,
-                        HasColor = hasColor,
-                        OriginalRenderQueue = mat.renderQueue
-                    });
-                }
+                _playerRenderers.Add(rend);
             }
         }
 
         /// <summary>
-        /// カメラと注視点の距離に応じてプレイヤーモデルの透過率および表示状態を切り替える
+        /// カメラと注視点の距離に応じてプレイヤーモデルのディザ透過率および表示状態を切り替える
         /// </summary>
         private void UpdatePlayerTransparency(float cameraDistance)
         {
@@ -665,7 +608,7 @@ namespace Aura.Cameras
             {
                 for (int i = 0; i < _playerRenderers.Count; i++)
                 {
-                    Renderer rend = _playerRenderers[i].Renderer;
+                    Renderer rend = _playerRenderers[i];
                     if (rend != null)
                     {
                         rend.enabled = false;
@@ -677,168 +620,59 @@ namespace Aura.Cameras
             // 表示を有効化
             for (int i = 0; i < _playerRenderers.Count; i++)
             {
-                Renderer rend = _playerRenderers[i].Renderer;
+                Renderer rend = _playerRenderers[i];
                 if (rend != null && !rend.enabled)
                 {
                     rend.enabled = true;
                 }
             }
 
-            // 通常距離（不透明）に戻った場合
+            // 通常距離に戻った場合は PropertyBlock を解除して共有マテリアル＋SRP Batcher 状態へ戻す
             if (targetAlpha >= OpaqueAlphaThreshold)
             {
-                if (_isMaterialTransparent)
+                if (_isFadeApplied)
                 {
-                    for (int i = 0; i < _playerMaterials.Count; i++)
+                    for (int i = 0; i < _playerRenderers.Count; i++)
                     {
-                        PlayerMaterialData data = _playerMaterials[i];
-                        if (data.Material == null) continue;
-
-                        SetMaterialOpaque(data);
-                        ApplyMaterialAlpha(data, 1.0f);
+                        Renderer rend = _playerRenderers[i];
+                        if (rend != null)
+                        {
+                            rend.SetPropertyBlock(null);
+                        }
                     }
-                    _isMaterialTransparent = false;
+                    _isFadeApplied = false;
                 }
                 return;
             }
 
-            // 半透明フェード領域に入った場合
-            if (!_isMaterialTransparent)
-            {
-                for (int i = 0; i < _playerMaterials.Count; i++)
-                {
-                    PlayerMaterialData data = _playerMaterials[i];
-                    if (data.Material == null) continue;
-
-                    SetMaterialTransparent(data);
-                }
-                _isMaterialTransparent = true;
-            }
-
-            for (int i = 0; i < _playerMaterials.Count; i++)
-            {
-                PlayerMaterialData data = _playerMaterials[i];
-                if (data.Material == null) continue;
-
-                ApplyMaterialAlpha(data, targetAlpha);
-            }
-        }
-
-        private static void ApplyMaterialAlpha(PlayerMaterialData data, float alphaMultiplier)
-        {
-            Color color = data.OriginalColor;
-            color.a = data.OriginalColor.a * alphaMultiplier;
-
-            if (data.HasBaseColor)
-            {
-                data.Material.SetColor(PropBaseColor, color);
-            }
-            if (data.HasColor)
-            {
-                data.Material.SetColor(PropColor, color);
-            }
-        }
-
-        private static void SetMaterialTransparent(PlayerMaterialData data)
-        {
-            Material mat = data.Material;
-            if (mat.HasProperty(PropSurface))
-            {
-                mat.SetFloat(PropSurface, 1.0f);
-            }
-            if (mat.HasProperty(PropBlend))
-            {
-                mat.SetFloat(PropBlend, 0.0f);
-            }
-            if (mat.HasProperty(PropBlendModePreserveSpecular))
-            {
-                mat.SetFloat(PropBlendModePreserveSpecular, 0.0f);
-            }
-            if (mat.HasProperty(PropSrcBlend))
-            {
-                mat.SetInt(PropSrcBlend, (int)BlendMode.SrcAlpha);
-            }
-            if (mat.HasProperty(PropDstBlend))
-            {
-                mat.SetInt(PropDstBlend, (int)BlendMode.OneMinusSrcAlpha);
-            }
-            if (mat.HasProperty(PropSrcBlendAlpha))
-            {
-                mat.SetInt(PropSrcBlendAlpha, (int)BlendMode.One);
-            }
-            if (mat.HasProperty(PropDstBlendAlpha))
-            {
-                mat.SetInt(PropDstBlendAlpha, (int)BlendMode.OneMinusSrcAlpha);
-            }
-            if (mat.HasProperty(PropZWrite))
-            {
-                mat.SetInt(PropZWrite, 0);
-            }
-
-            mat.SetOverrideTag("RenderType", "Transparent");
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            mat.SetShaderPassEnabled("DepthOnly", false);
-            mat.renderQueue = (int)RenderQueue.Transparent;
-        }
-
-        private static void SetMaterialOpaque(PlayerMaterialData data)
-        {
-            Material mat = data.Material;
-            if (mat.HasProperty(PropSurface))
-            {
-                mat.SetFloat(PropSurface, 0.0f);
-            }
-            if (mat.HasProperty(PropSrcBlend))
-            {
-                mat.SetInt(PropSrcBlend, (int)BlendMode.One);
-            }
-            if (mat.HasProperty(PropDstBlend))
-            {
-                mat.SetInt(PropDstBlend, (int)BlendMode.Zero);
-            }
-            if (mat.HasProperty(PropSrcBlendAlpha))
-            {
-                mat.SetInt(PropSrcBlendAlpha, (int)BlendMode.One);
-            }
-            if (mat.HasProperty(PropDstBlendAlpha))
-            {
-                mat.SetInt(PropDstBlendAlpha, (int)BlendMode.Zero);
-            }
-            if (mat.HasProperty(PropZWrite))
-            {
-                mat.SetInt(PropZWrite, 1);
-            }
-
-            mat.SetOverrideTag("RenderType", "Opaque");
-            mat.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            mat.SetShaderPassEnabled("DepthOnly", true);
-            mat.renderQueue = data.OriginalRenderQueue;
-        }
-
-        private void CleanupMaterialInstances()
-        {
-            // ランタイム用マテリアルを破棄する前に、Rendererへ元の共有マテリアルを戻してMissingを防ぐ
+            // フェード領域ではマテリアル本体を書き換えず、MaterialPropertyBlock でディザ透過率のみ適用する
+            _fadePropertyBlock.SetFloat(PropFadeAlpha, targetAlpha);
             for (int i = 0; i < _playerRenderers.Count; i++)
             {
-                PlayerRendererData rendererData = _playerRenderers[i];
-                if (rendererData.Renderer != null && rendererData.OriginalSharedMaterials != null)
+                Renderer rend = _playerRenderers[i];
+                if (rend != null)
                 {
-                    rendererData.Renderer.sharedMaterials = rendererData.OriginalSharedMaterials;
-                    rendererData.Renderer.enabled = true;
+                    rend.SetPropertyBlock(_fadePropertyBlock);
+                }
+            }
+            _isFadeApplied = true;
+        }
+
+        private void ResetPlayerTransparency()
+        {
+            for (int i = 0; i < _playerRenderers.Count; i++)
+            {
+                Renderer rend = _playerRenderers[i];
+                if (rend != null)
+                {
+                    rend.SetPropertyBlock(null);
+                    rend.enabled = true;
                 }
             }
 
-            for (int i = 0; i < _playerMaterials.Count; i++)
-            {
-                if (_playerMaterials[i].Material != null)
-                {
-                    Destroy(_playerMaterials[i].Material);
-                }
-            }
-            _playerMaterials.Clear();
             _playerRenderers.Clear();
+            _isFadeApplied = false;
+            _currentPlayerAlpha = -1f;
         }
     }
 }
