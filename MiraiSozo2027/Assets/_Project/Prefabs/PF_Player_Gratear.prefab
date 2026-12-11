@@ -456,7 +456,7 @@ MonoBehaviour:
       m_Bits: 4294967291
     _duration: 0.75
     _scanMode: 0
-    _pulseInterval: 2
+    _pulseInterval: 1.5
     _pulseHoldDuration: 3
     _followWaveInterval: 0
     _lightSustain:
@@ -765,6 +765,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _startEffect:
     _prefab: {fileID: 5129105525540286476, guid: 7ac4dcc87e776e0449edfa5418965b05, type: 3}
     _isScaledToRadius: 0
@@ -773,6 +774,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _adsScanEffect:
     _prefab: {fileID: 5129105525540286476, guid: 45d9119d54cc306439a8c616eb8cfc8c, type: 3}
     _isScaledToRadius: 0
@@ -781,6 +783,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _adsStartEffect:
     _prefab: {fileID: 5129105525540286476, guid: b4581f3679f8e314cb32822524d5c17e, type: 3}
     _isScaledToRadius: 0
@@ -789,6 +792,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _isGizmoVisible: 1
   _onStateChanged:
     m_PersistentCalls:
@@ -1101,7 +1105,7 @@ MonoBehaviour:
   _aimedColor: {r: 0.3019608, g: 0.85098046, b: 1, a: 1}
   _heldColor: {r: 0.30196083, g: 1, b: 0.5151025, a: 1}
   _nearbyRadius: 15
-  _showNearbyWhileHolding: 0
+  _canShowNearbyWhileHolding: 0
   _outlineRatio: 0.05
   _minOutlineWidth: 1.5
   _fillOpacity: 0.5

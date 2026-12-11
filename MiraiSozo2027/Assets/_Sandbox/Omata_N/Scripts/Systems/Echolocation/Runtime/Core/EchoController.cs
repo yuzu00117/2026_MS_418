@@ -208,7 +208,7 @@ namespace Aura.Echolocation
         void OnDestroy()
         {
             RangeDisplay.ReleaseMesh();
-            // スキャン中心が別の階層にある場合も残らないよう、生成したエフェクトを破棄する。
+            // エフェクトはワールドに置いているため、残らないよう破棄する。
             ScanEffect.Release();
             StartEffect.Release();
             AdsScanEffect.Release();
@@ -444,15 +444,7 @@ namespace Aura.Echolocation
                 _items.Clear();
                 if (_targetCamera)
                     _registry.Collect(_frames, _settings.TargetLayers, _excludedRoot ? _excludedRoot : transform, _targetCamera, _tags, _items);
-                NotifyUsage();
-                // 再生を始めたフレームから設定に合わせるため、使用状態を反映した後に行う。
-                Transform origin = _originTransform ? _originTransform : transform;
-                // エフェクトもエコーの発射向き（ADS中は照準の先）に合わせる。
-                Vector3 up = (_directionTransform ? _directionTransform : origin).up;
-                ScanEffect.Apply(CurrentRadius, _settings.Duration, CurrentForward, up);
-                StartEffect.Apply(CurrentRadius, _settings.Duration, CurrentForward, up);
-                AdsScanEffect.Apply(CurrentRadius, _settings.Duration, CurrentForward, up);
-                AdsStartEffect.Apply(CurrentRadius, _settings.Duration, CurrentForward, up);
+                NotifyUsage(delta);
             }
         }
 
@@ -564,11 +556,15 @@ namespace Aura.Echolocation
         }
 
         // ONにした時だけ、ADS中かどうかで分けて1回出す。設定の変更で広がりをやり直す時は出さない。
+        // 出した瞬間の位置とエコーの発射向き（ADS中は照準の先）で置き、その後は追従しない。
         void PlayStartEffect()
         {
-            Transform origin = _originTransform ? _originTransform : transform;
-            (IsAiming ? AdsStartEffect : StartEffect).PlayOnce(origin);
+            Transform origin = EffectOrigin;
+            (IsAiming ? AdsStartEffect : StartEffect).PlayOnce(origin, CurrentRadius, _settings.Duration, CurrentForward, GetEffectUp(origin));
         }
+
+        Transform EffectOrigin => _originTransform ? _originTransform : transform;
+        Vector3 GetEffectUp(Transform origin) => (_directionTransform ? _directionTransform : origin).up;
 
         // 帯状の波は手前から自然に消えるため、「手前から順番」では伝播を最後まで続ける。
         void StopOnce()
@@ -691,11 +687,12 @@ namespace Aura.Echolocation
             FollowWaveRadius = front < radius + RangeDisplay.WaveWidth ? front : -1;
         }
 
-        void NotifyUsage()
+        // effectDeltaはループのエフェクトを出し直す周期を進める時間（秒）。
+        void NotifyUsage(float effectDelta = 0)
         {
             bool isInUse = IsEchoInUse;
             // ADSは使用中でも切り替わるため、エフェクトは毎フレーム反映する。
-            UpdateLoopEffects(isInUse);
+            UpdateLoopEffects(isInUse, effectDelta);
             if (isInUse == _isPreviousEchoInUse)
                 return;
             _isPreviousEchoInUse = isInUse;
@@ -703,12 +700,19 @@ namespace Aura.Echolocation
         }
 
         // 使用中はADS中ならADS用、それ以外は通常のループを再生する。ADS用が未設定なら通常のまま。
-        void UpdateLoopEffects(bool isInUse)
+        // ループは1周期ごとに、その時の位置とエコーの発射向き（ADS中は照準の先）で出し直す。
+        void UpdateLoopEffects(bool isInUse, float delta)
         {
-            Transform origin = _originTransform ? _originTransform : transform;
+            Transform origin = EffectOrigin;
+            Vector3 up = GetEffectUp(origin);
             bool isAdsLoop = IsAiming && AdsScanEffect.Prefab;
-            ScanEffect.SetPlaying(isInUse && !isAdsLoop, origin);
-            AdsScanEffect.SetPlaying(isInUse && isAdsLoop, origin);
+            ScanEffect.UpdateLoop(isInUse && !isAdsLoop, delta, origin, CurrentRadius, _settings.Duration, CurrentForward, up);
+            AdsScanEffect.UpdateLoop(isInUse && isAdsLoop, delta, origin, CurrentRadius, _settings.Duration, CurrentForward, up);
+            // 出してから追従する時間が残っているものだけ今の位置と向きに合わせ、再生を終えたものは片付ける。
+            ScanEffect.UpdateInstances(delta, origin, CurrentForward, up);
+            StartEffect.UpdateInstances(delta, origin, CurrentForward, up);
+            AdsScanEffect.UpdateInstances(delta, origin, CurrentForward, up);
+            AdsStartEffect.UpdateInstances(delta, origin, CurrentForward, up);
         }
 
         /// <summary>Scene View用に最大領域を返す。</summary>
