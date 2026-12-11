@@ -47,7 +47,7 @@ namespace Aura.Echolocation
                 return;
             var resources = context.Get<UniversalResourceData>();
             // エコーの表示が上に重なるよう、ヒントを先に画面へ描く。
-            _hiddenHints.Record(graph, resources, controller.RenderItems);
+            _hiddenHints.Record(graph, resources, controller);
             var desc = graph.GetTextureDesc(resources.activeColorTexture);
             desc.name = "Echo accumulated highlights";
             desc.colorFormat = GraphicsFormat.R16G16B16A16_SFloat;

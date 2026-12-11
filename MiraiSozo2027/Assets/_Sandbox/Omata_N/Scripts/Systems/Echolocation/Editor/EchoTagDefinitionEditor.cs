@@ -79,7 +79,6 @@ namespace Aura.Echolocation.Editor
             DrawColliderStates();
         }
 
-        // 見え方ごとに、使う項目と意味が違うため、選んだ見え方に合わせた名前で出す。
         private void DrawHiddenHint()
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
@@ -89,27 +88,59 @@ namespace Aura.Echolocation.Editor
             var mode = (EchoHiddenHintMode)serializedObject.FindProperty(HiddenHintPath + "._mode").enumValueIndex;
             if (mode != EchoHiddenHintMode.None)
             {
-                DrawField(HiddenHintPath + "._intensity", "強さ");
-                switch (mode)
-                {
-                    case EchoHiddenHintMode.HeatHaze:
-                        DrawField(HiddenHintPath + "._color", "ふちに混ぜる色 / 不透明度");
-                        DrawField(HiddenHintPath + "._scale", "ゆがみの細かさ");
-                        DrawField(HiddenHintPath + "._speed", "ゆらめく速さ");
-                        DrawField(HiddenHintPath + "._rainbow", "虹色の強さ");
-                        EditorGUILayout.HelpBox("後ろの景色（水やガラスなど透明な物も含む）をゆがめて描きます。", MessageType.None);
-                        break;
-                    case EchoHiddenHintMode.RimGlow:
-                        DrawField(HiddenHintPath + "._color", "光の色 / 不透明度");
-                        DrawField(HiddenHintPath + "._scale", "光るふちの細さ");
-                        DrawField(HiddenHintPath + "._speed", "明滅の速さ");
-                        break;
-                    case EchoHiddenHintMode.Shimmer:
-                        DrawField(HiddenHintPath + "._color", "点の色 / 不透明度");
-                        DrawField(HiddenHintPath + "._scale", "点の細かさ");
-                        DrawField(HiddenHintPath + "._speed", "ちらつく速さ");
-                        break;
-                }
+                if (mode == EchoHiddenHintMode.HeatHaze)
+                    EditorGUILayout.HelpBox("後ろの景色（水やガラスなど透明な物も含む）をゆがめて描きます。", MessageType.None);
+                bool isDistanceFadeEnabled = GetBool(HiddenHintPath + "._isDistanceFadeEnabled");
+                DrawHintAppearance(HiddenHintPath + "._near", isDistanceFadeEnabled ? "一番濃い時の見た目" : "見た目", mode);
+                DrawField(HiddenHintPath + "._isDistanceFadeEnabled", "プレイヤーとの距離で変える");
+                if (GetBool(HiddenHintPath + "._isDistanceFadeEnabled")) DrawHintDistanceFade(mode);
+            }
+            EditorGUILayout.EndVertical();
+        }
+
+        private void DrawHintDistanceFade(EchoHiddenHintMode mode)
+        {
+            EditorGUI.indentLevel++;
+            DrawField(HiddenHintPath + "._fadeStartDistance", "変化が始まる距離（m）");
+            DrawField(HiddenHintPath + "._fullDistance", "一番濃くなる距離（m）");
+            if (serializedObject.FindProperty(HiddenHintPath + "._fadeStartDistance").floatValue <= serializedObject.FindProperty(HiddenHintPath + "._fullDistance").floatValue)
+                EditorGUILayout.HelpBox("「変化が始まる距離」を「一番濃くなる距離」より大きくしてください。今は、一番濃くなる距離で急に切り替わります。", MessageType.Warning);
+            DrawField(HiddenHintPath + "._curve", "変化のカーブ");
+            EditorGUILayout.HelpBox("カーブの横は近づき具合（0=変化が始まる距離、1=一番濃くなる距離）、縦は見た目（0=一番薄い時、1=一番濃い時）です。最初は直線です。", MessageType.None);
+            EditorGUI.indentLevel--;
+            DrawHintAppearance(HiddenHintPath + "._far", "一番薄い時の見た目", mode);
+            // 強さだけ変えれば済むことが多いため、まず同じ見た目にそろえられるようにする。
+            // 複数のタグを選んでいるときも、それぞれのタグ自身の一番濃い時から写す。
+            if (GUILayout.Button(CopyNearToFarLabel))
+                CopyFromMaterialized(CopyNearToFarLabel, rule => rule.HiddenHint.CopyNearToFar());
+        }
+
+        private const string CopyNearToFarLabel = "一番濃い時の見た目を、一番薄い時へコピー";
+
+        // 見え方ごとに、使う項目と意味が違うため、選んだ見え方に合わせた名前で出す。
+        private void DrawHintAppearance(string path, string title, EchoHiddenHintMode mode)
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+            DrawField(path + "._intensity", "強さ");
+            switch (mode)
+            {
+                case EchoHiddenHintMode.HeatHaze:
+                    DrawField(path + "._color", "ふちに混ぜる色 / 不透明度");
+                    DrawField(path + "._scale", "ゆがみの細かさ");
+                    DrawField(path + "._speed", "ゆらめく速さ");
+                    DrawField(path + "._rainbow", "虹色の強さ");
+                    break;
+                case EchoHiddenHintMode.RimGlow:
+                    DrawField(path + "._color", "光の色 / 不透明度");
+                    DrawField(path + "._scale", "光るふちの細さ");
+                    DrawField(path + "._speed", "明滅の速さ");
+                    break;
+                case EchoHiddenHintMode.Shimmer:
+                    DrawField(path + "._color", "点の色 / 不透明度");
+                    DrawField(path + "._scale", "点の細かさ");
+                    DrawField(path + "._speed", "ちらつく速さ");
+                    break;
             }
             EditorGUILayout.EndVertical();
         }
@@ -201,6 +232,7 @@ namespace Aura.Echolocation.Editor
             EditorGUILayout.HelpBox(notice, MessageType.None);
         }
 
+        // 選んでいるタグそれぞれの設定を、そのタグ自身の値で変える。Undoできるようにまとめて記録する。
         private void CopyFromMaterialized(string undoName, Action<EchoTagColorRule> copy)
         {
             serializedObject.ApplyModifiedProperties();
