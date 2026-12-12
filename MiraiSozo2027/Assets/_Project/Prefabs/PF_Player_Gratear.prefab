@@ -308,6 +308,7 @@ GameObject:
   - component: {fileID: 3799985241470346745}
   - component: {fileID: 6055651994017012682}
   - component: {fileID: -5704771431086666332}
+  - component: {fileID: 4180736526493715029}
   - component: {fileID: 3380333724038634786}
   - component: {fileID: 7415926535897932384}
   - component: {fileID: 3314276819387772329}
@@ -1091,6 +1092,7 @@ MonoBehaviour:
   _fanNarrowSeconds: 0.5
   _fanNarrowedHalfAngle: 1
   _fanNarrowedRange: 12
+  _isBeamWhenNarrowed: 1
   _isFanFollowingShooter: 1
   _isFanHitMatchingRing: 1
   _fanHitRingStartRadius: 0.1
@@ -1984,3 +1986,25 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6351583324862353362, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
   m_PrefabInstance: {fileID: 315005247700608838}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4180736526493715029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78add4053ed747e6adee4905da6b754a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Aura.Wave::Aura.Wave.WaveFireEffect
+  _fanEffects:
+    _electromagnetic: {fileID: 0}
+    _ultrasound: {fileID: 0}
+  _narrowingEffects:
+    _electromagnetic: {fileID: 0}
+    _ultrasound: {fileID: 0}
+  _beamEffects:
+    _electromagnetic: {fileID: 0}
+    _ultrasound: {fileID: 0}
+  _isHidingViews: 1
