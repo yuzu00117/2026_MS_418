@@ -77,8 +77,7 @@ namespace Aura.Echolocation.Editor
                     if (root.GetComponent<EchoTarget>()) continue;
                     var target = root.AddComponent<EchoTarget>();
                     target.enabled = isEnabled;
-                    PrefabUtility.SaveAsPrefabAsset(root, path);
-                    count++;
+                    if (Save(root, path)) count++;
                 }
                 finally { PrefabUtility.UnloadPrefabContents(root); }
             }
@@ -134,13 +133,19 @@ namespace Aura.Echolocation.Editor
                         serialized.ApplyModifiedPropertiesWithoutUndo();
                         isChanged = true;
                     }
-                    if (!isChanged) continue;
-                    PrefabUtility.SaveAsPrefabAsset(root, path);
-                    count++;
+                    if (isChanged && Save(root, path)) count++;
                 }
                 finally { PrefabUtility.UnloadPrefabContents(root); }
             }
             return count;
+        }
+
+        // 保存できなくても例外にはならず、ログが出るだけなので、成否を見て数える。
+        static bool Save(GameObject root, string path)
+        {
+            PrefabUtility.SaveAsPrefabAsset(root, path, out bool isSaved);
+            if (!isSaved) Debug.LogWarning($"[EchoPrefabFolderSetup] プレハブを保存できませんでした: {path}");
+            return isSaved;
         }
     }
 }
