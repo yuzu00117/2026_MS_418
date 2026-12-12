@@ -141,7 +141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27b462339d3a7334db8bdc760b78d88d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Entities.Enemy
-  _maxHp: 3
+  _maxHp: 1
   _currentHp: 0
   _invincibleTime: 2
 --- !u!114 &2285525481042402594
