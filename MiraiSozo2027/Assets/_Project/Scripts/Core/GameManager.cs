@@ -2,10 +2,8 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
-using MiraiSozo.Options;
+using Aura.UI.Options;
 using Aura.Entities;
-using Aura.PlayerControl;
-using Aura.UI;
 
 namespace Aura.Core
 {
@@ -19,16 +17,6 @@ namespace Aura.Core
         [SerializeField] private GameObject _menuUI;
 
         private GameObject _currentMenuUI;
-
-        [Header("Player")]
-        [Tooltip("プレイヤーのプレハブ")]
-        [SerializeField] private GameObject _playerPrefab;
-
-        [Header("Player UI")]
-        [Tooltip("プレイヤーUIのプレハブ (PF_UICanvas)")]
-        [SerializeField] private GameObject _playerUI;
-
-        private GameObject _currentPlayerUI;
 
         private bool _isPaused = false;
         private readonly HashSet<object> _pauseBlockers = new HashSet<object>();
@@ -72,10 +60,6 @@ namespace Aura.Core
 
         private void Awake()
         {
-            // PF_GameManager の子に PlayerStart が置かれているシーンで、
-            // DontDestroyOnLoad への連れ去りや重複破棄時の道連れ消滅を防ぐため先にシーンルートへ切り離す
-            DetachChildPlayerStarts();
-
             if (Instance == null)
             {
                 Instance = this;
@@ -92,15 +76,6 @@ namespace Aura.Core
                 return;
             }
 
-        }
-
-        private void DetachChildPlayerStarts()
-        {
-            PlayerStart[] childStarts = GetComponentsInChildren<PlayerStart>(true);
-            for (int i = 0; i < childStarts.Length; i++)
-            {
-                childStarts[i].transform.SetParent(null, true);
-            }
         }
 
         private void InitializeMenuUI()
@@ -165,71 +140,15 @@ namespace Aura.Core
             _pauseBlockers.RemoveWhere(b => b == null || (b is UnityEngine.Object unityObj && unityObj == null));
         }
 
-        private void TrySpawnPlayer(Scene targetScene)
+        /// <summary>
+        /// シーンに出たプレイヤーを登録し、操作入力を有効にして OnPlayerSpawned で通知する（PlayerStart から呼ばれる）
+        /// </summary>
+        public void RegisterPlayer(Player player)
         {
-            // 対象シーン以外の参照が残っていた場合はリセット
-            if (CurrentPlayer != null && CurrentPlayer.gameObject.scene != targetScene)
-            {
-                CurrentPlayer = null;
-            }
-
-            // 1. 対象シーン内にすでにPlayerが配置されている場合はそれを取得して通知（重複スポーン防止＆テストシーン対応）
-            if (CurrentPlayer == null)
-            {
-                CurrentPlayer = FindPlayerInScene(targetScene);
-            }
-            if (CurrentPlayer != null)
-            {
-                EnableGameplayInput();
-                TrySpawnPlayerUI(targetScene);
-                OnPlayerSpawned?.Invoke(CurrentPlayer);
-                return;
-            }
-
-            // 2. 対象シーン内のプレイヤースタートを検索して新規スポーン（DontDestroyOnLoad 等は除外）
-            PlayerStart firstStart = FindPlayerStartInScene(targetScene);
-            if (firstStart == null) return;
-
-            if (_playerPrefab == null)
-            {
-                Debug.LogError("PlayerPrefabが設定されていません");
-                return;
-            }
-
-            GameObject playerObj = Instantiate(_playerPrefab, firstStart.transform.position, firstStart.transform.rotation);
-            if (playerObj.TryGetComponent(out Player player))
-            {
-                CurrentPlayer = player;
-                EnableGameplayInput();
-                TrySpawnPlayerUI(targetScene);
-                OnPlayerSpawned?.Invoke(player);
-            }
-        }
-
-        private static Player FindPlayerInScene(Scene targetScene)
-        {
-            Player[] players = FindObjectsByType<Player>(FindObjectsSortMode.None);
-            for (int i = 0; i < players.Length; i++)
-            {
-                if (players[i] != null && players[i].gameObject.scene == targetScene)
-                {
-                    return players[i];
-                }
-            }
-            return null;
-        }
-
-        private static PlayerStart FindPlayerStartInScene(Scene targetScene)
-        {
-            PlayerStart[] starts = FindObjectsByType<PlayerStart>(FindObjectsSortMode.None);
-            for (int i = 0; i < starts.Length; i++)
-            {
-                if (starts[i] != null && starts[i].gameObject.scene == targetScene)
-                {
-                    return starts[i];
-                }
-            }
-            return null;
+            if (player == null) return;
+            CurrentPlayer = player;
+            EnableGameplayInput();
+            OnPlayerSpawned?.Invoke(player);
         }
 
         private void EnableGameplayInput()
@@ -240,47 +159,11 @@ namespace Aura.Core
             Actions.Player.Enable();
         }
 
-        private void TrySpawnPlayerUI(Scene targetScene)
-        {
-            if (_currentPlayerUI != null && _currentPlayerUI.scene != targetScene)
-            {
-                _currentPlayerUI = null;
-            }
-
-            // すでに生成済み、または対象シーン内に直接配置されている場合は重複生成しない
-            if (_currentPlayerUI != null) return;
-
-            PlayerLifeUI[] existingUIs = FindObjectsByType<PlayerLifeUI>(FindObjectsSortMode.None);
-            for (int i = 0; i < existingUIs.Length; i++)
-            {
-                if (existingUIs[i] != null && existingUIs[i].gameObject.scene == targetScene)
-                {
-                    _currentPlayerUI = existingUIs[i].transform.root.gameObject;
-                    return;
-                }
-            }
-
-            if (_playerUI == null)
-            {
-                Debug.LogWarning("PlayerUI (PF_UICanvas) が設定されていません");
-                return;
-            }
-
-            _currentPlayerUI = Instantiate(_playerUI);
-        }
-
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             CleanupDestroyedPauseBlockers();
-            // ポーズ復帰がPlayer入力マップを上書きしないよう、先に即座にポーズ解除してからプレイヤー初期化を行う
+            // ポーズ復帰がPlayer入力マップを上書きしないよう、PlayerStart.Start でプレイヤーが出る前にポーズ解除しておく
             CompleteResumePause();
-            TrySpawnPlayer(scene);
-        }
-
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-            TrySpawnPlayer(SceneManager.GetActiveScene());
         }
 
         // Update is called once per frame

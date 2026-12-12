@@ -16,7 +16,8 @@ namespace Aura.Combat
     [RequireComponent(typeof(Entity))]
     public class WaveDamageReceiver : MonoBehaviour
     {
-        private const float ReceivingGraceTime = 0.1f;
+        // 扇の連射間隔（0.12秒）より長く取り、連射継続中に輪と輪の間で減衰が走らないようにする
+        private const float ReceivingGraceTime = 0.2f;
 
         /// <summary>
         /// コライダー（通常部位・各弱点部位）ごとの照射チャージ状態

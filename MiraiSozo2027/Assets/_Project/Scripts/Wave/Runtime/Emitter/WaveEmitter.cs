@@ -43,6 +43,9 @@ namespace Aura.Wave
         private const float DefaultFanHitRingThickness = 0.15f;   ///< 「輪の太さ（半径に対する割合）」の初期値（ConeRingView の「管の太さ」の既定と同じ）
         private const float MaxFanHitRingThickness = 1.0f;        ///< 「輪の太さ（半径に対する割合）」に決められる最大
         private const float MaxFanHalfAngle = 89.0f;              ///< 「扇の半角（度）」に決められる最大
+        private const float DefaultMinAimConvergeDistance = 2.0f; ///< 近距離の壁際で急角度にならないよう、視点向きへ寄せ始める手からの距離（m）
+        private const float DefaultMaxAimDeviationAngle = 20.0f;  ///< 視点の向きから発射方向がズレるのを許す最大角度（度）
+        private const float MaxAllowedAimDeviationAngle = 90.0f;  ///< 「視点向きからの最大角度（度）」に決められる最大
 
         [Header("ビームの種類")]
         [InspectorLabel("ビームの情報")]
@@ -183,6 +186,16 @@ namespace Aura.Wave
         [Tooltip("狙いを決める視点（ふつうはカメラ）。その正面で最初に当たる位置へ向けて出すので、画面の中心（照準）に飛ぶ\n" +
                  "空なら、「ビームが出る位置」の正面に出す（ギミックのビームはこちら）")]
         [SerializeField] private Transform _aimOrigin;             ///< 狙いを決める視点
+
+        [InspectorLabel("近距離で視点向きへ寄せる距離（m）")]
+        [Tooltip("「狙いを決める視点」を使うとき、手からこの距離（m）より手前の壁や物に当たった場合は、\n" +
+                 "カメラの向きへ滑らかに寄せて、壁際で波が急角度に跳ね上がるのを防ぐ。0 なら寄せない")]
+        [SerializeField, Min(0.0f)] private float _minAimConvergeDistance = DefaultMinAimConvergeDistance;  ///< 近距離で視点向きへ寄せ始める手からの距離（m）
+
+        [InspectorLabel("視点向きからの最大角度（度）")]
+        [Tooltip("「狙いを決める視点」を使うとき、カメラの向きから発射方向がズレるのを許す最大角度（度）。\n" +
+                 "壁際や近距離の段差で上・横へ大きく外れるのを防ぐ。90 で制限なし相当")]
+        [SerializeField, Range(0.0f, MaxAllowedAimDeviationAngle)] private float _maxAimDeviationAngle = DefaultMaxAimDeviationAngle;  ///< 視点向きから発射方向がズレるのを許す最大角度（度）
 
                                                                     /// @brief 波が出る位置（手の先）。一人称と三人称で手が変わるときに差し替える
         public Transform Muzzle {
@@ -1316,6 +1329,7 @@ namespace Aura.Wave
         }
 
         /// @brief ビームを出す向きを決める。視点があれば、視点の正面で当たる位置へ Muzzle から向ける
+        /// 手のすぐ前の壁などで急角度に跳ね上がらないよう、最大角度で制限しつつ近距離は視点向きへ滑らかに寄せる
         private Vector3 GetAimDirection(Transform muzzle, float range)
         {
             if (_aimOrigin == null) {
@@ -1331,11 +1345,28 @@ namespace Aura.Wave
                 : aimPosition + aimForward * aimRange;
 
             Vector3 toTarget = target - muzzle.position;
+            float forwardDepth = Vector3.Dot(toTarget, aimForward);
             // 狙う先が手より後ろ（壁に張り付いているときなど）なら、視点の向きにそのまま撃つ
-            if (toTarget.sqrMagnitude < MinTargetSqrDistance || Vector3.Dot(toTarget, aimForward) <= 0.0f) {
+            if (toTarget.sqrMagnitude < MinTargetSqrDistance || forwardDepth <= 0.0f) {
                 return aimForward;
             }
-            return toTarget.normalized;
+
+            Vector3 targetDirection = toTarget.normalized;
+
+            // 視点の向きから極端に外れないよう最大角度で制限する
+            if (_maxAimDeviationAngle < MaxAllowedAimDeviationAngle)
+            {
+                targetDirection = Vector3.RotateTowards(aimForward, targetDirection, _maxAimDeviationAngle * Mathf.Deg2Rad, 0.0f).normalized;
+            }
+
+            // 手から一定距離より手前の壁・障害物に当たった場合は、距離に応じて視点向きへ滑らかに寄せる
+            if (_minAimConvergeDistance > 0.0f && forwardDepth < _minAimConvergeDistance)
+            {
+                float convergeWeight = Mathf.SmoothStep(0.0f, 1.0f, forwardDepth / _minAimConvergeDistance);
+                return Vector3.Slerp(aimForward, targetDirection, convergeWeight).normalized;
+            }
+
+            return targetDirection;
         }
 
         private void ApplySourceIndex()

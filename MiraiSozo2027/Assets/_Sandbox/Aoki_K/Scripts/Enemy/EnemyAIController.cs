@@ -28,6 +28,7 @@ namespace Aura.EnemyAI
         [SerializeField] private EnemyAttackBase _attack;
 
         private readonly EnemyStateMachine _stateMachine = new EnemyStateMachine();
+        private EnemyAttackState _attackState;
         private bool _isStopped;
 
         public EnemyPatrolType PatrolType => _patrolType;
@@ -42,6 +43,12 @@ namespace Aura.EnemyAI
         /// 現在のステート
         /// </summary>
         public EnemyStateId CurrentStateId => _stateMachine.CurrentStateId;
+
+        /// <summary>
+        /// 攻撃後の発射硬直中かどうか（将来の硬直アニメーション連携用）
+        /// </summary>
+        public bool IsInPostAttackStiff =>
+            CurrentStateId == EnemyStateId.Attack && _attackState != null && _attackState.IsInStiffPhase;
 
         /// <summary>
         /// ステートが遷移したときに発火するイベント（遷移前, 遷移後）
@@ -116,6 +123,11 @@ namespace Aura.EnemyAI
         /// </summary>
         public void RegisterState(IEnemyState state)
         {
+            if (state is EnemyAttackState attackState)
+            {
+                _attackState = attackState;
+            }
+
             _stateMachine.RegisterState(state);
         }
 
@@ -146,9 +158,10 @@ namespace Aura.EnemyAI
 
         private void SetupStateMachine()
         {
+            _attackState = new EnemyAttackState(this);
             _stateMachine.RegisterState(new EnemyPatrolState(this));
             _stateMachine.RegisterState(new EnemyChaseState(this));
-            _stateMachine.RegisterState(new EnemyAttackState(this));
+            _stateMachine.RegisterState(_attackState);
             _stateMachine.OnStateChanged += HandleStateChanged;
         }
 

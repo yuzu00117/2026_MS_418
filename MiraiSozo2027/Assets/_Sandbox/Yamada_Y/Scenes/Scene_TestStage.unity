@@ -73793,6 +73793,63 @@ Transform:
   - {fileID: 1643681876}
   m_Father: {fileID: 840679070}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &880036656
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7617844047537910429, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
+      propertyPath: m_Name
+      value: PF_PlayerStart
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
 --- !u!1 &880347754
 GameObject:
   m_ObjectHideFlags: 0
@@ -86738,6 +86795,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
@@ -109672,6 +109730,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
@@ -151833,6 +151892,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.ObjectInfo::Aura.ObjectInfo.WaveReaction
   _canReactToElectromagnetic: 1
   _canReactToUltrasound: 1
+  _canReactToResonance: 0
   _requiredSeconds: 0.5
   _reactiveTypes: []
   _canReactToAnyType: 0
@@ -170350,3 +170410,4 @@ SceneRoots:
   - {fileID: 389186713}
   - {fileID: 342054434}
   - {fileID: 1059423261}
+  - {fileID: 880036656}

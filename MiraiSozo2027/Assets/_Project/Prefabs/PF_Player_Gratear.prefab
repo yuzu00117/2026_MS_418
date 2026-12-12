@@ -25,11 +25,11 @@ Transform:
   m_GameObject: {fileID: 518398126201182806}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.60289854, y: 0.8507246, z: -0.028985506}
+  m_LocalPosition: {x: 1.008, y: -0.04, z: -0.032}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 276310467199713453}
+  m_Father: {fileID: 6663714444216051860}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1747210562911390051
 GameObject:
@@ -311,6 +311,7 @@ GameObject:
   - component: {fileID: 3380333724038634786}
   - component: {fileID: 7415926535897932384}
   - component: {fileID: 3314276819387772329}
+  - component: {fileID: -7040263736777000718}
   m_Layer: 10
   m_Name: PF_Player_Gratear
   m_TagString: Untagged
@@ -349,11 +350,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2848166820a21424dacfa7ac6bdf7ecb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  _runSpeed: 8
-  _walkSpeed: 5.5
+  _runSpeed: 12
+  _walkSpeed: 6
   _walkOnModifierKey: 1
-  _jumpForce: 7
   _rotateSpeed: 720
+  _jumpHeight: 2.025
+  _timeToJumpApex: 0.3
+  _fallGravityMultiplier: 1.5
   _cameraTransform: {fileID: 0}
   _groundChecker: {fileID: 4120551395615623928}
   _adsPosition: {fileID: 9068258674680285731}
@@ -456,7 +459,7 @@ MonoBehaviour:
       m_Bits: 4294967291
     _duration: 0.75
     _scanMode: 0
-    _pulseInterval: 2
+    _pulseInterval: 1.5
     _pulseHoldDuration: 3
     _followWaveInterval: 0
     _lightSustain:
@@ -534,8 +537,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -619,8 +661,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -704,8 +785,47 @@ MonoBehaviour:
         _isColliderDisabledWhileTransparent: 0
       _hiddenHint:
         _mode: 0
+        _near:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0.5
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
+        _isDistanceFadeEnabled: 0
+        _fullDistance: 3
+        _fadeStartDistance: 15
+        _curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        _far:
+          _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+          _intensity: 0
+          _scale: 1
+          _speed: 1
+          _rainbow: 0.5
         _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
-        _intensity: 0.5
+        _intensity: -1
         _scale: 1
         _speed: 1
         _rainbow: 0.5
@@ -765,6 +885,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _startEffect:
     _prefab: {fileID: 5129105525540286476, guid: 7ac4dcc87e776e0449edfa5418965b05, type: 3}
     _isScaledToRadius: 0
@@ -773,6 +894,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _adsScanEffect:
     _prefab: {fileID: 5129105525540286476, guid: 45d9119d54cc306439a8c616eb8cfc8c, type: 3}
     _isScaledToRadius: 0
@@ -781,6 +903,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _adsStartEffect:
     _prefab: {fileID: 5129105525540286476, guid: b4581f3679f8e314cb32822524d5c17e, type: 3}
     _isScaledToRadius: 0
@@ -789,6 +912,7 @@ MonoBehaviour:
     _baseDuration: 1.5
     _isFacingDirection: 1
     _isPitchFollowed: 1
+    _followDuration: 0.4
   _isGizmoVisible: 1
   _onStateChanged:
     m_PersistentCalls:
@@ -959,7 +1083,7 @@ MonoBehaviour:
   _fanRange: 6
   _fanHalfAngle: 20
   _fanCooldownSeconds: 0.12
-  _fanShotSeconds: 1
+  _fanShotSeconds: 0.12
   _fanShotSpeed: 4
   _isFanAutoRepeat: 1
   _isFanNarrowingOnHold: 1
@@ -973,6 +1097,8 @@ MonoBehaviour:
   _fanHitRingThickness: 0.15
   _muzzle: {fileID: 6191001033493183197}
   _aimOrigin: {fileID: 0}
+  _minAimConvergeDistance: 2
+  _maxAimDeviationAngle: 20
   _ignoreRoot: {fileID: 8114588384119620780}
   _hitMask:
     serializedVersion: 2
@@ -1101,7 +1227,7 @@ MonoBehaviour:
   _aimedColor: {r: 0.3019608, g: 0.85098046, b: 1, a: 1}
   _heldColor: {r: 0.30196083, g: 1, b: 0.5151025, a: 1}
   _nearbyRadius: 15
-  _showNearbyWhileHolding: 0
+  _canShowNearbyWhileHolding: 0
   _outlineRatio: 0.05
   _minOutlineWidth: 1.5
   _fillOpacity: 0.5
@@ -1116,6 +1242,28 @@ MonoBehaviour:
   _patternWave: 0.7
   _patternGlowWidth: 16
   _isThroughWalls: 0
+--- !u!114 &-7040263736777000718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41e8428fe2e427b4698698fff53bb6f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.EntityDamageFeedback
+  _isHitShakeEnabled: 1
+  _hitShakeStrength: 0.1
+  _hitShakeDuration: 0.15
+  _isDeathShakeEnabled: 0
+  _deathShakeStrength: 0.18
+  _deathShakeDuration: 0.25
+  _vfxSpawnPoint: {fileID: 0}
+  _hitVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
+  _deathVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
+  _vfxLifetime: 1.5
 --- !u!1001 &315005247700608838
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1812,13 +1960,13 @@ PrefabInstance:
       addedObject: {fileID: 8451176360228398916}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6191001033493183197}
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 3564165919385648718}
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9068258674680285731}
+    - targetCorrespondingSourceObject: {fileID: 6351583324862353362, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6191001033493183197}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
 --- !u!4 &276310467199713453 stripped
@@ -1829,5 +1977,10 @@ Transform:
 --- !u!95 &6139965620387879639 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
+  m_PrefabInstance: {fileID: 315005247700608838}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6663714444216051860 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6351583324862353362, guid: c333ea9306d8c334db44b4440dde544d, type: 3}
   m_PrefabInstance: {fileID: 315005247700608838}
   m_PrefabAsset: {fileID: 0}

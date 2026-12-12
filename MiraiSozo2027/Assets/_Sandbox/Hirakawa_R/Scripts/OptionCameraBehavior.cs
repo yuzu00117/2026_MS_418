@@ -1,7 +1,7 @@
 using UnityEngine;
 using Aura.Core;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     public class OptionCameraBehavior : MonoBehaviour
     {

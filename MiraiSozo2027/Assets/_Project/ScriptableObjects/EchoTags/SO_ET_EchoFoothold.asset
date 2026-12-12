@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SO_ET_EchoFoothold
   m_EditorClassIdentifier: Echo.Runtime::Echo.Echolocation.EchoTagDefinition
   _displayName: 
-  _description: "γ版ステージの見えない足場・物。透明な間は当たり判定が無く、乗れない・念力で持てない。エコーを約 1 秒当てると実体化し、そのまま残る"
+  _description: "\u03B3\u7248\u30B9\u30C6\u30FC\u30B8\u306E\u898B\u3048\u306A\u3044\u8DB3\u5834\u30FB\u7269\u3002\u900F\u660E\u306A\u9593\u306F\u5F53\u305F\u308A\u5224\u5B9A\u304C\u7121\u304F\u3001\u4E57\u308C\u306A\u3044\u30FB\u5FF5\u529B\u3067\u6301\u3066\u306A\u3044\u3002\u30A8\u30B3\u30FC\u3092\u7D04 1 \u79D2\u5F53\u3066\u308B\u3068\u5B9F\u4F53\u5316\u3057\u3001\u305D\u306E\u307E\u307E\u6B8B\u308B"
   _isBlocking: 1
   _hasAssetSettings: 1
   _settings:
@@ -69,6 +69,52 @@ MonoBehaviour:
       _isColliderEnabledWhileIrradiated: 0
       _isColliderEnabledWhileMaterialized: 1
       _isColliderDisabledWhileTransparent: 0
+    _hiddenHint:
+      _mode: 1
+      _near:
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0.5
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
+      _isDistanceFadeEnabled: 1
+      _fullDistance: 3
+      _fadeStartDistance: 15
+      _curve:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 1
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 1
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _far:
+        _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+        _intensity: 0
+        _scale: 1
+        _speed: 1
+        _rainbow: 0.5
+      _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
+      _intensity: -1
+      _scale: 1
+      _speed: 1
+      _rainbow: 0.5
     _settingsVersion: 1
     _originalHoldDuration: 0.1
     _originalOpacity: 1

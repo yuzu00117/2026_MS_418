@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6905163291811637118}
   - component: {fileID: 3602084838580582091}
+  - component: {fileID: -5789353660580492499}
   m_Layer: 0
   m_Name: PF_StageManager
   m_TagString: Untagged
@@ -62,3 +63,18 @@ MonoBehaviour:
   _onStageCleared:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &-5789353660580492499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1845804353130847594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 220ff23e03a8a1c42a87d9c961297842, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Cinematic.CinematicCameraManager
+  _mainCamera: {fileID: 0}
+  _cameraBehavior: {fileID: 0}
+  _cinemachineBrain: {fileID: 0}

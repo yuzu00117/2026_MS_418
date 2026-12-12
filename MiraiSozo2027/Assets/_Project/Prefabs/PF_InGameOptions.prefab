@@ -190,7 +190,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -29.333333}
+  m_AnchoredPosition: {x: 40, y: -29.333332}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &697017432377809083
@@ -1154,7 +1154,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -370.666667}
+  m_AnchoredPosition: {x: 40, y: -370.66666}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6130491691975476540
@@ -7654,6 +7654,12 @@ MonoBehaviour:
   _canvas: {fileID: 3945270877441659071}
   _font: {fileID: 0}
   _showTestHud: 0
+  _titleScene:
+    _sceneAsset: {fileID: 102900000, guid: d6a4a262ecd28c146ab89523841d063c, type: 3}
+    _scenePath: Assets/_Project/Scenes/Scene_Title.unity
+  _stageSelectScene:
+    _sceneAsset: {fileID: 0}
+    _scenePath: 
 --- !u!1 &6049656943399397614
 GameObject:
   m_ObjectHideFlags: 0
@@ -7844,7 +7850,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -114.666667}
+  m_AnchoredPosition: {x: 40, y: -114.666664}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6936225836398084374
@@ -8672,7 +8678,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -285.333333}
+  m_AnchoredPosition: {x: 40, y: -285.33334}
   m_SizeDelta: {x: 430, y: 56}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6109979244968756533
@@ -10479,6 +10485,43 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &810018202611180001
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8166327850083977320}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &810018202611180002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8166327850083977320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc1a3999862443edbafa44012f8fbda5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiraiSozo.Options.OptionMenuAnimation
+  _theme: {fileID: 11400000, guid: 3bd4b3c6804ef074da4f47fdb2396ae8, type: 2}
+  _revealShader: {fileID: 4800000, guid: f209caddf33735e4cb8833f28dbe0b09, type: 3}
+  _clipToPanel: 1
+  _hasClosingAnimation: 0
+  _onOpening:
+    m_PersistentCalls:
+      m_Calls: []
+  _onClosing:
+    m_PersistentCalls:
+      m_Calls: []
+  _onOptionsOpening:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &8206630316722276042
 GameObject:
   m_ObjectHideFlags: 0
@@ -11248,34 +11291,3 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!225 &810018202611180001
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8166327850083977320}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!114 &810018202611180002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8166327850083977320}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc1a3999862443edbafa44012f8fbda5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::MiraiSozo.Options.OptionMenuAnimation
-  _hasClosingAnimation: 0
-  _onOpening:
-    m_PersistentCalls:
-      m_Calls: []
-  _onClosing:
-    m_PersistentCalls:
-      m_Calls: []

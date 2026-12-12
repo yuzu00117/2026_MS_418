@@ -812,7 +812,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38d603f6f63697742a29a3b0d377f367, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Core.PauseBlocker
-  _forceResumeOnBlock: 0
+  _forceResumeOnBlock: 1
 --- !u!1 &7390621247261376404
 GameObject:
   m_ObjectHideFlags: 0
