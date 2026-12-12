@@ -253,12 +253,15 @@ MonoBehaviour:
   _fanNarrowSeconds: 2
   _fanNarrowedHalfAngle: 5
   _fanNarrowedRange: 15
+  _isBeamWhenNarrowed: 0
   _isFanFollowingShooter: 0
   _isFanHitMatchingRing: 0
   _fanHitRingStartRadius: 0.1
   _fanHitRingThickness: 0.15
   _muzzle: {fileID: 6695565698056787930}
   _aimOrigin: {fileID: 0}
+  _minAimConvergeDistance: 2
+  _maxAimDeviationAngle: 20
   _ignoreRoot: {fileID: 7731606089974204641}
   _hitMask:
     serializedVersion: 2
@@ -305,7 +308,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: 35c8c22626aa51a458af8b4a20a8b5ea, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []
 --- !u!1 &4527938204258943677
