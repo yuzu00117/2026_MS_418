@@ -1508,14 +1508,17 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1262750324861323894, guid: 59e06a6ad3761344397244eeff662133, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 96051001}
   m_SourcePrefab: {fileID: 100100000, guid: 59e06a6ad3761344397244eeff662133, type: 3}
 --- !u!114 &96050998 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 61321070387294454, guid: 59e06a6ad3761344397244eeff662133, type: 3}
   m_PrefabInstance: {fileID: 96050997}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 96051000}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9f01e989a494a479c25973e13e94e2f, type: 3}
@@ -1526,6 +1529,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7345448314564945247, guid: 59e06a6ad3761344397244eeff662133, type: 3}
   m_PrefabInstance: {fileID: 96050997}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &96051000 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1262750324861323894, guid: 59e06a6ad3761344397244eeff662133, type: 3}
+  m_PrefabInstance: {fileID: 96050997}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &96051001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96051000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1001 &97222427
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3531,7 +3555,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.042363342
+      value: 0.036688298
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3543,7 +3567,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.555
+      value: -0.461
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6781,7 +6805,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.04523334
+      value: 0.028942272
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6793,7 +6817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.5163368
+      value: -1.283
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7317,7 +7341,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.68676984
+      value: -0.514
       objectReference: {fileID: 0}
     - target: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -18785,13 +18809,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6270827168160358148, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1052144471}
   m_SourcePrefab: {fileID: 100100000, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
 --- !u!4 &1052144469 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2088709166009323111, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
   m_PrefabInstance: {fileID: 1052144468}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1052144470 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6270827168160358148, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
+  m_PrefabInstance: {fileID: 1052144468}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1052144471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052144470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1054511215
 GameObject:
   m_ObjectHideFlags: 0
@@ -18883,13 +18931,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2250207924873078728, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1055049438}
   m_SourcePrefab: {fileID: 100100000, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
 --- !u!4 &1055049436 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7731606089974204641, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
   m_PrefabInstance: {fileID: 1055049435}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1055049437 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2250207924873078728, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+  m_PrefabInstance: {fileID: 1055049435}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1055049438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1055049437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1001 &1055264732
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23384,6 +23456,10 @@ PrefabInstance:
       value: 2.6449
       objectReference: {fileID: 0}
     - target: {fileID: 7861908042721646306, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.2854
+      objectReference: {fileID: 0}
+    - target: {fileID: 7861908042721646306, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 28
       objectReference: {fileID: 0}
@@ -23393,7 +23469,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7861908042721646306, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 163.56
+      value: 162.56
       objectReference: {fileID: 0}
     - target: {fileID: 7861908042721646306, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -23424,8 +23500,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8494653005901991728, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
+      propertyPath: _speed
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8494653005901991728, guid: 75d90a86c34ec634fb6021e6efa40bc4, type: 3}
       propertyPath: _activeOffset.z
-      value: 6.416667
+      value: 8.5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26555,13 +26635,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4186286917266232632, guid: b12d2d40e1b7d4e4facd1356c4b134eb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1470091467}
   m_SourcePrefab: {fileID: 100100000, guid: b12d2d40e1b7d4e4facd1356c4b134eb, type: 3}
 --- !u!4 &1470091465 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8206205288358036571, guid: b12d2d40e1b7d4e4facd1356c4b134eb, type: 3}
   m_PrefabInstance: {fileID: 1470091464}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1470091466 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4186286917266232632, guid: b12d2d40e1b7d4e4facd1356c4b134eb, type: 3}
+  m_PrefabInstance: {fileID: 1470091464}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1470091467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1470091466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1478910082
 GameObject:
   m_ObjectHideFlags: 0
@@ -29335,7 +29439,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 173.3
+      value: 164.29
       objectReference: {fileID: 0}
     - target: {fileID: 3156923095486172308, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -29371,7 +29475,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7617844047537910429, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -31059,7 +31163,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7617844047537910429, guid: f35cd82d4c0ac1a43bf575066570ef3e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33373,13 +33477,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1262750324861323894, guid: 59e06a6ad3761344397244eeff662133, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1804584949}
   m_SourcePrefab: {fileID: 100100000, guid: 59e06a6ad3761344397244eeff662133, type: 3}
 --- !u!4 &1804584947 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7345448314564945247, guid: 59e06a6ad3761344397244eeff662133, type: 3}
   m_PrefabInstance: {fileID: 1804584946}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1804584948 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1262750324861323894, guid: 59e06a6ad3761344397244eeff662133, type: 3}
+  m_PrefabInstance: {fileID: 1804584946}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1804584949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804584948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &1805502856
 GameObject:
   m_ObjectHideFlags: 0
@@ -36888,13 +37016,37 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2036504177685406017, guid: c670a06b0debd8d4aaadd9a56454181b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2009184931}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7540741147004328156, guid: c670a06b0debd8d4aaadd9a56454181b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2009831838}
   m_SourcePrefab: {fileID: 100100000, guid: c670a06b0debd8d4aaadd9a56454181b, type: 3}
 --- !u!4 &2009831836 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2036504177685406017, guid: c670a06b0debd8d4aaadd9a56454181b, type: 3}
   m_PrefabInstance: {fileID: 2009831835}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2009831837 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7540741147004328156, guid: c670a06b0debd8d4aaadd9a56454181b, type: 3}
+  m_PrefabInstance: {fileID: 2009831835}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2009831838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2009831837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210423104ff28b469ae8202619277e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageDealer
+  _damage: 1
+  _targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &2011154483
 GameObject:
   m_ObjectHideFlags: 0

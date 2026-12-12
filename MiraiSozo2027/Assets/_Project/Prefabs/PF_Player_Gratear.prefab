@@ -313,6 +313,7 @@ GameObject:
   - component: {fileID: 7415926535897932384}
   - component: {fileID: 3314276819387772329}
   - component: {fileID: -7040263736777000718}
+  - component: {fileID: 1551883222055399064}
   m_Layer: 10
   m_Name: PF_Player_Gratear
   m_TagString: Untagged
@@ -1266,6 +1267,30 @@ MonoBehaviour:
   _hitVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
   _deathVfxPrefab: {fileID: 5489888690482541363, guid: 3696e6c3b0617bd4f942115be857e5a8, type: 3}
   _vfxLifetime: 1.5
+--- !u!114 &1551883222055399064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8923635859648306710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81e7cd43784ca214cad57aa91782c924, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Combat.WaveDamageReceiver
+  _hasInitialArmor: 0
+  _canArmorReactToElectromagnetic: 0
+  _canArmorReactToUltrasound: 1
+  _armorRequiredSeconds: 2
+  _armorDecayPerSecond: 0.5
+  _onArmorBroken:
+    m_PersistentCalls:
+      m_Calls: []
+  _canHpReactToElectromagnetic: 1
+  _canHpReactToUltrasound: 1
+  _damageRequiredSeconds: 1
+  _damageDecayPerSecond: 0.5
 --- !u!1001 &315005247700608838
 PrefabInstance:
   m_ObjectHideFlags: 0
