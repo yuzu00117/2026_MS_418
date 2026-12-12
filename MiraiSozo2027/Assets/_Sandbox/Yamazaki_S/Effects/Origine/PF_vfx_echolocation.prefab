@@ -4399,7 +4399,7 @@ ParticleSystem:
           outWeight: 0.39083812
         - serializedVersion: 3
           time: 1
-          value: 0.85714203
+          value: 0.5277296
           inSlope: 2.3946407
           outSlope: 2.3946407
           tangentMode: 0
