@@ -19349,6 +19349,10 @@ PrefabInstance:
       value: StageManager
       objectReference: {fileID: 0}
     - target: {fileID: 3602084838580582091, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
+      propertyPath: _stageData
+      value: 
+      objectReference: {fileID: 11400000, guid: b963c3dfebfa26b4bbe90b16bb8cce71, type: 2}
+    - target: {fileID: 3602084838580582091, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
       propertyPath: _resultShowDelay
       value: 3
       objectReference: {fileID: 0}
@@ -22780,7 +22784,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: 1a2594096890b764b998863db271122d, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []
 --- !u!1 &1056187040
@@ -46290,7 +46294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: d89984973bd24c746a96fd487f38a662, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []
 --- !u!114 &2736666457622469981
@@ -46323,12 +46327,15 @@ MonoBehaviour:
   _fanNarrowSeconds: 2
   _fanNarrowedHalfAngle: 5
   _fanNarrowedRange: 15
+  _isBeamWhenNarrowed: 0
   _isFanFollowingShooter: 0
   _isFanHitMatchingRing: 0
   _fanHitRingStartRadius: 0.1
   _fanHitRingThickness: 0.15
   _muzzle: {fileID: 8607585631738222543}
   _aimOrigin: {fileID: 0}
+  _minAimConvergeDistance: 2
+  _maxAimDeviationAngle: 20
   _ignoreRoot: {fileID: 4671089090531985652}
   _hitMask:
     serializedVersion: 2
