@@ -59,12 +59,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 724212718199445893}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8114588384119620780}
+  m_Father: {fileID: 5117644906425638818}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!82 &2638274447493228678
 AudioSource:
@@ -209,7 +209,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1248e851c07c1514ba7d567f07da8a8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.PhononkinesisSound
-  _kinesis: {fileID: 0}
+  _kinesis: {fileID: 6134690973577495771}
 --- !u!1 &1660738253261897972
 GameObject:
   m_ObjectHideFlags: 0
@@ -240,6 +240,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7719563297919104415}
+  - {fileID: 7203733350834611143}
   m_Father: {fileID: 8114588384119620780}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1747210562911390051
@@ -550,7 +551,6 @@ Transform:
   - {fileID: 3779562508528942917}
   - {fileID: 5420918371164829307}
   - {fileID: 5117644906425638818}
-  - {fileID: 7203733350834611143}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2460484141462264743
