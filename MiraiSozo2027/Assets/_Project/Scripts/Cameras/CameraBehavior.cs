@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Aura.UI.Options;
 using Aura.Core;
 using Aura.Entities;
@@ -86,6 +87,7 @@ namespace Aura.Cameras
         private float _adsPitchOffset; // ADS位置の向きから上下に向けた角度（正で下向き）
         private float _adsPitchReturnSpeed; // ADSを離した時の角度から、指定時間で0へ戻す速さ（度/秒）
         private Camera _camera;
+        private Transform _gameplayPoseTransform;
         private float _defaultFov = 60.0f;
         private bool _isAds = false;
         private float _adsWeight; // 通常：0.0~1.0：ADS
@@ -94,6 +96,21 @@ namespace Aura.Cameras
         /// <summary>演出用シネマカメラなど外部機構にカメラ制御を委譲している間は true</summary>
         public bool IsExternalControl { get; private set; }
 
+        /// <summary>
+        /// 通常プレイ時のカメラ姿勢（位置・回転）を同期する独立した基準 Transform。
+        /// 演出カメラ（Cinemachine 等）へ制御を委譲している間は更新を停止し、
+        /// 演出カメラの動きに影響されないプレイヤー行動の基準ベクトルとして使用する。
+        /// </summary>
+        public Transform GameplayPoseTransform
+        {
+            get
+            {
+                EnsureGameplayPoseTransform();
+                return _gameplayPoseTransform;
+            }
+        }
+
+        private const string GameplayPoseObjectName = "GameplayCameraPose";
         private const float OpaqueDistanceMargin = 1f;
 
 
@@ -171,6 +188,7 @@ namespace Aura.Cameras
             }
             _fadePropertyBlock = new MaterialPropertyBlock();
             _currentOffsetDistance = Mathf.Sqrt(_distance * _distance + _sideOffset * _sideOffset);
+            EnsureGameplayPoseTransform();
         }
 
         private void OnEnable()
@@ -186,6 +204,11 @@ namespace Aura.Cameras
         private void OnDestroy()
         {
             ResetPlayerTransparency();
+            if (_gameplayPoseTransform != null)
+            {
+                Destroy(_gameplayPoseTransform.gameObject);
+                _gameplayPoseTransform = null;
+            }
         }
 
         private void HandlePlayerSpawned(Player player)
@@ -223,6 +246,11 @@ namespace Aura.Cameras
                     InitializeTarget(existingPlayer.transform);
                 }
             }
+
+            if (!IsExternalControl)
+            {
+                SyncGameplayPose();
+            }
         }
 
         /// <summary>
@@ -245,6 +273,7 @@ namespace Aura.Cameras
                 }
 
                 ApplyNormalCameraPoseImmediate();
+                SyncGameplayPose();
 
                 float opaqueDistance = Mathf.Max(_fadeStartDistance, _fadeEndDistance + MinFadeDistanceGap) + OpaqueDistanceMargin;
                 UpdatePlayerTransparency(opaqueDistance);
@@ -414,6 +443,31 @@ namespace Aura.Cameras
             if (_adsPivot != null)
             {
                 UpdateAdsPivot(_isAds && hasAdsAnchor && !isFirstPerson);
+            }
+
+            // 11. プレイヤー行動基準用の通常カメラ姿勢プロキシを同期
+            SyncGameplayPose();
+        }
+
+        private void EnsureGameplayPoseTransform()
+        {
+            if (_gameplayPoseTransform != null) return;
+
+            GameObject poseObject = new GameObject(GameplayPoseObjectName);
+            if (gameObject.scene.IsValid() && poseObject.scene != gameObject.scene)
+            {
+                SceneManager.MoveGameObjectToScene(poseObject, gameObject.scene);
+            }
+
+            _gameplayPoseTransform = poseObject.transform;
+            _gameplayPoseTransform.SetPositionAndRotation(transform.position, transform.rotation);
+        }
+
+        private void SyncGameplayPose()
+        {
+            if (_gameplayPoseTransform != null)
+            {
+                _gameplayPoseTransform.SetPositionAndRotation(transform.position, transform.rotation);
             }
         }
 

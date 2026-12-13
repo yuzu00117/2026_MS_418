@@ -117,11 +117,10 @@ namespace Aura.PlayerControl
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            Camera mainCam = Camera.main;
-            if (mainCam != null)
+            Camera gameplayCam = ResolveGameplayCamera(out CameraBehavior cameraBehavior);
+            if (gameplayCam != null)
             {
-                _cameraTransform = mainCam.transform;
-                InjectCameraReference(mainCam);
+                InjectCameraReference(gameplayCam, cameraBehavior);
             }
 
             if (_rb != null)
@@ -319,33 +318,62 @@ namespace Aura.PlayerControl
             _rb.AddForce(Vector3.up * extraGravityY, ForceMode.Acceleration);
         }
 
-        private void InjectCameraReference(Camera cam)
+        /// <summary>
+        /// プレイヤーの基準となるメインカメラ（CameraBehavior 付きのカメラ）を判別して取得する。
+        /// </summary>
+        private static Camera ResolveGameplayCamera(out CameraBehavior cameraBehavior)
         {
-            // CameraBehavior コンポーネントを取得
-            _cameraBehavior = cam.GetComponent<CameraBehavior>();
+            Camera mainCam = Camera.main;
+            if (mainCam != null && mainCam.TryGetComponent(out cameraBehavior))
+            {
+                return mainCam;
+            }
+
+            cameraBehavior = FindFirstObjectByType<CameraBehavior>();
+            if (cameraBehavior != null && cameraBehavior.TryGetComponent(out Camera behaviorCam))
+            {
+                return behaviorCam;
+            }
+
+            cameraBehavior = null;
+            return mainCam;
+        }
+
+        private void InjectCameraReference(Camera cam, CameraBehavior cameraBehavior)
+        {
+            // CameraBehavior コンポーネントを保持
+            _cameraBehavior = cameraBehavior;
             if (_cameraBehavior != null)
             {
                 _cameraBehavior.SetAdsTransforms(_adsPosition, _aimPivot);
             }
 
-            // WaveEmitter へ照準カメラを渡す
+            // 演出カメラ切替時も行動のターゲットベクトルが変わらないよう、
+            // CameraBehavior が管理する独立した通常カメラ姿勢 Transform を基準として渡す
+            Transform actionCameraTransform = _cameraBehavior != null
+                ? _cameraBehavior.GameplayPoseTransform
+                : cam.transform;
+
+            _cameraTransform = actionCameraTransform;
+
+            // WaveEmitter へ照準基準を渡す
             if (_waveEmitter != null)
             {
-                _waveEmitter.AimOrigin = cam.transform;
+                _waveEmitter.AimOrigin = actionCameraTransform;
             }
-            // EchoController へ描画カメラを渡す
+            // EchoController へ描画カメラと正面基準を渡す
             if (_echoController != null)
             {
                 _echoController.TargetCamera = cam;
-                if(_echoController.DirectionTransform == null)
+                if (_echoController.DirectionTransform == null)
                 {
-                    _echoController.DirectionTransform = cam.transform; // 正面基準もカメラに
+                    _echoController.DirectionTransform = actionCameraTransform; // 正面基準も通常カメラ姿勢に
                 }
             }
-            // Phononkinesis へカメラを渡す
+            // Phononkinesis へ基準 Transform を渡す
             if (_phononkinesis != null)
             {
-                _phononkinesis.CameraTransform = cam.transform;
+                _phononkinesis.CameraTransform = actionCameraTransform;
             }
         }
     }
