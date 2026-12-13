@@ -9,34 +9,34 @@ namespace Aura.Sound
     [RequireComponent(typeof(AudioSource), typeof(OptionAudioChannel))]
     public sealed class SoundPlayer : MonoBehaviour
     {
-        [Header("基本")]
-        [SerializeField, Tooltip("鳴らす音")]
+        [Header("Sound")]
+        [SerializeField, Tooltip("鳴らす音のファイル。1つの SoundPlayer で1つの音を担当します")]
         private AudioClip _clip;
 
-        [SerializeField, Tooltip("どのオプション音量が効くか")]
+        [SerializeField, Tooltip("オプション画面のどの音量が効くか。効果音はSE、曲はBGM、声はVoice")]
         private OptionAudioCategory _category = OptionAudioCategory.SE;
 
-        [SerializeField, Tooltip("ループするか。オフなら鳴らすたびに重ねて鳴る、オンなら1つだけ鳴り続ける")]
+        [SerializeField, Tooltip("オフ: 鳴らすたびに重ねて鳴る(攻撃音など)。オン: 1つだけ鳴り続ける(BGM・環境音など)")]
         private bool _isLoop;
 
-        [SerializeField, Range(0f, 1f), Tooltip("最大音量")]
+        [SerializeField, Range(0f, 1f), Tooltip("この音の最大の大きさ(0〜1)。スクリプトの Volume はこれに掛ける倍率です")]
         private float _volume = 1f;
 
-        [Header("鳴らし方")]
-        [SerializeField, Tooltip("シーン開始時に自動で鳴らす。BGM向け")]
+        [Header("Playback")]
+        [SerializeField, Tooltip("シーン開始時に自動で鳴らす。BGMはオン、効果音はふつうオフ")]
         private bool _isPlayOnStart;
 
-        [SerializeField, Min(0f), Tooltip("ループ音の鳴り始め・止めるときのフェード秒数。0で即時。BGMは1秒くらい推奨")]
+        [SerializeField, Min(0f), Tooltip("ループ音の鳴り始め・止めるとき・音量を変えるときに、何秒かけて変えるか。0で即時。ループがオフなら使いません。BGMは1秒くらいがおすすめ")]
         private float _fadeTime = 0.2f;
 
-        [Header("位置")]
-        [SerializeField, Tooltip("オンならこのオブジェクトの位置から聞こえる")]
+        [Header("3D")]
+        [SerializeField, Tooltip("オン: このオブジェクトの位置から聞こえ、離れると小さくなる。オフ: どこにいても同じ大きさ(BGM・UIの音向け)")]
         private bool _isSpatial;
 
-        [SerializeField, Min(0f), Tooltip("この距離まではいつもの大きさ")]
+        [SerializeField, Min(0f), Tooltip("この距離(m)までは同じ大きさで聞こえます。Is Spatial がオンのときだけ使います")]
         private float _minDistance = 1f;
 
-        [SerializeField, Min(0f), Tooltip("この距離で聞こえなくなる")]
+        [SerializeField, Min(0f), Tooltip("この距離(m)で聞こえなくなります。Is Spatial がオンのときだけ使います")]
         private float _maxDistance = 30f;
 
         private AudioSource _source;
