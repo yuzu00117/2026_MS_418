@@ -2,7 +2,7 @@ using Aura.UI.Options;
 using Aura.Wave;
 using UnityEngine;
 
-namespace Aura.Sandbox.YamadaY
+namespace Aura.Sound
 {
     /// <summary>波を撃っている間だけ、ループ音を鳴らす。離したら短く小さくしてから止める。</summary>
     [RequireComponent(typeof(AudioSource), typeof(OptionAudioChannel))]
