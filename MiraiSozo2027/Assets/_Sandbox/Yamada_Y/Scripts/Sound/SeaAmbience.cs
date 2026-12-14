@@ -12,6 +12,9 @@ namespace Aura.Sound
         // 水面の当たり判定に当たらないよう、海の点は水面より少し上に取る
         private const float WaterSurfaceOffset = 0.5f;
         private const float FullSpread = 180f;
+        // 岸を探す箱を何段階で広げるか。水面の高さで厚さ±この値(m)の薄い箱を使う
+        private const int ShoreSteps = 6;
+        private const float ShoreHalfThickness = 0.5f;
         // カメラが床に近いと足元の床で海がさえぎられるため、さえぎりはこの高さ(m)上から調べる
         private const float OcclusionOriginOffset = 1.5f;
 
@@ -43,6 +46,13 @@ namespace Aura.Sound
 
         [SerializeField, Tooltip("地面・建物・壁・天井のレイヤー。プレイヤーや小物は外してください")]
         private LayerMask _obstacleMask = Physics.DefaultRaycastLayers;
+
+        [Header("岸辺")]
+        [SerializeField, Tooltip("オン: 海に接している物(岸・廃墟・岩)の近くだけで鳴らします。周りに何もない海の上では鳴りません。波が砕ける音向け")]
+        private bool _isShoreOnly;
+
+        [SerializeField, Min(0.1f), Tooltip("海に接している物を探す範囲(m)。これより遠いと鳴らず、近いほど大きくなります。Is Shore Only がオンのときだけ使います")]
+        private float _shoreRadius = 30f;
 
         [Header("音量")]
         [SerializeField, Range(0f, 1f), Tooltip("壁にさえぎられた海の点を何倍で数えるか。0で「壁の向こうは聞こえない」、1で「壁は関係ない」になります")]
@@ -178,7 +188,9 @@ namespace Aura.Sound
 
             // 割合をそのまま音量にすると中間が小さく聞こえるため、平方根で持ち上げる。
             // 音量のなめらかな変化は SoundPlayer のフェードに任せる
-            _soundPlayer.Volume = totalWeight > 0f ? Mathf.Sqrt(score / totalWeight) : 0f;
+            float volume = totalWeight > 0f ? Mathf.Sqrt(score / totalWeight) : 0f;
+            if (_isShoreOnly) volume *= EvaluateShore(new Vector3(listenerPos.x, waterHeight, listenerPos.z));
+            _soundPlayer.Volume = volume;
 
             // 見えている海が多いほどこもりを弱める
             float openness = seaWeight > 0f ? visibleWeight / seaWeight : 0f;
@@ -192,6 +204,23 @@ namespace Aura.Sound
             // そのときは音源の位置で偏らないよう、両耳に同じ大きさで届く180度まで広げる
             float bias = visibleWeight > 0f ? Mathf.Clamp01(horizontal.magnitude / visibleWeight) : 1f;
             _targetSpread = Mathf.Lerp(FullSpread, _spread, bias);
+        }
+
+        // 一番近い「水面をまたぐ物」が近いほど1、範囲外なら0を返す。
+        // 岸や廃墟の当たり判定は凹んだ形のメッシュが多く最近点を直接求められないため、
+        // 水面の高さの薄い箱を段階的に広げ、最初に何かに触れた大きさを距離とみなす
+        private float EvaluateShore(Vector3 center)
+        {
+            for (int i = 1; i <= ShoreSteps; i++)
+            {
+                float halfSize = _shoreRadius * i / ShoreSteps;
+                if (Physics.CheckBox(center, new Vector3(halfSize, ShoreHalfThickness, halfSize), Quaternion.identity,
+                        _obstacleMask, QueryTriggerInteraction.Ignore))
+                {
+                    return 1f - (float)(i - 1) / ShoreSteps;
+                }
+            }
+            return 0f;
         }
     }
 }

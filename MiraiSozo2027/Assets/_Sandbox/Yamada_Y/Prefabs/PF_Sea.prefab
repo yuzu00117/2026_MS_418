@@ -353,6 +353,8 @@ MonoBehaviour:
   _obstacleMask:
     serializedVersion: 2
     m_Bits: 385
+  _isShoreOnly: 0
+  _shoreRadius: 30
   _blockedWeight: 0.3
   _minCutoff: 800
   _maxCutoff: 22000
@@ -566,8 +568,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.SeaAmbience
   _ringRadii:
   - 10
+  - 25
   _ringWeights:
   - 3
+  - 2
   _pointsPerRing: 8
   _waterSurface: {fileID: 809176620118180019}
   _waterHeight: 0
@@ -575,6 +579,8 @@ MonoBehaviour:
   _obstacleMask:
     serializedVersion: 2
     m_Bits: 385
+  _isShoreOnly: 1
+  _shoreRadius: 30
   _blockedWeight: 0.3
   _minCutoff: 800
   _maxCutoff: 22000
