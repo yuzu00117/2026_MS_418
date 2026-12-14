@@ -1,0 +1,176 @@
+using UnityEngine;
+
+namespace Aura.Sound
+{
+    /// <summary>周りの地形から海の見え方を調べ、音量・こもり・音の方向を自動で変える。
+    /// SoundPlayer はループをオンにして使う。シーンに複数置いてよい(ざわめき用と波用など)。</summary>
+    [RequireComponent(typeof(SoundPlayer), typeof(AudioLowPassFilter))]
+    public sealed class SeaAmbience : MonoBehaviour
+    {
+        private const float TwoPi = 2f * Mathf.PI;
+
+        // 水面の当たり判定に当たらないよう、海の点は水面より少し上に取る
+        private const float WaterSurfaceOffset = 0.5f;
+
+        // レイの長さに足す余裕。地形の端ちょうどで判定がぶれないようにする
+        private const float RayExtraLength = 1f;
+
+        // 方向を求めるのに十分な大きさかを見るしきい値(2乗のまま比較して平方根を省く)
+        private const float MinDirectionSqrMagnitude = 0.0001f;
+
+        [Header("調べる範囲")]
+        [SerializeField, Tooltip("聞き手の周りで海かどうかを調べる円の半径(m)。内側の円ほど近くの地形を見ます")]
+        private float[] _ringRadii = { 10f, 25f, 50f };
+
+        [SerializeField, Tooltip("各円の重み。内側ほど大きい値にすると、近くの地形の影響が強くなります。数が半径より少ないときは足りない分を1として扱います")]
+        private float[] _ringWeights = { 3f, 2f, 1f };
+
+        [SerializeField, Min(1), Tooltip("1つの円の上で何か所調べるか。増やすほど細かく見ますが、処理が重くなります")]
+        private int _pointsPerRing = 8;
+
+        [Header("地形")]
+        [SerializeField, Tooltip("水面の高さ(ワールドY)。海かどうかの判定に使います")]
+        private float _waterHeight;
+
+        [SerializeField, Min(0f), Tooltip("水面からどれだけ上から下向きのレイを撃つか(m)。高い建物より大きくしてください")]
+        private float _rayStartHeight = 100f;
+
+        [SerializeField, Tooltip("地面・建物・壁・天井のレイヤー。プレイヤーや小物は外してください")]
+        private LayerMask _obstacleMask = Physics.DefaultRaycastLayers;
+
+        [Header("音量")]
+        [SerializeField, Range(0f, 1f), Tooltip("壁にさえぎられた海の点を何倍で数えるか。0で「壁の向こうは聞こえない」、1で「壁は関係ない」になります")]
+        private float _blockedWeight = 0.3f;
+
+        [Header("こもり")]
+        [SerializeField, Tooltip("海がほぼ隠れたときのこもり具合。小さいほど低い音だけになります(Hz)")]
+        private float _minCutoff = 800f;
+
+        [SerializeField, Tooltip("海がよく見えるときのこもり具合。通常はそのままの音になる高い値にします(Hz)")]
+        private float _maxCutoff = 22000f;
+
+        [SerializeField, Min(0f), Tooltip("こもり具合が変わる速さ。大きいほどすぐ変わります")]
+        private float _cutoffSmoothSpeed = 3f;
+
+        [Header("更新")]
+        [SerializeField, Min(0.01f), Tooltip("海かどうかを調べ直す間隔(秒)。小さくするほど反応が速くなりますが、処理が重くなります")]
+        private float _interval = 0.1f;
+
+        [SerializeField, Min(0f), Tooltip("聞き手から海の方向へ何m先に音源を置くか。音がそちらから聞こえるようにします")]
+        private float _sourceDistance = 3f;
+
+        private SoundPlayer _soundPlayer;
+        private AudioLowPassFilter _lowPass;
+        private AudioSource _source;
+        private Transform _listener;
+
+        private Vector3 _direction;
+        private float _currentCutoff;
+        private float _targetCutoff;
+        private float _timer;
+
+        private void Awake()
+        {
+            _soundPlayer = GetComponent<SoundPlayer>();
+            _lowPass = GetComponent<AudioLowPassFilter>();
+            _source = GetComponent<AudioSource>();
+
+            // 音源の位置を聞き手に合わせて動かすため、ドップラー効果で音程が揺れないように切る
+            _source.dopplerLevel = 0f;
+
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null) _listener = mainCamera.transform;
+            else
+            {
+                AudioListener listener = FindAnyObjectByType<AudioListener>();
+                if (listener != null) _listener = listener.transform;
+            }
+
+            _currentCutoff = _maxCutoff;
+            _targetCutoff = _maxCutoff;
+            _direction = Vector3.forward;
+        }
+
+        private void Update()
+        {
+            if (_listener == null) return;
+
+            // ポーズ中も海の聞こえ方は変わるので、止まった時間ではなく実際の時間で進める
+            _timer += Time.unscaledDeltaTime;
+            if (_timer >= _interval)
+            {
+                _timer -= _interval;
+                Evaluate();
+            }
+
+            // 耳は周波数を対数で感じるため、対数の上でなめらかに近づける
+            float t = 1f - Mathf.Exp(-_cutoffSmoothSpeed * Time.unscaledDeltaTime);
+            _currentCutoff = Mathf.Exp(Mathf.Lerp(Mathf.Log(_currentCutoff), Mathf.Log(_targetCutoff), t));
+            _lowPass.cutoffFrequency = _currentCutoff;
+
+            // 聞き手が動いても音源が付いてくるように、毎フレーム位置を合わせる
+            transform.position = _listener.position + _direction * _sourceDistance;
+        }
+
+        // Raycast は 0.1 秒ごとに最大48本(既定の 3円×8点×下向きと遮蔽の2本)をまとめて撃つ。
+        // この本数なら1フレームに集中しても十分軽いため、数フレームに分けていない。
+        // 円や点を大きく増やして重くなったときは、1フレームに1円ずつ処理する形に分ける。
+        private void Evaluate()
+        {
+            Vector3 listenerPos = _listener.position;
+            float totalWeight = 0f;
+            float seaWeight = 0f;
+            float visibleWeight = 0f;
+            float score = 0f;
+            Vector3 dirSum = Vector3.zero;
+
+            for (int i = 0; i < _ringRadii.Length; i++)
+            {
+                float radius = _ringRadii[i];
+                float weight = i < _ringWeights.Length ? _ringWeights[i] : 1f;
+                totalWeight += weight;
+
+                for (int j = 0; j < _pointsPerRing; j++)
+                {
+                    float angle = j * TwoPi / _pointsPerRing;
+                    Vector3 point = listenerPos + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+
+                    Vector3 rayStart = new Vector3(point.x, _waterHeight + _rayStartHeight, point.z);
+                    if (Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, _rayStartHeight + RayExtraLength,
+                            _obstacleMask, QueryTriggerInteraction.Ignore)
+                        && hit.point.y > _waterHeight)
+                    {
+                        // 水面より上で地面に当たったので陸。海ではないので数えない
+                        continue;
+                    }
+
+                    Vector3 target = new Vector3(point.x, _waterHeight + WaterSurfaceOffset, point.z);
+                    seaWeight += weight;
+
+                    if (Physics.Linecast(listenerPos, target, _obstacleMask, QueryTriggerInteraction.Ignore))
+                    {
+                        score += weight * _blockedWeight;
+                    }
+                    else
+                    {
+                        score += weight;
+                        visibleWeight += weight;
+                        dirSum += (target - listenerPos).normalized * weight;
+                    }
+                }
+            }
+
+            // 割合をそのまま音量にすると中間が小さく聞こえるため、平方根で持ち上げる。
+            // 音量のなめらかな変化は SoundPlayer のフェードに任せる
+            _soundPlayer.Volume = totalWeight > 0f ? Mathf.Sqrt(score / totalWeight) : 0f;
+
+            // 見えている海が多いほどこもりを弱める
+            float openness = seaWeight > 0f ? visibleWeight / seaWeight : 0f;
+            _targetCutoff = _minCutoff * Mathf.Pow(_maxCutoff / _minCutoff, openness);
+
+            // 見えている海が無いときは前の方向のままにする(ゼロ除算を避けるため)
+            Vector3 horizontal = new Vector3(dirSum.x, 0f, dirSum.z);
+            if (horizontal.sqrMagnitude > MinDirectionSqrMagnitude) _direction = horizontal.normalized;
+        }
+    }
+}
