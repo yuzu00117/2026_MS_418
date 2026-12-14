@@ -1362,6 +1362,7 @@ GameObject:
   - component: {fileID: 8195124412811087780}
   - component: {fileID: 6078496924057008535}
   - component: {fileID: 6977496726276636252}
+  - component: {fileID: 5382637496049860968}
   m_Layer: 10
   m_Name: WaveEmitterSound
   m_TagString: Untagged
@@ -1395,7 +1396,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: bbc9757bc32442249970f01d4548ae49, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -1507,8 +1508,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.WaveEmitterSound
   _emitter: {fileID: 6655375391944685074}
-  _maxVolume: 1
-  _fadeSpeed: 10
+--- !u!114 &5382637496049860968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9170531836831026993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31eaa27b6c0a2d7438ee51873d8f8759, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.SoundPlayer
+  _clip: {fileID: 8300000, guid: bbc9757bc32442249970f01d4548ae49, type: 3}
+  _category: 0
+  _isLoop: 1
+  _volume: 1
+  _isPlayOnStart: 0
+  _fadeTime: 0.1
+  _isSpatial: 0
+  _minDistance: 1
+  _maxDistance: 30
 --- !u!1001 &315005247700608838
 PrefabInstance:
   m_ObjectHideFlags: 0
