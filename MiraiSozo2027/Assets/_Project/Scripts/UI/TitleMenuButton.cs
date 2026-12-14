@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Aura.Title
+namespace Aura.UI
 {
     // タイトルメニューの1つのボタン。選択中だけ波の画像を表示する。
     [RequireComponent(typeof(Selectable))]
