@@ -1883,9 +1883,9 @@ MonoBehaviour:
   _clip: {fileID: 8300000, guid: bbc9757bc32442249970f01d4548ae49, type: 3}
   _category: 0
   _isLoop: 1
-  _volume: 1
+  _volume: 0.2
   _isPlayOnStart: 0
-  _fadeTime: 0.1
+  _fadeTime: 0.3
   _isSpatial: 0
   _minDistance: 1
   _maxDistance: 30
