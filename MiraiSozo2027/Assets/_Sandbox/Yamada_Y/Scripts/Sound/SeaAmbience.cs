@@ -11,6 +11,8 @@ namespace Aura.Sound
 
         // 水面の当たり判定に当たらないよう、海の点は水面より少し上に取る
         private const float WaterSurfaceOffset = 0.5f;
+        // カメラが床に近いと足元の床で海がさえぎられるため、さえぎりはこの高さ(m)上から調べる
+        private const float OcclusionOriginOffset = 1.5f;
 
         // レイの長さに足す余裕。地形の端ちょうどで判定がぶれないようにする
         private const float RayExtraLength = 1f;
@@ -121,6 +123,7 @@ namespace Aura.Sound
         private void Evaluate()
         {
             Vector3 listenerPos = _listener.position;
+            Vector3 occlusionOrigin = listenerPos + Vector3.up * OcclusionOriginOffset;
             float waterHeight = _waterSurface != null ? _waterSurface.position.y : _waterHeight;
             float totalWeight = 0f;
             float seaWeight = 0f;
@@ -151,7 +154,7 @@ namespace Aura.Sound
                     Vector3 target = new Vector3(point.x, waterHeight + WaterSurfaceOffset, point.z);
                     seaWeight += weight;
 
-                    if (Physics.Linecast(listenerPos, target, _obstacleMask, QueryTriggerInteraction.Ignore))
+                    if (Physics.Linecast(occlusionOrigin, target, _obstacleMask, QueryTriggerInteraction.Ignore))
                     {
                         score += weight * _blockedWeight;
                     }
