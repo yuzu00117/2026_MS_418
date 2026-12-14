@@ -11,6 +11,7 @@ namespace Aura.Sound
 
         // 水面の当たり判定に当たらないよう、海の点は水面より少し上に取る
         private const float WaterSurfaceOffset = 0.5f;
+        private const float FullSpread = 180f;
         // カメラが床に近いと足元の床で海がさえぎられるため、さえぎりはこの高さ(m)上から調べる
         private const float OcclusionOriginOffset = 1.5f;
 
@@ -64,7 +65,7 @@ namespace Aura.Sound
         [SerializeField, Min(0f), Tooltip("聞き手から海の方向へ何m先に音源を置くか。音がそちらから聞こえるようにします")]
         private float _sourceDistance = 3f;
 
-        [SerializeField, Range(0f, 360f), Tooltip("音の広がり(度)。0だと海の方向の耳だけに聞こえ、180で両耳に同じ大きさになります。海の方向も少し分かるよう間の値にします")]
+        [SerializeField, Range(0f, 360f), Tooltip("海が片側だけにあるときの音の広がり(度)。0だと海の方向の耳だけに聞こえ、180で両耳に同じ大きさになります。海が周りじゅうにあるときは自動で180に近づきます")]
         private float _spread = 120f;
 
         private SoundPlayer _soundPlayer;
@@ -75,6 +76,7 @@ namespace Aura.Sound
         private Vector3 _direction;
         private float _currentCutoff;
         private float _targetCutoff;
+        private float _targetSpread;
         private float _timer;
 
         private void Awake()
@@ -87,6 +89,7 @@ namespace Aura.Sound
             _source.dopplerLevel = 0f;
             // 1点から鳴らすと反対の耳に届かず不自然なため、左右に広げる
             _source.spread = _spread;
+            _targetSpread = _spread;
 
             Camera mainCamera = Camera.main;
             if (mainCamera != null) _listener = mainCamera.transform;
@@ -117,6 +120,7 @@ namespace Aura.Sound
             float t = 1f - Mathf.Exp(-_cutoffSmoothSpeed * Time.unscaledDeltaTime);
             _currentCutoff = Mathf.Exp(Mathf.Lerp(Mathf.Log(_currentCutoff), Mathf.Log(_targetCutoff), t));
             _lowPass.cutoffFrequency = _currentCutoff;
+            _source.spread = Mathf.Lerp(_source.spread, _targetSpread, t);
 
             // 聞き手が動いても音源が付いてくるように、毎フレーム位置を合わせる
             transform.position = _listener.position + _direction * _sourceDistance;
@@ -183,6 +187,11 @@ namespace Aura.Sound
             // 見えている海が無いときは前の方向のままにする(ゼロ除算を避けるため)
             Vector3 horizontal = new Vector3(dirSum.x, 0f, dirSum.z);
             if (horizontal.sqrMagnitude > MinDirectionSqrMagnitude) _direction = horizontal.normalized;
+
+            // 左右など反対側にも海があると矢印が打ち消し合い、片寄り度が0に近づく。
+            // そのときは音源の位置で偏らないよう、両耳に同じ大きさで届く180度まで広げる
+            float bias = visibleWeight > 0f ? Mathf.Clamp01(horizontal.magnitude / visibleWeight) : 1f;
+            _targetSpread = Mathf.Lerp(FullSpread, _spread, bias);
         }
     }
 }
