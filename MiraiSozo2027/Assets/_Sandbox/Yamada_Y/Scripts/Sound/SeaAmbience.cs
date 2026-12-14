@@ -29,7 +29,10 @@ namespace Aura.Sound
         private int _pointsPerRing = 8;
 
         [Header("地形")]
-        [SerializeField, Tooltip("水面の高さ(ワールドY)。海かどうかの判定に使います")]
+        [SerializeField, Tooltip("水面のオブジェクト。入れるとその高さを水面として使います(海のPrefabでは親の海を入れます)")]
+        private Transform _waterSurface;
+
+        [SerializeField, Tooltip("水面のオブジェクトが空のときに使う水面の高さ(ワールドY)。海かどうかの判定に使います")]
         private float _waterHeight;
 
         [SerializeField, Min(0f), Tooltip("水面からどれだけ上から下向きのレイを撃つか(m)。高い建物より大きくしてください")]
@@ -118,6 +121,7 @@ namespace Aura.Sound
         private void Evaluate()
         {
             Vector3 listenerPos = _listener.position;
+            float waterHeight = _waterSurface != null ? _waterSurface.position.y : _waterHeight;
             float totalWeight = 0f;
             float seaWeight = 0f;
             float visibleWeight = 0f;
@@ -135,16 +139,16 @@ namespace Aura.Sound
                     float angle = j * TwoPi / _pointsPerRing;
                     Vector3 point = listenerPos + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
 
-                    Vector3 rayStart = new Vector3(point.x, _waterHeight + _rayStartHeight, point.z);
+                    Vector3 rayStart = new Vector3(point.x, waterHeight + _rayStartHeight, point.z);
                     if (Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, _rayStartHeight + RayExtraLength,
                             _obstacleMask, QueryTriggerInteraction.Ignore)
-                        && hit.point.y > _waterHeight)
+                        && hit.point.y > waterHeight)
                     {
                         // 水面より上で地面に当たったので陸。海ではないので数えない
                         continue;
                     }
 
-                    Vector3 target = new Vector3(point.x, _waterHeight + WaterSurfaceOffset, point.z);
+                    Vector3 target = new Vector3(point.x, waterHeight + WaterSurfaceOffset, point.z);
                     seaWeight += weight;
 
                     if (Physics.Linecast(listenerPos, target, _obstacleMask, QueryTriggerInteraction.Ignore))
