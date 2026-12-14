@@ -338,30 +338,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cb0e205c9105334a9caed102fb4353e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.SeaAmbience
-  _ringRadii:
-  - 10
-  - 25
-  - 50
-  _ringWeights:
-  - 3
-  - 2
-  - 1
-  _pointsPerRing: 8
   _waterSurface: {fileID: 809176620118180019}
   _waterHeight: 0
+  _isShoreOnly: 0
+  _shoreRadius: 30
+  _oneSideSpread: 160
+  _sourceDistance: 3
+  _behindWallRatio: 0.3
+  _muffledCutoff: 800
+  _clearCutoff: 22000
+  _rings:
+  - _radius: 10
+    _weight: 3
+  - _radius: 25
+    _weight: 2
+  - _radius: 50
+    _weight: 1
+  _pointsPerRing: 8
   _rayStartHeight: 100
   _obstacleMask:
     serializedVersion: 2
     m_Bits: 385
-  _isShoreOnly: 0
-  _shoreRadius: 30
-  _blockedWeight: 0.3
-  _minCutoff: 800
-  _maxCutoff: 22000
-  _cutoffSmoothSpeed: 3
-  _interval: 0.1
-  _sourceDistance: 3
-  _spread: 160
+  _updateInterval: 0.1
+  _smoothSpeed: 3
 --- !u!1 &4811468780826092074
 GameObject:
   m_ObjectHideFlags: 0
@@ -566,25 +565,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6cb0e205c9105334a9caed102fb4353e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.Sound.SeaAmbience
-  _ringRadii:
-  - 10
-  - 25
-  _ringWeights:
-  - 3
-  - 2
-  _pointsPerRing: 8
   _waterSurface: {fileID: 809176620118180019}
   _waterHeight: 0
+  _isShoreOnly: 1
+  _shoreRadius: 50
+  _oneSideSpread: 160
+  _sourceDistance: 3
+  _behindWallRatio: 0.3
+  _muffledCutoff: 800
+  _clearCutoff: 22000
+  _rings:
+  - _radius: 10
+    _weight: 3
+  - _radius: 25
+    _weight: 2
+  _pointsPerRing: 8
   _rayStartHeight: 100
   _obstacleMask:
     serializedVersion: 2
     m_Bits: 385
-  _isShoreOnly: 1
-  _shoreRadius: 30
-  _blockedWeight: 0.3
-  _minCutoff: 800
-  _maxCutoff: 22000
-  _cutoffSmoothSpeed: 3
-  _interval: 0.1
-  _sourceDistance: 3
-  _spread: 160
+  _updateInterval: 0.1
+  _smoothSpeed: 3

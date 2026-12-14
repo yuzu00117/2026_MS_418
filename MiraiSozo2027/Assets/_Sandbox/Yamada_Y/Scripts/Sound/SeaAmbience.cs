@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Aura.Sound
 {
@@ -24,59 +25,82 @@ namespace Aura.Sound
         // 方向を求めるのに十分な大きさかを見るしきい値(2乗のまま比較して平方根を省く)
         private const float MinDirectionSqrMagnitude = 0.0001f;
 
-        [Header("調べる範囲")]
-        [SerializeField, Tooltip("聞き手の周りで海かどうかを調べる円の半径(m)。内側の円ほど近くの地形を見ます")]
-        private float[] _ringRadii = { 10f, 25f, 50f };
+        // 調べる円1つ分。半径と重みを1行で並べて、対応が分かるようにする
+        [System.Serializable]
+        private struct Ring
+        {
+            [SerializeField, Min(0f), Tooltip("円の半径(m)。聞き手からこの距離の地点が海かどうかを調べます")]
+            private float _radius;
 
-        [SerializeField, Tooltip("各円の重み。内側ほど大きい値にすると、近くの地形の影響が強くなります。数が半径より少ないときは足りない分を1として扱います")]
-        private float[] _ringWeights = { 3f, 2f, 1f };
+            [SerializeField, Min(0f), Tooltip("この円の重み。大きいほど音量への影響が強くなります。内側の円ほど大きくするのがおすすめ")]
+            private float _weight;
 
-        [SerializeField, Min(1), Tooltip("1つの円の上で何か所調べるか。増やすほど細かく見ますが、処理が重くなります")]
-        private int _pointsPerRing = 8;
+            public Ring(float radius, float weight)
+            {
+                _radius = radius;
+                _weight = weight;
+            }
 
-        [Header("地形")]
-        [SerializeField, Tooltip("水面のオブジェクト。入れるとその高さを水面として使います(海のPrefabでは親の海を入れます)")]
+            public float Radius => _radius;
+            public float Weight => _weight;
+        }
+
+        [Header("Water")]
+        [SerializeField, Tooltip("水面のオブジェクト。この高さを水面として使います。海のPrefabでは親の海が入っているので、触らなくて大丈夫です")]
         private Transform _waterSurface;
 
-        [SerializeField, Tooltip("水面のオブジェクトが空のときに使う水面の高さ(ワールドY)。海かどうかの判定に使います")]
+        [SerializeField, Tooltip("Water Surface が空のときだけ使う水面の高さ(ワールドY座標)")]
         private float _waterHeight;
 
-        [SerializeField, Min(0f), Tooltip("水面からどれだけ上から下向きのレイを撃つか(m)。高い建物より大きくしてください")]
-        private float _rayStartHeight = 100f;
-
-        [SerializeField, Tooltip("地面・建物・壁・天井のレイヤー。プレイヤーや小物は外してください")]
-        private LayerMask _obstacleMask = Physics.DefaultRaycastLayers;
-
-        [Header("岸辺")]
-        [SerializeField, Tooltip("オン: 海に接している物(岸・廃墟・岩)の近くだけで鳴らします。周りに何もない海の上では鳴りません。波が砕ける音向け")]
+        [Header("Shore")]
+        [SerializeField, Tooltip("オン: 海に接している物(岸・廃墟・岩)の近くだけで鳴らし、周りに何もない海の上では鳴らしません。波が砕ける音向け。オフ: 海が見えていれば鳴らします(ざわめき向け)")]
         private bool _isShoreOnly;
 
-        [SerializeField, Min(0.1f), Tooltip("海に接している物を探す範囲(m)。これより遠いと鳴らず、近いほど大きくなります。Is Shore Only がオンのときだけ使います")]
+        [SerializeField, Min(0.1f), Tooltip("海に接している物を探す範囲(m)。これより遠いと鳴らず、近いほど大きくなります。Is Shore Only がオンのときだけ使います。目安: 30")]
         private float _shoreRadius = 30f;
 
-        [Header("音量")]
-        [SerializeField, Range(0f, 1f), Tooltip("壁にさえぎられた海の点を何倍で数えるか。0で「壁の向こうは聞こえない」、1で「壁は関係ない」になります")]
-        private float _blockedWeight = 0.3f;
+        [Header("Stereo")]
+        [FormerlySerializedAs("_spread")]
+        [SerializeField, Range(0f, 360f), Tooltip("海が片側だけにあるときの音の広がり(度)。0で海側の耳だけ、180で両耳に同じ大きさで聞こえます。海が周りじゅうにあるときは自動で180に近づきます。目安: 120〜160")]
+        private float _oneSideSpread = 120f;
 
-        [Header("こもり")]
-        [SerializeField, Tooltip("海がほぼ隠れたときのこもり具合。小さいほど低い音だけになります(Hz)")]
-        private float _minCutoff = 800f;
-
-        [SerializeField, Tooltip("海がよく見えるときのこもり具合。通常はそのままの音になる高い値にします(Hz)")]
-        private float _maxCutoff = 22000f;
-
-        [SerializeField, Min(0f), Tooltip("こもり具合が変わる速さ。大きいほどすぐ変わります")]
-        private float _cutoffSmoothSpeed = 3f;
-
-        [Header("更新")]
-        [SerializeField, Min(0.01f), Tooltip("海かどうかを調べ直す間隔(秒)。小さくするほど反応が速くなりますが、処理が重くなります")]
-        private float _interval = 0.1f;
-
-        [SerializeField, Min(0f), Tooltip("聞き手から海の方向へ何m先に音源を置くか。音がそちらから聞こえるようにします")]
+        [SerializeField, Min(0f), Tooltip("聞き手から海の方向へ何m先に音を置くか。音が海の方から聞こえるようにするためのものです。目安: 3")]
         private float _sourceDistance = 3f;
 
-        [SerializeField, Range(0f, 360f), Tooltip("海が片側だけにあるときの音の広がり(度)。0だと海の方向の耳だけに聞こえ、180で両耳に同じ大きさになります。海が周りじゅうにあるときは自動で180に近づきます")]
-        private float _spread = 120f;
+        [Header("Behind Walls")]
+        [FormerlySerializedAs("_blockedWeight")]
+        [SerializeField, Range(0f, 1f), Tooltip("壁の向こうにある海を、どれだけ聞こえるとみなすか。0で「壁の向こうは聞こえない」、1で「壁は関係ない」。目安: 0.3")]
+        private float _behindWallRatio = 0.3f;
+
+        [FormerlySerializedAs("_minCutoff")]
+        [SerializeField, Range(10f, 22000f), Tooltip("海がほとんど壁に隠れたときの音のこもり具合(Hz)。小さいほど低い音だけの、こもった音になります。目安: 800")]
+        private float _muffledCutoff = 800f;
+
+        [FormerlySerializedAs("_maxCutoff")]
+        [SerializeField, Range(10f, 22000f), Tooltip("海がよく見えるときの音のこもり具合(Hz)。22000でこもりなし(元の音のまま)です")]
+        private float _clearCutoff = 22000f;
+
+        [Header("Detection")]
+        [SerializeField, Tooltip("聞き手の周りで海かどうかを調べる円。1行が円1つです。普段は触らなくて大丈夫です")]
+        private Ring[] _rings = { new Ring(10f, 3f), new Ring(25f, 2f), new Ring(50f, 1f) };
+
+        [SerializeField, Min(1), Tooltip("1つの円の上で何か所調べるか。増やすほど細かく調べますが、処理が重くなります。目安: 8")]
+        private int _pointsPerRing = 8;
+
+        [SerializeField, Min(0f), Tooltip("水面からどれだけ上から下向きに地面を探すか(m)。ステージで一番高い建物より大きくしてください")]
+        private float _rayStartHeight = 100f;
+
+        [SerializeField, Tooltip("地面・建物・壁・天井のレイヤー。プレイヤーや小物のレイヤーは外してください")]
+        private LayerMask _obstacleMask = Physics.DefaultRaycastLayers;
+
+        [Header("Update")]
+        [FormerlySerializedAs("_interval")]
+        [SerializeField, Min(0.01f), Tooltip("周りを調べ直す間隔(秒)。小さいほど反応が速くなりますが、処理が重くなります。目安: 0.1")]
+        private float _updateInterval = 0.1f;
+
+        [FormerlySerializedAs("_cutoffSmoothSpeed")]
+        [SerializeField, Min(0f), Tooltip("こもり具合と広がりが変わる速さ。大きいほどすぐ変わります。目安: 3")]
+        private float _smoothSpeed = 3f;
 
         private SoundPlayer _soundPlayer;
         private AudioLowPassFilter _lowPass;
@@ -98,8 +122,8 @@ namespace Aura.Sound
             // 音源の位置を聞き手に合わせて動かすため、ドップラー効果で音程が揺れないように切る
             _source.dopplerLevel = 0f;
             // 1点から鳴らすと反対の耳に届かず不自然なため、左右に広げる
-            _source.spread = _spread;
-            _targetSpread = _spread;
+            _source.spread = _oneSideSpread;
+            _targetSpread = _oneSideSpread;
 
             Camera mainCamera = Camera.main;
             if (mainCamera != null) _listener = mainCamera.transform;
@@ -109,8 +133,8 @@ namespace Aura.Sound
                 if (listener != null) _listener = listener.transform;
             }
 
-            _currentCutoff = _maxCutoff;
-            _targetCutoff = _maxCutoff;
+            _currentCutoff = _clearCutoff;
+            _targetCutoff = _clearCutoff;
             _direction = Vector3.forward;
         }
 
@@ -120,14 +144,14 @@ namespace Aura.Sound
 
             // ポーズ中も海の聞こえ方は変わるので、止まった時間ではなく実際の時間で進める
             _timer += Time.unscaledDeltaTime;
-            if (_timer >= _interval)
+            if (_timer >= _updateInterval)
             {
-                _timer -= _interval;
+                _timer -= _updateInterval;
                 Evaluate();
             }
 
             // 耳は周波数を対数で感じるため、対数の上でなめらかに近づける
-            float t = 1f - Mathf.Exp(-_cutoffSmoothSpeed * Time.unscaledDeltaTime);
+            float t = 1f - Mathf.Exp(-_smoothSpeed * Time.unscaledDeltaTime);
             _currentCutoff = Mathf.Exp(Mathf.Lerp(Mathf.Log(_currentCutoff), Mathf.Log(_targetCutoff), t));
             _lowPass.cutoffFrequency = _currentCutoff;
             _source.spread = Mathf.Lerp(_source.spread, _targetSpread, t);
@@ -150,10 +174,10 @@ namespace Aura.Sound
             float score = 0f;
             Vector3 dirSum = Vector3.zero;
 
-            for (int i = 0; i < _ringRadii.Length; i++)
+            foreach (Ring ring in _rings)
             {
-                float radius = _ringRadii[i];
-                float weight = i < _ringWeights.Length ? _ringWeights[i] : 1f;
+                float radius = ring.Radius;
+                float weight = ring.Weight;
                 totalWeight += weight;
 
                 for (int j = 0; j < _pointsPerRing; j++)
@@ -175,7 +199,7 @@ namespace Aura.Sound
 
                     if (Physics.Linecast(occlusionOrigin, target, _obstacleMask, QueryTriggerInteraction.Ignore))
                     {
-                        score += weight * _blockedWeight;
+                        score += weight * _behindWallRatio;
                     }
                     else
                     {
@@ -194,7 +218,7 @@ namespace Aura.Sound
 
             // 見えている海が多いほどこもりを弱める
             float openness = seaWeight > 0f ? visibleWeight / seaWeight : 0f;
-            _targetCutoff = _minCutoff * Mathf.Pow(_maxCutoff / _minCutoff, openness);
+            _targetCutoff = _muffledCutoff * Mathf.Pow(_clearCutoff / _muffledCutoff, openness);
 
             // 見えている海が無いときは前の方向のままにする(ゼロ除算を避けるため)
             Vector3 horizontal = new Vector3(dirSum.x, 0f, dirSum.z);
@@ -203,7 +227,7 @@ namespace Aura.Sound
             // 左右など反対側にも海があると矢印が打ち消し合い、片寄り度が0に近づく。
             // そのときは音源の位置で偏らないよう、両耳に同じ大きさで届く180度まで広げる
             float bias = visibleWeight > 0f ? Mathf.Clamp01(horizontal.magnitude / visibleWeight) : 1f;
-            _targetSpread = Mathf.Lerp(FullSpread, _spread, bias);
+            _targetSpread = Mathf.Lerp(FullSpread, _oneSideSpread, bias);
         }
 
         // 一番近い「水面をまたぐ物」が近いほど1、範囲外なら0を返す。
