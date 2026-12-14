@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Aura.Title
+namespace Aura.UI
 {
     // タイトル画面のメニュー。最初のボタンの選択と設定画面の開閉を扱う。
     public class TitleMenu : MonoBehaviour
