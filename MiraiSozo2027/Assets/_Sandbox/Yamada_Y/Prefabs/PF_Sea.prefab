@@ -295,7 +295,7 @@ MonoBehaviour:
   _clip: {fileID: 8300000, guid: c49f02be661cde1459c89dbb661a3660, type: 3}
   _category: 0
   _isLoop: 1
-  _volume: 0.5
+  _volume: 0.45
   _isPlayOnStart: 1
   _fadeTime: 1
   _isSpatial: 1
@@ -359,6 +359,7 @@ MonoBehaviour:
   _cutoffSmoothSpeed: 3
   _interval: 0.1
   _sourceDistance: 3
+  _spread: 160
 --- !u!1 &4811468780826092074
 GameObject:
   m_ObjectHideFlags: 0
@@ -520,7 +521,7 @@ MonoBehaviour:
   _clip: {fileID: 8300000, guid: a115421dc63f9f440bd63bbefd39c48e, type: 3}
   _category: 0
   _isLoop: 1
-  _volume: 0.1
+  _volume: 0.08
   _isPlayOnStart: 1
   _fadeTime: 1
   _isSpatial: 1
@@ -580,3 +581,4 @@ MonoBehaviour:
   _cutoffSmoothSpeed: 3
   _interval: 0.1
   _sourceDistance: 3
+  _spread: 160
