@@ -64,6 +64,9 @@ namespace Aura.Sound
         [SerializeField, Min(0f), Tooltip("聞き手から海の方向へ何m先に音源を置くか。音がそちらから聞こえるようにします")]
         private float _sourceDistance = 3f;
 
+        [SerializeField, Range(0f, 360f), Tooltip("音の広がり(度)。0だと海の方向の耳だけに聞こえ、180で両耳に同じ大きさになります。海の方向も少し分かるよう間の値にします")]
+        private float _spread = 120f;
+
         private SoundPlayer _soundPlayer;
         private AudioLowPassFilter _lowPass;
         private AudioSource _source;
@@ -82,6 +85,8 @@ namespace Aura.Sound
 
             // 音源の位置を聞き手に合わせて動かすため、ドップラー効果で音程が揺れないように切る
             _source.dopplerLevel = 0f;
+            // 1点から鳴らすと反対の耳に届かず不自然なため、左右に広げる
+            _source.spread = _spread;
 
             Camera mainCamera = Camera.main;
             if (mainCamera != null) _listener = mainCamera.transform;
