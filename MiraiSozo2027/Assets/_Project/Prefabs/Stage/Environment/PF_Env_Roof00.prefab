@@ -52,6 +52,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Env_Roof00
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: ed7ab6d6e7334013b576ff1b9db1dd7d, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value:
+      objectReference: {fileID: 2100000, guid: 30a8a85bf7c844a3a8355de6c202e8cb, type: 2}
+    - target: {fileID: -7511558181221131132, guid: ed7ab6d6e7334013b576ff1b9db1dd7d, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value:
+      objectReference: {fileID: 2100000, guid: 62c3bed25bc0467090ba700ba29f2cdb, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
