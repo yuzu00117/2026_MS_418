@@ -143,7 +143,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8d9f689225748beb544e1c4504abd8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Options.OptionAudioChannel
-  _category: 0
+  _category: 1
 --- !u!114 &7304378699813353402
 MonoBehaviour:
   m_ObjectHideFlags: 0
