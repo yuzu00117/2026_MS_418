@@ -6,15 +6,16 @@ namespace Aura.Gimmick
 {
     /// @brief 念力で掴んで倒すレバー。オン側の端まで倒すとオン、オフ側の端まで戻すとオフになる
     /// 「オンになったときの処理」に GimmickMover の Activate、「オフになったときの処理」に Deactivate などをつなぐ
-    /// 倒し方は HingeJoint（軸を中心に回る仕組み）に任せる。倒せる範囲は、このコンポーネントの角度で決める
+    /// 念力で掴むのは棒ではなく、軸に固定されていない見えない「つまみ」。棒はつまみのある向きへ HingeJoint の Spring で回る
+    /// （棒を直接引っ張ると、軸に向かう分の力が打ち消されて、狙った向きへうまく倒れないため）
     /// 置き方:
     /// - このコンポーネントはレバー全体の親に付ける（設定しやすくするため）。
-    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody・PhononkinesisTarget を付ける
+    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody を付ける
     /// - 棒の位置（原点）は持ち手に置き、HingeJoint の Anchor（回る軸）は根元に置く
-    ///   （念力は原点を引っ張るので、原点が軸の上にあると引っ張っても回らない）
-    /// - 棒の PhononkinesisTarget は「掴んでいる間も回転できる」を ON、
-    ///   「手放したときの挙動」を AlwaysStayFloating にする（離したらその場で止まる）
-    /// - 棒の Rigidbody は Is Kinematic を ON にしておく（掴むまで倒れないように）
+    /// - 棒の Rigidbody は Is Kinematic を OFF、Use Gravity を OFF にする（Spring で回すため）
+    /// - つまみは親の子に置き、Rigidbody（Is Kinematic ON）・PhononkinesisTarget・Trigger の Collider を付ける。
+    ///   Collider は棒の見た目を少し大きめに覆う（念力のレイが棒より先につまみに当たるように）
+    /// - つまみの PhononkinesisTarget は「手放したときの挙動」を Auto か AlwaysStayFloating にする（離したら Kinematic に戻る）
     /// - 置いたときの角度が 0 度。そこから「オフ側の角度」「オン側の角度」まで倒れる
     public sealed class PsychoLever : MonoBehaviour
     {
@@ -22,6 +23,18 @@ namespace Aura.Gimmick
         [Tooltip("倒す棒に付いている HingeJoint。\n" +
                  "空欄のときは、自分と子の中から自動で探す")]
         [SerializeField] private HingeJoint _hinge;  ///< 軸を中心に回る仕組み。今の角度を読むのと、倒せる範囲を決めるのに使う
+
+        [InspectorLabel("つまみ（念力で掴む物）")]
+        [Tooltip("念力で掴む、見えないつまみの Rigidbody。掴まれていない間は棒の持ち手に付いていく")]
+        [SerializeField] private Rigidbody _grip;  ///< 念力で掴む物。これがある向きへ棒を回す
+
+        [InspectorLabel("倒す強さ")]
+        [Tooltip("つまみの向きへ棒を回す強さ。小さいと遅れてついてくる。大きすぎると端でぶるぶる揺れる")]
+        [SerializeField, Min(0.0f)] private float _turnSpring = 50.0f;  ///< HingeJoint の Spring の強さ
+
+        [InspectorLabel("揺れの止まりやすさ")]
+        [Tooltip("回すときのブレーキ。小さいと行き過ぎて揺れる。大きいと動きが重くなる")]
+        [SerializeField, Min(0.0f)] private float _turnDamper = 5.0f;  ///< HingeJoint の Spring の Damper
 
         [InspectorLabel("オフ側の角度（度）")]
         [Tooltip("オフ側の端の角度（度）。置いたときの向きが 0 度。\n" +
@@ -64,7 +77,8 @@ namespace Aura.Gimmick
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");          ///< URP のマテリアルの色
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< URP のマテリアルの発光色
 
-        private MaterialPropertyBlock _lightPropertyBlock;  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
+        private MaterialPropertyBlock _lightPropertyBlock;
+        private Rigidbody _stickBody;  ///< 棒の Rigidbody。つまみを持ち手に付いていかせるのと、向きを測るのに使う  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
 
         /// @brief オンになっているか
         public bool IsOn { get; private set; }
@@ -81,14 +95,16 @@ namespace Aura.Gimmick
             {
                 _hinge = GetComponentInChildren<HingeJoint>();
             }
-            if (_hinge == null)
+            if (_hinge == null || _grip == null)
             {
                 // 棒が見つからないと角度を読めないので、置き方の間違いを知らせて動かさない
-                Debug.LogError($"{name}: PsychoLever の「回る棒（HingeJoint）」が見つかりません。子の棒に HingeJoint を付けてください", this);
+                Debug.LogError($"{name}: PsychoLever の「回る棒（HingeJoint）」か「つまみ」がありません。子の棒に HingeJoint を付け、つまみを設定してください", this);
                 enabled = false;
                 return;
             }
+            _stickBody = _hinge.GetComponent<Rigidbody>();
             ApplyLimits();
+            ApplySpring(_hinge.angle);
             _lightPropertyBlock = new MaterialPropertyBlock();
         }
 
@@ -107,7 +123,38 @@ namespace Aura.Gimmick
 
         private void FixedUpdate()
         {
+            // つまみは手放されると念力が Kinematic に戻すので、Kinematic なら掴まれていない
+            if (_grip.isKinematic)
+            {
+                // 次に掴むときに持ち手から掴めるよう、持ち手に付いていかせる
+                _grip.position = _stickBody.position;
+                _grip.rotation = _stickBody.rotation;
+            }
+            else
+            {
+                JointLimits limits = _hinge.limits;
+                ApplySpring(Mathf.Clamp(_hinge.angle + GetGripAngleOffset(), limits.min, limits.max));
+            }
             UpdateState();
+        }
+
+        /// @brief 持ち手から見て、つまみが軸の周りに何度ずれているか
+        /// HingeJoint の角度は軸の周りの右回りを正とするので、同じ測り方（SignedAngle）でそろえる
+        private float GetGripAngleOffset()
+        {
+            Transform stick = _stickBody.transform;
+            Vector3 axis = stick.TransformDirection(_hinge.axis);
+            Vector3 pivot = stick.TransformPoint(_hinge.anchor);
+            Vector3 toHandle = Vector3.ProjectOnPlane(_stickBody.position - pivot, axis);
+            Vector3 toGrip = Vector3.ProjectOnPlane(_grip.position - pivot, axis);
+            return Vector3.SignedAngle(toHandle, toGrip, axis);
+        }
+
+        /// @brief 棒を指定の角度へ回す。手放したあとも最後の角度のまま止まるよう、Spring は常に ON にしておく
+        private void ApplySpring(float targetAngle)
+        {
+            _hinge.spring = new JointSpring { spring = _turnSpring, damper = _turnDamper, targetPosition = targetAngle };
+            _hinge.useSpring = true;
         }
 
         /// @brief 倒せる範囲を HingeJoint に設定する。跳ね返ると端で揺れて判定がぶれるので、跳ね返りは 0 にする
