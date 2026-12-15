@@ -6,13 +6,14 @@ namespace Aura.Gimmick
 {
     /// @brief 念力で掴んで倒すレバー。オン側の端まで倒すとオン、オフ側の端まで戻すとオフになる
     /// 「オンになったときの処理」に GimmickMover の Activate、「オフになったときの処理」に Deactivate などをつなぐ
-    /// 念力で掴むのは棒ではなく、軸に固定されていない見えない「つまみ」。棒はつまみのある向きへ HingeJoint の Spring で回る
-    /// （棒を直接引っ張ると、軸に向かう分の力が打ち消されて、狙った向きへうまく倒れないため）
+    /// 念力で掴むのは棒ではなく、見えない「つまみ」。つまみのある向きへ、このスクリプトが棒を直接回す
+    /// （棒を物理で引っ張ると、軸に向かう分の力が打ち消されて、狙った向きへうまく倒れないため）
+    /// 掴んでいる間、つまみは持ち手が通れる弧の上に戻す。レバーから離れた所まで動かせないようにするため
     /// 置き方:
     /// - このコンポーネントはレバー全体の親に付ける（設定しやすくするため）。
-    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody を付ける
+    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody を付ける。HingeJoint は回る軸と中心を決めるためだけに使う
     /// - 棒の位置（原点）は持ち手に置き、HingeJoint の Anchor（回る軸）は根元に置く
-    /// - 棒の Rigidbody は Is Kinematic を OFF、Use Gravity を OFF にする（Spring で回すため）
+    /// - 棒の Rigidbody は Is Kinematic を ON にする（物理では動かさず、このスクリプトが回すため）
     /// - つまみは親の子に置き、Rigidbody（Is Kinematic ON）・PhononkinesisTarget・Trigger の Collider を付ける。
     ///   Collider は棒の見た目を少し大きめに覆う（念力のレイが棒より先につまみに当たるように）
     /// - つまみの PhononkinesisTarget は「手放したときの挙動」を Auto か AlwaysStayFloating にする（離したら Kinematic に戻る）
@@ -27,14 +28,6 @@ namespace Aura.Gimmick
         [InspectorLabel("つまみ（念力で掴む物）")]
         [Tooltip("念力で掴む、見えないつまみの Rigidbody。掴まれていない間は棒の持ち手に付いていく")]
         [SerializeField] private Rigidbody _grip;  ///< 念力で掴む物。これがある向きへ棒を回す
-
-        [InspectorLabel("倒す強さ")]
-        [Tooltip("つまみの向きへ棒を回す強さ。小さいと遅れてついてくる。大きすぎると端でぶるぶる揺れる")]
-        [SerializeField, Min(0.0f)] private float _turnSpring = 50.0f;  ///< HingeJoint の Spring の強さ
-
-        [InspectorLabel("揺れの止まりやすさ")]
-        [Tooltip("回すときのブレーキ。小さいと行き過ぎて揺れる。大きいと動きが重くなる")]
-        [SerializeField, Min(0.0f)] private float _turnDamper = 5.0f;  ///< HingeJoint の Spring の Damper
 
         [InspectorLabel("オフ側の角度（度）")]
         [Tooltip("オフ側の端の角度（度）。置いたときの向きが 0 度。\n" +
@@ -77,8 +70,13 @@ namespace Aura.Gimmick
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");          ///< URP のマテリアルの色
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< URP のマテリアルの発光色
 
-        private MaterialPropertyBlock _lightPropertyBlock;
-        private Rigidbody _stickBody;  ///< 棒の Rigidbody。つまみを持ち手に付いていかせるのと、向きを測るのに使う  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
+        private MaterialPropertyBlock _lightPropertyBlock;  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
+        private Transform _stick;          ///< 回す棒
+        private Vector3 _axis;             ///< 回る軸の向き（棒の親から見た向き）
+        private Vector3 _pivot;            ///< 回る中心（棒の親から見た位置）
+        private Vector3 _baseLocalPosition;      ///< 置いたとき（0 度）の棒の位置
+        private Quaternion _baseLocalRotation;   ///< 置いたとき（0 度）の棒の向き
+        private float _angle;              ///< 今の角度（度）。置いたときが 0 度
 
         /// @brief オンになっているか
         public bool IsOn { get; private set; }
@@ -86,7 +84,7 @@ namespace Aura.Gimmick
         /// @brief 今どこまで倒れているか（オフ側の端 0、オン側の端 1）
         public float GetProgress()
         {
-            return Mathf.InverseLerp(_offAngle, _onAngle, _hinge.angle);
+            return Mathf.InverseLerp(_offAngle, _onAngle, _angle);
         }
 
         private void Awake()
@@ -102,9 +100,14 @@ namespace Aura.Gimmick
                 enabled = false;
                 return;
             }
-            _stickBody = _hinge.GetComponent<Rigidbody>();
-            ApplyLimits();
-            ApplySpring(_hinge.angle);
+            // 軸と中心は親から見た値で覚える。レバーごと動く床に載せても、ずれないようにするため
+            // （HingeJoint.angle は物理が動き出す前だと NaN を返すので、角度は自分で覚える）
+            _stick = _hinge.transform;
+            Transform parent = _stick.parent;
+            _axis = parent.InverseTransformDirection(_stick.TransformDirection(_hinge.axis)).normalized;
+            _pivot = parent.InverseTransformPoint(_stick.TransformPoint(_hinge.anchor));
+            _baseLocalPosition = _stick.localPosition;
+            _baseLocalRotation = _stick.localRotation;
             _lightPropertyBlock = new MaterialPropertyBlock();
         }
 
@@ -124,48 +127,34 @@ namespace Aura.Gimmick
         private void FixedUpdate()
         {
             // つまみは手放されると念力が Kinematic に戻すので、Kinematic なら掴まれていない
-            if (_grip.isKinematic)
+            if (!_grip.isKinematic)
             {
-                // 次に掴むときに持ち手から掴めるよう、持ち手に付いていかせる
-                _grip.position = _stickBody.position;
-                _grip.rotation = _stickBody.rotation;
+                // 前の角度からの差で動かす。-180 度と 180 度の境目をまたいでも、反対側の端へ飛ばないようにするため
+                float delta = Mathf.DeltaAngle(_angle, GetGripAngle());
+                _angle = Mathf.Clamp(_angle + delta, Mathf.Min(_offAngle, _onAngle), Mathf.Max(_offAngle, _onAngle));
+                RotateStick();
             }
-            else
-            {
-                JointLimits limits = _hinge.limits;
-                ApplySpring(Mathf.Clamp(_hinge.angle + GetGripAngleOffset(), limits.min, limits.max));
-            }
+            // 掴んでいる間はレバーから離れないように、離したあとは次に持ち手から掴めるように、つまみを持ち手に戻す
+            _grip.position = _stick.position;
+            _grip.rotation = _stick.rotation;
             UpdateState();
         }
 
-        /// @brief 持ち手から見て、つまみが軸の周りに何度ずれているか
-        /// HingeJoint の角度は軸の周りの右回りを正とするので、同じ測り方（SignedAngle）でそろえる
-        private float GetGripAngleOffset()
+        /// @brief つまみが、置いたときの持ち手から軸の周りに何度回った所にあるか
+        private float GetGripAngle()
         {
-            Transform stick = _stickBody.transform;
-            Vector3 axis = stick.TransformDirection(_hinge.axis);
-            Vector3 pivot = stick.TransformPoint(_hinge.anchor);
-            Vector3 toHandle = Vector3.ProjectOnPlane(_stickBody.position - pivot, axis);
-            Vector3 toGrip = Vector3.ProjectOnPlane(_grip.position - pivot, axis);
-            return Vector3.SignedAngle(toHandle, toGrip, axis);
+            Vector3 grip = _stick.parent.InverseTransformPoint(_grip.position);
+            Vector3 toBaseHandle = Vector3.ProjectOnPlane(_baseLocalPosition - _pivot, _axis);
+            Vector3 toGrip = Vector3.ProjectOnPlane(grip - _pivot, _axis);
+            return Vector3.SignedAngle(toBaseHandle, toGrip, _axis);
         }
 
-        /// @brief 棒を指定の角度へ回す。手放したあとも最後の角度のまま止まるよう、Spring は常に ON にしておく
-        private void ApplySpring(float targetAngle)
+        /// @brief 棒を今の角度まで、回る中心の周りに回す
+        private void RotateStick()
         {
-            _hinge.spring = new JointSpring { spring = _turnSpring, damper = _turnDamper, targetPosition = targetAngle };
-            _hinge.useSpring = true;
-        }
-
-        /// @brief 倒せる範囲を HingeJoint に設定する。跳ね返ると端で揺れて判定がぶれるので、跳ね返りは 0 にする
-        private void ApplyLimits()
-        {
-            JointLimits limits = _hinge.limits;
-            limits.min = Mathf.Min(_offAngle, _onAngle);
-            limits.max = Mathf.Max(_offAngle, _onAngle);
-            limits.bounciness = 0.0f;
-            _hinge.limits = limits;
-            _hinge.useLimits = true;
+            Quaternion turn = Quaternion.AngleAxis(_angle, _axis);
+            _stick.localPosition = _pivot + turn * (_baseLocalPosition - _pivot);
+            _stick.localRotation = turn * _baseLocalRotation;
         }
 
         /// @brief 倒れ具合を見て、オンとオフを切り替える
