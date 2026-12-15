@@ -109,9 +109,9 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _GradientHeight: 1
-    - _GradientOffset: 0.5
-    - _GradientStrength: 0
+    - _GradientHeight: 10
+    - _GradientOffset: 1
+    - _GradientStrength: 0.22
     - _Lite: 0
     - _Metallic: 0
     - _OcclusionStrength: 1
