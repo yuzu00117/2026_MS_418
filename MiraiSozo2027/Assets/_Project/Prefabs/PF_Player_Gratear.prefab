@@ -1342,6 +1342,23 @@ MonoBehaviour:
   _beamWidth: 0.1
   _searchColor: {r: 0.2, g: 0.8, b: 1, a: 1}
   _lockColor: {r: 0.1695311, g: 1, b: 0, a: 1}
+  _stretchWarningColor: {r: 1, g: 0.25, b: 0.15, a: 0.85}
+  _isObstacleClampEnabled: 1
+  _obstacleMask:
+    serializedVersion: 2
+    m_Bits: 3507
+  _obstacleMargin: 0.05
+  _isAutoReleaseEnabled: 1
+  _autoReleaseDeviationDistance: 7
+  _autoReleaseExtraRange: 6
+  _autoReleaseGraceDuration: 1.5
+  _isStuckAssistEnabled: 1
+  _stuckMinDeviationDistance: 0.6
+  _stuckProgressSpeedThreshold: 1.5
+  _stuckDetectDelay: 0.15
+  _stuckPushOutSpeed: 2.5
+  _stuckLiftSpeed: 2.2
+  _stuckSlideDamping: 0.6
   _cameraTransform: {fileID: 0}
   _targetHeadTransform: {fileID: 8451176360228398916}
   _playerCenter: {fileID: 6058487434095899072}
