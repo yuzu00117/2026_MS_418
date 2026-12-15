@@ -53,9 +53,13 @@ PrefabInstance:
       value: PF_Env_Column00
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 9917ae22b9df4130ab470c89fe622efd, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: m_Materials.Array.data[0]
       value:
       objectReference: {fileID: 2100000, guid: 62c3bed25bc0467090ba700ba29f2cdb, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 9917ae22b9df4130ab470c89fe622efd, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value:
+      objectReference: {fileID: 2100000, guid: c32dc8366de8ca2479c15d0a80752664, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
