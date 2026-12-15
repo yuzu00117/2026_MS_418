@@ -6,28 +6,24 @@ namespace Aura.Gimmick
 {
     /// @brief 念力で掴んで倒すレバー。オン側の端まで倒すとオン、オフ側の端まで戻すとオフになる
     /// 「オンになったときの処理」に GimmickMover の Activate、「オフになったときの処理」に Deactivate などをつなぐ
-    /// 念力で掴むのは棒ではなく、見えない「つまみ」。つまみのある向きへ、このスクリプトが棒を直接回す
+    /// 念力で棒を掴むと、念力が引っぱりたい方向を棒の速度から読み取り、その向きへこのスクリプトが棒を直接回す
     /// （棒を物理で引っ張ると、軸に向かう分の力が打ち消されて、狙った向きへうまく倒れないため）
-    /// 掴んでいる間、つまみは持ち手が通れる弧の上に戻す。レバーから離れた所まで動かせないようにするため
+    /// 念力（Phononkinesis）が FixedUpdate で速度を入れて動かすことが前提。念力の動かし方が変わったら、ここも直す
     /// 置き方:
     /// - このコンポーネントはレバー全体の親に付ける（設定しやすくするため）。
-    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody を付ける。HingeJoint は回る軸と中心を決めるためだけに使う
+    ///   実際に回る棒は子に置き、棒に HingeJoint・Rigidbody・PhononkinesisTarget を付ける。HingeJoint は回る軸と中心を決めるために使う
     /// - 棒の位置（原点）は持ち手に置き、HingeJoint の Anchor（回る軸）は根元に置く
-    /// - 棒の Rigidbody は Is Kinematic を ON にする（物理では動かさず、このスクリプトが回すため）
-    /// - つまみは親の子に置き、Rigidbody（Is Kinematic ON）・PhononkinesisTarget・Trigger の Collider を付ける。
-    ///   Collider は棒の見た目を少し大きめに覆う（念力のレイが棒より先につまみに当たるように）
-    /// - つまみの PhononkinesisTarget は「手放したときの挙動」を Auto か AlwaysStayFloating にする（離したら Kinematic に戻る）
+    /// - 棒の Rigidbody は Is Kinematic を ON にする（掴まれていない間は動かないように）
+    /// - 棒の PhononkinesisTarget は「回転を許可」を ON、「手放したときの挙動」を Auto か AlwaysStayFloating にする
+    /// - 掴みやすくするときは、見た目より少し大きい Trigger の Collider を棒の子に置く
     /// - 置いたときの角度が 0 度。そこから「オフ側の角度」「オン側の角度」まで倒れる
+    [DefaultExecutionOrder(100)]  // 念力が棒に速度を入れた後に、その速度を読む
     public sealed class PsychoLever : MonoBehaviour
     {
         [InspectorLabel("回る棒（HingeJoint）")]
         [Tooltip("倒す棒に付いている HingeJoint。\n" +
                  "空欄のときは、自分と子の中から自動で探す")]
-        [SerializeField] private HingeJoint _hinge;  ///< 軸を中心に回る仕組み。今の角度を読むのと、倒せる範囲を決めるのに使う
-
-        [InspectorLabel("つまみ（念力で掴む物）")]
-        [Tooltip("念力で掴む、見えないつまみの Rigidbody。掴まれていない間は棒の持ち手に付いていく")]
-        [SerializeField] private Rigidbody _grip;  ///< 念力で掴む物。これがある向きへ棒を回す
+        [SerializeField] private HingeJoint _hinge;  ///< 軸を中心に回る仕組み。回る軸と中心を決めるのに使う
 
         [InspectorLabel("オフ側の角度（度）")]
         [Tooltip("オフ側の端の角度（度）。置いたときの向きが 0 度。\n" +
@@ -67,10 +63,14 @@ namespace Aura.Gimmick
         [Tooltip("オフのときのライトの色")]
         [SerializeField] private Color _offLightColor = Color.red;  ///< オフのときのライトの色
 
+        private const float AimTime = 0.1f;         ///< 念力の速度で何秒進んだ先を、狙っている場所とみなすか（秒）
+        private const float MaxTurnSpeed = 360.0f;  ///< 棒が回る速さの上限（度/秒）。狙いが急に動いても、棒が瞬間移動しないようにする
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");          ///< URP のマテリアルの色
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< URP のマテリアルの発光色
 
         private MaterialPropertyBlock _lightPropertyBlock;  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
+        private Rigidbody _stickBody;      ///< 回す棒の Rigidbody。念力はこれに速度を入れて動かす
         private Transform _stick;          ///< 回す棒
         private Vector3 _axis;             ///< 回る軸の向き（棒の親から見た向き）
         private Vector3 _pivot;            ///< 回る中心（棒の親から見た位置）
@@ -93,16 +93,17 @@ namespace Aura.Gimmick
             {
                 _hinge = GetComponentInChildren<HingeJoint>();
             }
-            if (_hinge == null || _grip == null)
+            if (_hinge == null)
             {
                 // 棒が見つからないと角度を読めないので、置き方の間違いを知らせて動かさない
-                Debug.LogError($"{name}: PsychoLever の「回る棒（HingeJoint）」か「つまみ」がありません。子の棒に HingeJoint を付け、つまみを設定してください", this);
+                Debug.LogError($"{name}: PsychoLever の「回る棒（HingeJoint）」がありません。子の棒に HingeJoint を付けてください", this);
                 enabled = false;
                 return;
             }
             // 軸と中心は親から見た値で覚える。レバーごと動く床に載せても、ずれないようにするため
             // （HingeJoint.angle は物理が動き出す前だと NaN を返すので、角度は自分で覚える）
             _stick = _hinge.transform;
+            _stickBody = _hinge.GetComponent<Rigidbody>();
             Transform parent = _stick.parent;
             _axis = parent.InverseTransformDirection(_stick.TransformDirection(_hinge.axis)).normalized;
             _pivot = parent.InverseTransformPoint(_stick.TransformPoint(_hinge.anchor));
@@ -126,27 +127,28 @@ namespace Aura.Gimmick
 
         private void FixedUpdate()
         {
-            // つまみは手放されると念力が Kinematic に戻すので、Kinematic なら掴まれていない
-            if (!_grip.isKinematic)
+            // 手放されると念力が Kinematic に戻すので、Kinematic なら掴まれていない
+            if (!_stickBody.isKinematic)
             {
-                // 前の角度からの差で動かす。-180 度と 180 度の境目をまたいでも、反対側の端へ飛ばないようにするため
-                float delta = Mathf.DeltaAngle(_angle, GetGripAngle());
+                // 今の角度からの差で動かす。-180 度と 180 度の境目をまたいでも、反対側の端へ飛ばないようにするため
+                float maxStep = MaxTurnSpeed * Time.fixedDeltaTime;
+                float delta = Mathf.Clamp(Mathf.DeltaAngle(_angle, GetAimAngle()), -maxStep, maxStep);
                 _angle = Mathf.Clamp(_angle + delta, Mathf.Min(_offAngle, _onAngle), Mathf.Max(_offAngle, _onAngle));
+                // 速度を残すと、この後の物理計算で棒が軸から外れて動くので消す
+                _stickBody.linearVelocity = Vector3.zero;
+                _stickBody.angularVelocity = Vector3.zero;
                 RotateStick();
             }
-            // 掴んでいる間はレバーから離れないように、離したあとは次に持ち手から掴めるように、つまみを持ち手に戻す
-            _grip.position = _stick.position;
-            _grip.rotation = _stick.rotation;
             UpdateState();
         }
 
-        /// @brief つまみが、置いたときの持ち手から軸の周りに何度回った所にあるか
-        private float GetGripAngle()
+        /// @brief 念力が狙っている場所が、置いたときの持ち手から軸の周りに何度回った所にあるか
+        private float GetAimAngle()
         {
-            Vector3 grip = _stick.parent.InverseTransformPoint(_grip.position);
+            Vector3 aim = _stick.parent.InverseTransformPoint(_stick.position + _stickBody.linearVelocity * AimTime);
             Vector3 toBaseHandle = Vector3.ProjectOnPlane(_baseLocalPosition - _pivot, _axis);
-            Vector3 toGrip = Vector3.ProjectOnPlane(grip - _pivot, _axis);
-            return Vector3.SignedAngle(toBaseHandle, toGrip, _axis);
+            Vector3 toAim = Vector3.ProjectOnPlane(aim - _pivot, _axis);
+            return Vector3.SignedAngle(toBaseHandle, toAim, _axis);
         }
 
         /// @brief 棒を今の角度まで、回る中心の周りに回す

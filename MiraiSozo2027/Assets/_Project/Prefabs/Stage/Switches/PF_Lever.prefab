@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5432793904026326055}
   - component: {fileID: 1591799269127922230}
   - component: {fileID: 6423134610469605733}
+  - component: {fileID: 1146158079690448217}
   m_Layer: 0
   m_Name: Stick
   m_TagString: Untagged
@@ -33,6 +34,8 @@ Transform:
   m_Children:
   - {fileID: 1963138854323251104}
   - {fileID: 2509178954955913425}
+  - {fileID: 3990784569429852917}
+  - {fileID: 4029096738928326907}
   m_Father: {fileID: 6158102096478158149}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &1591799269127922230
@@ -101,6 +104,23 @@ HingeJoint:
   m_EnablePreprocessing: 1
   m_MassScale: 1
   m_ConnectedMassScale: 1
+--- !u!114 &1146158079690448217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373568759242077938}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 911e3f521285ed74aad0a679c97d8c74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.Kinesis.PhononkinesisTarget
+  _releaseBehavior: 0
+  _inertiaDamping: 0.5
+  _diagonalUpwardThreshold: 0.7
+  _canBeGrabbed: 1
+  _canRotateWhileHeld: 1
 --- !u!1 &481359190605456936
 GameObject:
   m_ObjectHideFlags: 0
@@ -131,7 +151,7 @@ Transform:
   m_LocalScale: {x: 0.057955004, y: 0.23182002, z: 0.057955004}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6313634602127951338}
+  m_Father: {fileID: 5432793904026326055}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &7373914692196113308
 CapsuleCollider:
@@ -406,11 +426,11 @@ Transform:
   m_GameObject: {fileID: 3515556346664273814}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.021582, z: 0.018133}
+  m_LocalPosition: {x: 0, y: 0.021582007, z: 0.018132985}
   m_LocalScale: {x: 0.16524416, y: 0.16524416, z: 0.16524416}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6313634602127951338}
+  m_Father: {fileID: 5432793904026326055}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &383924614587279788
 SphereCollider:
@@ -580,7 +600,6 @@ Transform:
   - {fileID: 4761542445320350130}
   - {fileID: 8713094115470574081}
   - {fileID: 5432793904026326055}
-  - {fileID: 6313634602127951338}
   - {fileID: 1759752544440145560}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -597,7 +616,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Aura.Gimmick::Aura.Gimmick.PsychoLever
   _hinge: {fileID: 6423134610469605733}
-  _grip: {fileID: 6474240613322372639}
   _offAngle: 0
   _onAngle: 120
   _switchRatio: 0.95
@@ -610,85 +628,6 @@ MonoBehaviour:
   _indicatorRenderer: {fileID: 7871936235246379621}
   _onLightColor: {r: 0, g: 1, b: 0, a: 1}
   _offLightColor: {r: 1, g: 0, b: 0, a: 1}
---- !u!1 &6869786133052368200
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6313634602127951338}
-  - component: {fileID: 6474240613322372639}
-  - component: {fileID: 578762035005601087}
-  m_Layer: 0
-  m_Name: Grip
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6313634602127951338
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6869786133052368200}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.2843, z: 0.3578}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3990784569429852917}
-  - {fileID: 4029096738928326907}
-  m_Father: {fileID: 6158102096478158149}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &6474240613322372639
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6869786133052368200}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!114 &578762035005601087
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6869786133052368200}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 911e3f521285ed74aad0a679c97d8c74, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Aura.Kinesis.PhononkinesisTarget
-  _releaseBehavior: 0
-  _inertiaDamping: 0.5
-  _diagonalUpwardThreshold: 0.7
-  _canBeGrabbed: 1
-  _canRotateWhileHeld: 0
 --- !u!1 &9014022606485728519
 GameObject:
   m_ObjectHideFlags: 0
