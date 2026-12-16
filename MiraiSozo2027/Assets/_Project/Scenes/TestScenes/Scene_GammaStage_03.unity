@@ -3077,6 +3077,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -10003,6 +10004,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -18971,6 +18973,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -20985,6 +20988,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -23252,6 +23256,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -23990,6 +23995,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -30288,6 +30294,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -34497,6 +34504,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 1
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1

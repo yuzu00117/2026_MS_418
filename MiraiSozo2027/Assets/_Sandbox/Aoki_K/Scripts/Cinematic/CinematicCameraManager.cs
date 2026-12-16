@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Aura.Cameras;
 using Aura.Core;
+using Aura.Inspector;
 using Aura.Stage;
 using Aura.UI;
 using Unity.Cinemachine;
@@ -48,6 +49,7 @@ namespace Aura.Cinematic
             public bool IsStageClearBlocked { get; set; }
             public bool IsPlayerHudHidden { get; set; }
             public bool CanSkip { get; set; }
+            public bool IsKeepingCameraAfterEnd { get; set; }
             public CinemachineBlendDefinition ReturnBlend { get; set; }
             public Action OnCompleted { get; set; }
         }
@@ -81,6 +83,7 @@ namespace Aura.Cinematic
         private CinemachineBlendDefinition _originalBrainBlend;
 
         private bool _isPlaying;
+        private bool _isCameraHeldAfterEnd;
         private bool _isSkipRequested;
         private bool _isAnchorActivated;
         private bool _isListeningAnchorActivation;
@@ -92,6 +95,7 @@ namespace Aura.Cinematic
         private float _activeSequenceStartTime;
 
         public bool IsPlaying => _isPlaying;
+        public bool IsCameraHeldAfterEnd => _isCameraHeldAfterEnd;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -184,6 +188,7 @@ namespace Aura.Cinematic
                 IsStageClearBlocked = sequence.IsStageClearBlocked,
                 IsPlayerHudHidden = sequence.IsPlayerHudHidden,
                 CanSkip = sequence.CanSkip,
+                IsKeepingCameraAfterEnd = sequence.IsKeepingCameraAfterEnd,
                 ReturnBlend = sequence.CreateReturnBlendDefinition(),
                 OnCompleted = onCompleted
             };
@@ -204,7 +209,8 @@ namespace Aura.Cinematic
             CinematicQueueMode queueMode = CinematicQueueMode.Enqueue,
             CinemachineBlendDefinition.Styles returnBlendStyle = CinemachineBlendDefinition.Styles.EaseInOut,
             float returnBlendDuration = DefaultReturnBlendDuration,
-            Action onCompleted = null)
+            Action onCompleted = null,
+            bool isKeepingCameraAfterEnd = false)
         {
             if (director == null)
             {
@@ -226,6 +232,7 @@ namespace Aura.Cinematic
                 IsStageClearBlocked = isStageClearBlocked,
                 IsPlayerHudHidden = isPlayerHudHidden,
                 CanSkip = canSkip,
+                IsKeepingCameraAfterEnd = isKeepingCameraAfterEnd,
                 ReturnBlend = returnBlend,
                 OnCompleted = onCompleted
             };
@@ -245,6 +252,21 @@ namespace Aura.Cinematic
         {
             _requestQueue.Clear();
             ForceCleanupImmediate();
+        }
+
+        /// <summary>
+        /// IsKeepingCameraAfterEnd で維持している演出カメラ・HUD非表示・入力状態を通常プレイ状態へ戻す
+        /// </summary>
+        [ShowInEventMenu]
+        public void ReleaseHeldCamera()
+        {
+            if (!_isCameraHeldAfterEnd || _isPlaying) return;
+
+            bool isStageCleared = StageManager.Current != null && StageManager.Current.PlayState == StagePlayState.Cleared;
+            EndCinematicControl(
+                canExecutePendingClear: false,
+                isKeepingCamera: false,
+                canRestorePlayerInput: !isStageCleared);
         }
 
         private bool EnqueueRequest(PlaybackRequest request, CinematicQueueMode queueMode)
@@ -343,6 +365,15 @@ namespace Aura.Cinematic
                 yield break;
             }
 
+            // 前回の演出がカメラ維持状態のまま残っていた場合は、二重管理を防ぐため一度クリーンに解放してから開始する
+            if (_isCameraHeldAfterEnd)
+            {
+                EndCinematicControl(
+                    canExecutePendingClear: false,
+                    isKeepingCamera: false,
+                    canRestorePlayerInput: false);
+            }
+
             _isPlaying = true;
             _isSkipRequested = false;
             _activeRequest = request;
@@ -363,10 +394,17 @@ namespace Aura.Cinematic
                 yield return PlayShotsRoutine(request.Sequence);
             }
 
-            // プレイヤーの元の視点（AnchorCamera）へ速やかに戻す
-            yield return ReturnToGameplayCameraRoutine(request.ReturnBlend);
-
-            EndCinematicControl();
+            if (request.IsKeepingCameraAfterEnd)
+            {
+                // クリア演出等：プレイヤーカメラへ戻さず最後の演出カメラを維持したままクリア待機等を解放する
+                EndCinematicControl(canExecutePendingClear: true, isKeepingCamera: true);
+            }
+            else
+            {
+                // プレイヤーの元の視点（AnchorCamera）へ速やかに戻す
+                yield return ReturnToGameplayCameraRoutine(request.ReturnBlend);
+                EndCinematicControl(canExecutePendingClear: true, isKeepingCamera: false);
+            }
 
             _activeRequest = null;
             _isPlaying = false;
@@ -602,46 +640,65 @@ namespace Aura.Cinematic
             _gameplayAnchorCamera.Prioritize();
         }
 
-        private void EndCinematicControl(bool canExecutePendingClear = true)
+        private void EndCinematicControl(
+            bool canExecutePendingClear = true,
+            bool isKeepingCamera = false,
+            bool canRestorePlayerInput = true)
         {
             StopListeningAnchorActivation();
 
-            // 1. CinemachineBrain を即座に無効化し、CameraBehavior へ速やかに復帰
-            if (_cinemachineBrain != null)
+            if (isKeepingCamera)
             {
-                _cinemachineBrain.DefaultBlend = _originalBrainBlend;
-                _cinemachineBrain.enabled = false;
-            }
-
-            if (_gameplayAnchorCamera != null)
-            {
-                _gameplayAnchorCamera.gameObject.SetActive(false);
-            }
-
-            RestoreSavedCameraStates();
-            _activeShotCamera = null;
-
-            if (_cameraBehavior != null)
-            {
-                _cameraBehavior.SetExternalControl(false);
-            }
-
-            // 2. HUD の復元 ＆ 終了イベント通知
-            RestoreDefaultPlayerHud();
-            _isHudHidden = false;
-            OnCinematicEnded?.Invoke();
-
-            // 3. プレイヤー入力の復元
-            // ※クリア予約を解放する直前に元の入力状態へ戻しておくことで、
-            //   直後に起動する StageResultUI の入力設定（Player.Disable / UI.Enable）が正しく最終状態になる
-            if (_isPlayerInputLocked)
-            {
-                if (GameManager.Actions != null && _isPlayerActionsEnabledBeforeLock &&
-                    (GameManager.Instance == null || !GameManager.Instance.IsPaused))
+                // 演出カメラ・CinemachineBrain・外部制御・HUD非表示・プレイヤー入力ロックは維持する
+                _isCameraHeldAfterEnd = true;
+                if (_gameplayAnchorCamera != null)
                 {
-                    GameManager.Actions.Player.Enable();
+                    _gameplayAnchorCamera.gameObject.SetActive(false);
                 }
-                _isPlayerInputLocked = false;
+            }
+            else
+            {
+                _isCameraHeldAfterEnd = false;
+
+                // 1. CinemachineBrain を即座に無効化し、CameraBehavior へ速やかに復帰
+                if (_cinemachineBrain != null)
+                {
+                    _cinemachineBrain.DefaultBlend = _originalBrainBlend;
+                    _cinemachineBrain.enabled = false;
+                }
+
+                if (_gameplayAnchorCamera != null)
+                {
+                    _gameplayAnchorCamera.gameObject.SetActive(false);
+                }
+
+                RestoreSavedCameraStates();
+                _activeShotCamera = null;
+
+                if (_cameraBehavior != null)
+                {
+                    _cameraBehavior.SetExternalControl(false);
+                }
+
+                // 2. HUD の復元 ＆ 終了イベント通知
+                RestoreDefaultPlayerHud();
+                _isHudHidden = false;
+                OnCinematicEnded?.Invoke();
+
+                // 3. プレイヤー入力の復元
+                // ※クリア予約を解放する直前に元の入力状態へ戻しておくことで、
+                //   直後に起動する StageResultUI の入力設定（Player.Disable / UI.Enable）が正しく最終状態になる
+                if (_isPlayerInputLocked)
+                {
+                    if (canRestorePlayerInput &&
+                        GameManager.Actions != null &&
+                        _isPlayerActionsEnabledBeforeLock &&
+                        (GameManager.Instance == null || !GameManager.Instance.IsPaused))
+                    {
+                        GameManager.Actions.Player.Enable();
+                    }
+                    _isPlayerInputLocked = false;
+                }
             }
 
             // 4. ポーズ禁止の解除
@@ -678,9 +735,15 @@ namespace Aura.Cinematic
                 _activeTimeline = null;
             }
 
-            if (_isPlaying || _isPlayerInputLocked || _isPauseBlocked || _isHudHidden || _blockedStageManager != null)
+            if (_isPlaying || _isCameraHeldAfterEnd || _isPlayerInputLocked || _isPauseBlocked || _isHudHidden || _blockedStageManager != null)
             {
-                EndCinematicControl(canExecutePendingClear: !isDestroyingOrDisabling);
+                // カメラ維持後のシーン遷移（破棄）時やクリア済み状態では Player 入力を誤って再有効化しない
+                bool isStageCleared = StageManager.Current != null && StageManager.Current.PlayState == StagePlayState.Cleared;
+                bool canRestorePlayerInput = !(isDestroyingOrDisabling && _isCameraHeldAfterEnd) && !isStageCleared;
+                EndCinematicControl(
+                    canExecutePendingClear: !isDestroyingOrDisabling,
+                    isKeepingCamera: false,
+                    canRestorePlayerInput: canRestorePlayerInput);
             }
 
             _activeRequest = null;
