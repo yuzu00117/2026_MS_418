@@ -60,6 +60,8 @@ namespace Aura.UI.Options
         private InputActionRebindingExtensions.RebindingOperation _rebind;
         private Action _confirmAction;
         private int _tab;
+        // ポーズ画面を挟まず、設定画面だけを開いているか。戻る先の判断に使う。
+        private bool _isStandalone;
         private int _ignorePauseThroughFrame = -1;
         public Canvas BoundCanvas { get; private set; }
         public bool IsOpen => BoundCanvas != null && _overlay != null && _overlay.activeSelf;
@@ -226,7 +228,7 @@ namespace Aura.UI.Options
             return RequireViews<Transform>(canvas, "Menu Overlay", "Pause Panel", "Options Panel", "Confirmation")
                 && RequireViews<Button>(canvas, "Resume", "Open Options", "Back", "Return Title", "Return Stage",
                     "Quit", "Reset Tab", "Confirm Cancel", "Confirm Accept", "FPS Previous", "FPS Next", "Preview Shake")
-                && RequireViews<Text>(canvas, "Option Status", "FPS Value", "Confirm Message", "Confirm Accept Text")
+                && RequireViews<Text>(canvas, "Option Status", "Back Text", "FPS Value", "Confirm Message", "Confirm Accept Text")
                 && RequireViews<Toggle>(canvas, "Invert X", "Invert Y", "Aim Assist")
                 && RequireViews<GridLayoutGroup>(canvas, "Binding Content")
                 && ValidateTabs(canvas)
@@ -465,30 +467,49 @@ namespace Aura.UI.Options
             else Back();
         }
 
+        /// <summary>ゲーム用。ポーズ画面から開く。</summary>
         public void OpenMenu()
         {
             if (BoundCanvas == null || IsOpen) return;
+            ShowOverlay(isStandalone: false);
+            SelectControl("Resume");
+            if (_menuAnimation != null) _menuAnimation.PlayOpening((RectTransform)_pause.transform);
+            GetSound().PlayWindow();
+        }
+
+        /// <summary>タイトルなどゲーム以外用。設定画面だけを開き、戻る操作でそのまま閉じる。</summary>
+        public void OpenStandaloneOptions()
+        {
+            if (BoundCanvas == null || IsOpen) return;
+            ShowOverlay(isStandalone: true);
+            SelectTab(_tab);
+            if (_menuAnimation != null) _menuAnimation.PlayOpening((RectTransform)_settings.transform);
+            GetSound().PlayWindow();
+        }
+
+        private void ShowOverlay(bool isStandalone)
+        {
+            _isStandalone = isStandalone;
             BoundCanvas.gameObject.SetActive(true);
             SetTestHudVisible(false);
             _overlay.SetActive(true);
             _menuGroup.alpha = 1f;
             _menuGroup.interactable = true;
             _menuGroup.blocksRaycasts = true;
-            _pause.SetActive(true);
-            _settings.SetActive(false);
+            _pause.SetActive(!isStandalone);
+            _settings.SetActive(isStandalone);
             _confirmation.SetActive(false);
             SetDialogInteraction(true);
-            SelectControl("Resume");
-            if (_menuAnimation != null) _menuAnimation.PlayOpening((RectTransform)_pause.transform);
-            GetSound().PlayWindow();
+            GetView<Text>("Back Text").text = BackLabel;
         }
 
+        private string BackLabel => _isStandalone ? "戻る" : "メニューに戻る";
+
+        /// <summary>ポーズ画面から設定画面へ移る。</summary>
         public void OpenOptions()
         {
-            if (BoundCanvas == null || IsClosing || IsSwapPending) return;
-            // 閉じた状態から直接開く場合は、OpenMenuの音だけを鳴らす。
-            if (!IsOpen) OpenMenu();
-            else GetSound().PlayWindow();
+            if (!IsOpen || IsClosing || IsSwapPending) return;
+            GetSound().PlayWindow();
             if (_menuAnimation == null || !_pause.activeSelf)
             {
                 if (_menuAnimation != null) _menuAnimation.StopOpening();
@@ -546,7 +567,7 @@ namespace Aura.UI.Options
             Refresh();
             if (_tab == OptionMenuLayout.ControlsTab) BuildBindingRows();
             _options.Save();
-            SetStatus("ESC  メニューに戻る");
+            SetStatus("ESC  " + BackLabel);
             SelectControl("Tab " + _tab);
         }
 
@@ -557,6 +578,8 @@ namespace Aura.UI.Options
             // ポーズメニューのタブ戻り関数（Actions.UI.Cancelで呼び出し予定）
             if (IsRebinding) { CancelRebind(); return; }
             if (_confirmation.activeSelf) { DismissConfirmation(); return; }
+            // 戻るポーズ画面がないので閉じる。設定の保存と音はRequestCloseが行う。
+            if (_isStandalone) { RequestClose(null); return; }
             if (_settings.activeSelf)
             {
                 StopPreviews();
