@@ -3,16 +3,16 @@ using UnityEngine;
 
 namespace Aura.Gimmick
 {
-    /// @brief 海などに落ちた物を、落ちる少し前に立っていた場所へ戻す範囲
+    /// @brief 海などに落ちた物を、落ち始めた場所のエリアにある「戻す場所」へ戻す範囲
     /// 海の下に、横に広いトリガーの当たり判定（BoxCollider の Is Trigger を ON）と一緒に置く
-    /// 入ってきた Rigidbody（プレイヤーや箱など）を、落ちる少し前に動かない足場の上にいた位置へ移し、速さを 0 にする
-    /// その位置が分からないときや、そこへ戻してもまた落ちたときは、「戻す場所」のうち落ちる前にいた場所にいちばん近いものへ戻す
+    /// 入ってきた Rigidbody（プレイヤーや箱など）を、「戻す場所」のうち落ち始めた位置にいちばん近い所の少し上へ移し、速さを 0 にする
+    /// 落ちた先（この範囲に入った位置）で選ぶと、先のエリアの近くへ落ちたときにギミックを飛ばせてしまうため、落ち始めた位置で選ぶ
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider))]
     public sealed class FallRecoveryZone : MonoBehaviour
     {
         [InspectorLabel("戻す場所")]
-        [Tooltip("落ちる前の位置へ戻せないときに使う、予備の戻す場所。落ちる前にいた場所にいちばん近いものへ戻す")]
+        [Tooltip("落ちた物を戻す場所。落ち始めた位置にいちばん近いものへ戻す（各エリアに 1 つずつ置く）。空なら何もしない")]
         [SerializeField] private Transform[] _recoveryPoints = new Transform[0];  ///< 落ちた物を戻す場所
 
         [InspectorLabel("戻す高さ（m）")]
@@ -20,7 +20,7 @@ namespace Aura.Gimmick
         [SerializeField, Min(0.0f)] private float _heightOffset = 1.0f;  ///< 戻す場所から上に出す高さ（m）
 
         [InspectorLabel("高さの重み")]
-        [Tooltip("落ちる前にいた場所から戻す場所を選ぶとき、高さの違いを横の距離の何倍として数えるか。大きいほど、同じ高さの足場へ戻りやすい（高い足場の隣の低い所から落ちても、高い足場へ運ばれにくい）")]
+        [Tooltip("落ち始めた位置から戻す場所を選ぶとき、高さの違いを横の距離の何倍として数えるか。大きいほど、同じ高さのエリアの場所が選ばれやすい（0 なら横の位置だけで選ぶ）")]
         [SerializeField, Min(0.0f)] private float _heightWeight = 3.0f;  ///< 高さの違いを横の距離の何倍として数えるか
 
         // 複数の範囲が同じフレームに Start しても、シーン内の Rigidbody を探すのは一度だけにする
@@ -36,7 +36,7 @@ namespace Aura.Gimmick
             AttachTrackers();
         }
 
-        /// @brief シーン内の動く Rigidbody に、足場の上にいた位置を覚える部品を付ける
+        /// @brief シーン内の動く Rigidbody に、落ち始めた位置を記録する部品を付ける
         /// プレイヤーは PlayerStart の Start（この Start より先）で出るので、ここで見つけられる
         private static void AttachTrackers()
         {
@@ -68,25 +68,10 @@ namespace Aura.Gimmick
             {
                 return;
             }
-            if (!TryReturnToSafePosition(body, tracker))
-            {
-                ReturnToRecoveryPoint(body, tracker);
-            }
+            ReturnToRecoveryPoint(body, tracker);
         }
 
-        /// @brief 落ちる少し前に立っていた場所へ戻す。自分で来た場所なので、ギミックを飛ばして先へ進めない
-        private static bool TryReturnToSafePosition(Rigidbody body, FallRecoveryGroundTracker tracker)
-        {
-            if (tracker == null || !tracker.TryGetSafePosition(out Vector3 safePosition))
-            {
-                return false;
-            }
-            MoveTo(body, safePosition);
-            tracker.NotifyReturnedToSafePosition();
-            return true;
-        }
-
-        /// @brief 予備の「戻す場所」へ戻す（落ちる前の位置が分からないときや、そこへ戻してもまた落ちたとき）
+        /// @brief 落ち始めた位置から「戻す場所」を決めて戻す
         private void ReturnToRecoveryPoint(Rigidbody body, FallRecoveryGroundTracker tracker)
         {
             if (tracker != null)
@@ -121,16 +106,15 @@ namespace Aura.Gimmick
             return point != null ? point : GetNearestPoint(body, tracker, false);
         }
 
-        /// @brief 落ちる前にいた場所（記録がなければ落ちた位置）にいちばん近い「戻す場所」を探す
-        /// 落ちた位置だけで選ぶと、段違いの足場が隣り合う所で、いなかった高い足場へ運ばれてしまうため
+        /// @brief 落ち始めた位置（記録がなければ今の位置）にいちばん近い「戻す場所」を探す
         private Transform GetNearestPoint(Rigidbody body, FallRecoveryGroundTracker tracker, bool skipFailed)
         {
             Vector3 origin = body.position;
-            // 記録がない物は、これまでどおり横の位置（XZ）だけで選ぶ
+            // 記録がない物は、落ちた先の高さが当てにならないので、横の位置（XZ）だけで選ぶ
             float heightWeight = 0.0f;
-            if (tracker != null && tracker.HasGroundPosition)
+            if (tracker != null && tracker.HasFallStart)
             {
-                origin = tracker.LastGroundPosition;
+                origin = tracker.FallStartPosition;
                 heightWeight = _heightWeight;
             }
             Transform best = null;
