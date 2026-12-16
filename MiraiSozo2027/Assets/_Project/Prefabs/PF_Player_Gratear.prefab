@@ -1328,7 +1328,7 @@ MonoBehaviour:
   _maxRaycastDistance: 20
   _grabbableLayer:
     serializedVersion: 2
-    m_Bits: 179
+    m_Bits: 435
   _currentDistance: 6
   _minDistance: 2
   _maxDistance: 15
