@@ -3077,6 +3077,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -10003,6 +10004,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -18971,6 +18973,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -20197,6 +20200,67 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3744353975725157251, guid: 1b15a3956c349eb4eac355a7e65a552e, type: 3}
   m_PrefabInstance: {fileID: 1111100910}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1115874307
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6734519068140935569, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_Name
+      value: PF_BGM
+      objectReference: {fileID: 0}
+    - target: {fileID: 7304378699813353402, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: _volume
+      value: 0.18
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
 --- !u!1001 &1120414782
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20985,6 +21049,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -23252,6 +23317,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -23990,6 +24056,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -30288,6 +30355,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -34497,6 +34565,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 1
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -39595,3 +39664,4 @@ SceneRoots:
   - {fileID: 389186713}
   - {fileID: 342054434}
   - {fileID: 7259670}
+  - {fileID: 1115874307}
