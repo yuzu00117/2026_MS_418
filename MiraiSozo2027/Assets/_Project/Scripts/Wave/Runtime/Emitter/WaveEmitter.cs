@@ -438,17 +438,39 @@ namespace Aura.Wave
         /// 届く距離は、今の段階の物（ビームなら「ビームの情報」の届く距離、扇なら、しぼんだ分も含めた扇の届く距離）で狙う
         public Vector3 GetFireDirection()
         {
-            float range;
+            return GetAimDirection(Muzzle, GetCurrentRange());
+        }
+
+        /// @brief 今の撃ち方で狙っている先（「ビームが出る位置」から狙いの向きに進んで、最初に当たる位置）を返す
+        /// HUD のビーム用カーソルが、ビームの当たる先を画面に出すのに使う。跳ね返りや念力での曲がりは見ない
+        /// ビームのときは「ビームの判定の半径」の太さで当たりを調べるので、実際のビームと同じ所で当たる
+        /// @param point 当たった位置。当たらなければ、届く距離の先
+        /// @return 届く距離の中で何かに当たれば true
+        public bool TryGetAimPoint(out Vector3 point)
+        {
+            Transform muzzle = Muzzle;
+            float range = GetCurrentRange();
+            Vector3 direction = GetAimDirection(muzzle, range);
+            float radius = ActiveFireShape == WaveFireShape.Beam ? _radius : 0.0f;
+            if (BeamPhysics.TryCast(muzzle.position, direction, radius, range, _hitMask, _triggerInteraction, IgnoreRoot, out RaycastHit hit))
+            {
+                // 太さのある判定が出だしから物に重なっていると、当たった位置が原点（0, 0, 0）で返るので、出る位置を使う
+                point = hit.distance > 0.0f ? hit.point : muzzle.position;
+                return true;
+            }
+            point = muzzle.position + direction * range;
+            return false;
+        }
+
+        // 今の段階の届く距離。ビームなら「ビームの情報」の届く距離、扇なら、しぼんだ分も含めた扇の届く距離
+        private float GetCurrentRange()
+        {
             if (ActiveFireShape == WaveFireShape.Beam)
             {
                 BeamSourceInfo source = CurrentSource;
-                range = source != null ? source.Range : 0.0f;
+                return source != null ? source.Range : 0.0f;
             }
-            else
-            {
-                range = Mathf.Lerp(_fanRange, _fanNarrowedRange, GetFanNarrowRate(Time.time));
-            }
-            return GetAimDirection(Muzzle, range);
+            return Mathf.Lerp(_fanRange, _fanNarrowedRange, GetFanNarrowRate(Time.time));
         }
 
         /// @brief 引き金を引いていて、撃てる状態か（波の種類が決まっていて、この部品が有効か）
