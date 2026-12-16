@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Env_Rock03
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b7a0736dcb24c63b6bd5c22165597ea, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
