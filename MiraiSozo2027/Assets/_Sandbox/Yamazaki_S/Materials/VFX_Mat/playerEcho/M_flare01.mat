@@ -1,18 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-4512636546298597750
-MonoBehaviour:
-  m_ObjectHideFlags: 11
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
-  version: 10
 --- !u!21 &2100000
 Material:
   serializedVersion: 8
@@ -20,31 +7,29 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_hitWind
+  m_Name: M_flare01
   m_Shader: {fileID: 4800000, guid: 1bc5c6a70411243779ce486a98012125, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _ALPHATEST_ENABLED
   - _ALPHA_TRANSITION_BLEND_SECOND_TEX_MULTIPLY
   - _ALPHA_TRANSITION_MAP_MODE_2D
   - _ALPHA_TRANSITION_MAP_SECOND_TEXTURE_MODE_2D
   - _BASE_MAP_MODE_2D
-  - _BASE_MAP_TONE_MODE_TRITONE
   - _DISSOLVE_TRANSITION_ENABLED
-  - _EMISSION_AREA_ALL
-  - _EMISSION_COLOR_BASECOLOR
+  - _EMISSION_COLOR_COLOR
   - _EMISSION_MAP_MODE_2D
+  - _FLOW_MAP_TARGET_ALPHA_TRANSITION
   - _PARALLAX_MAP_MODE_2D
   - _TINT_AREA_ALL
   - _TINT_COLOR_ENABLED
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 1
-  m_CustomRenderQueue: 2450
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
   stringTagMap:
-    RenderType: TransparentCutout
+    RenderType: Transparent
   disabledShaderPasses:
   - MOTIONVECTORS
   - SHADOWCASTER
@@ -53,9 +38,9 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _AlphaTransitionMap:
-        m_Texture: {fileID: 2800000, guid: ae94790bc43ee8e4da4813ad4a205bb0, type: 3}
-        m_Scale: {x: 2, y: 1}
-        m_Offset: {x: 0, y: -0.18}
+        m_Texture: {fileID: 2800000, guid: 4b2001872f0d4994ba216caafebbe554, type: 3}
+        m_Scale: {x: 1, y: 2.48}
+        m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMap2DArray:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -65,7 +50,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMapSecondTexture:
-        m_Texture: {fileID: 2800000, guid: d0711a4c8ae6b524883f99aabcc0daa5, type: 3}
+        m_Texture: {fileID: 2800000, guid: 251cc6079cd699249825aef4a1d39020, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMapSecondTexture2DArray:
@@ -77,8 +62,8 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: d0711a4c8ae6b524883f99aabcc0daa5, type: 3}
-        m_Scale: {x: 2, y: 1}
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseMap2DArray:
         m_Texture: {fileID: 0}
@@ -121,7 +106,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FlowMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 882ab8142bd6033458db1dc56a6e3aff, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _GradientMap:
@@ -203,7 +188,7 @@ Material:
     - _AlphaTransitionMapSecondTextureChannelsX: 0
     - _AlphaTransitionMapSecondTextureMapMode: 0
     - _AlphaTransitionMapSecondTextureOffsetXCoord: 0
-    - _AlphaTransitionMapSecondTextureOffsetYCoord: 0
+    - _AlphaTransitionMapSecondTextureOffsetYCoord: 11
     - _AlphaTransitionMapSecondTextureProgress: 0
     - _AlphaTransitionMapSecondTextureProgressCoord: 0
     - _AlphaTransitionMapSecondTextureRandomRowCoord: 0
@@ -214,10 +199,10 @@ Material:
     - _AlphaTransitionMapSecondTextureSliceCount: 4
     - _AlphaTransitionMapSliceCount: 4
     - _AlphaTransitionMode: 2
-    - _AlphaTransitionProgress: 0.5
+    - _AlphaTransitionProgress: 0.57
     - _AlphaTransitionProgressCoord: 0
-    - _AlphaTransitionProgressCoordSecondTexture: 1
-    - _AlphaTransitionProgressSecondTexture: 0
+    - _AlphaTransitionProgressCoordSecondTexture: 0
+    - _AlphaTransitionProgressSecondTexture: 0.6
     - _AlphaTransitionSecondTextureBlendMode: 2
     - _BaseMapChannel: 0
     - _BaseMapMirrorSampling: 0
@@ -234,25 +219,25 @@ Material:
     - _BaseMapSliceCount: 4
     - _BaseMapToneBrights: 0.5
     - _BaseMapToneBrightsCoord: 0
-    - _BaseMapToneChannel: 1
+    - _BaseMapToneChannel: 3
     - _BaseMapToneDarktones: 0.5
     - _BaseMapToneDarktonesCoord: 0
-    - _BaseMapToneHighlights: 0.28
+    - _BaseMapToneHighlights: 0.75
     - _BaseMapToneHighlightsCoord: 0
-    - _BaseMapToneMidtones: 0.12
+    - _BaseMapToneMidtones: 0.5
     - _BaseMapToneMidtonesCoord: 0
-    - _BaseMapToneMode: 1
-    - _BaseMapToneShadows: 0
+    - _BaseMapToneMode: 0
+    - _BaseMapToneShadows: 0.25
     - _BaseMapToneShadowsCoord: 0
     - _Blend: 0
-    - _BlendDst: 0
+    - _BlendDst: 10
     - _BlendModePreserveSpecular: 1
-    - _BlendSrc: 1
+    - _BlendSrc: 5
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _ColorCorrectionMode: 0
-    - _Cull: 0
+    - _Cull: 2
     - _Cutoff: 0.5
     - _DepthFadeEnabled: 0
     - _DepthFadeFar: 10
@@ -260,13 +245,13 @@ Material:
     - _DepthFadeWidth: 1
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
-    - _DissolveSharpness: 0
-    - _DissolveSharpnessSecondTexture: 0.787
+    - _DissolveSharpness: 0.27
+    - _DissolveSharpnessSecondTexture: 0.78
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _EmissionAreaType: 1
-    - _EmissionColorType: 1
-    - _EmissionIntensity: 5.61
+    - _EmissionAreaType: 0
+    - _EmissionColorType: 0
+    - _EmissionIntensity: 2.16
     - _EmissionIntensityCoord: 0
     - _EmissionMapChannelsX: 0
     - _EmissionMapMode: 0
@@ -281,7 +266,7 @@ Material:
     - _EmissionMapRowCount: 1
     - _EmissionMapSliceCount: 4
     - _EnvironmentReflections: 1
-    - _FlowIntensity: 0.15
+    - _FlowIntensity: 0.09
     - _FlowIntensityCoord: 0
     - _FlowMapChannelsX: 0
     - _FlowMapChannelsY: 1
@@ -289,14 +274,14 @@ Material:
     - _FlowMapOffsetYCoord: 0
     - _FlowMapRotation: 0
     - _FlowMapRotationCoord: 0
-    - _FlowMapTarget: 5
+    - _FlowMapTarget: 4
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _InverseLuminanceTransparency: 0
     - _InverseRimTransparency: 0
     - _InverseTintRim: 0
-    - _KeepEdgeTransparency: 0
+    - _KeepEdgeTransparency: 1
     - _LuminanceTransparencyEnabled: 0
     - _LuminanceTransparencyProgress: 0.5
     - _LuminanceTransparencyProgressCoord: 0
@@ -319,7 +304,7 @@ Material:
     - _ParallaxStrength: 0.3
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _RenderType: 1
+    - _RenderType: 2
     - _RimTransparencyEnabled: 0
     - _RimTransparencyProgress: 0.5
     - _RimTransparencyProgressCoord: 0
@@ -338,13 +323,13 @@ Material:
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SoftParticlesEnabled: 0
-    - _SoftParticlesIntensity: 0
+    - _SoftParticlesIntensity: 1
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TintAreaMode: 1
-    - _TintBlendRate: 0
+    - _TintBlendRate: 1
     - _TintBlendRateCoord: 0
     - _TintColorMode: 0
     - _TintMap3DProgress: 0
@@ -375,7 +360,7 @@ Material:
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZTest: 4
-    - _ZWrite: 1
+    - _ZWrite: 0
     - _ZWriteOverride: -1
     m_Colors:
     - _AlphaTransitionMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
@@ -384,15 +369,28 @@ Material:
     - _BaseMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
     - _BaseMapToneBrightsColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
     - _BaseMapToneDarktonesColor: {r: 0.24999997, g: 0.24999997, b: 0.24999997, a: 1}
-    - _BaseMapToneHighlightsColor: {r: 0.97155935, g: 1, b: 0.3443396, a: 1}
-    - _BaseMapToneMidtonesColor: {r: 1, g: 0.8072943, b: 0, a: 1}
-    - _BaseMapToneShadowsColor: {r: 1, g: 0.37222293, b: 0, a: 1}
+    - _BaseMapToneHighlightsColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseMapToneMidtonesColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    - _BaseMapToneShadowsColor: {r: 0, g: 0, b: 0, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
-    - _EmissionColor: {r: 9.189586, g: 5.320916, b: 0.65020645, a: 1}
+    - _EmissionColor: {r: 0, g: 2.7330658, b: 7.1297374, a: 1}
     - _EmissionMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
     - _FlowMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _TintColor: {r: 0.93819284, g: 1, b: 0, a: 1}
+    - _TintColor: {r: 0, g: 10.680627, b: 0.16229352, a: 1}
     - _TintMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!114 &5005680637567970314
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
+  version: 10

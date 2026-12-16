@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8282875186754362519}
   - component: {fileID: 230266763818598326}
   m_Layer: 0
-  m_Name: dust
+  m_Name: Burst_dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2444,7 +2444,7 @@ ParticleSystemRenderer:
   m_SortingFudge: 0
   m_NormalDirection: 1
   m_ShadowBias: 0
-  m_RenderAlignment: 2
+  m_RenderAlignment: 0
   m_Pivot: {x: 0, y: 0, z: 0}
   m_Flip: {x: 0, y: 0, z: 0}
   m_EnableGPUInstancing: 1
@@ -2452,8 +2452,8 @@ ParticleSystemRenderer:
   m_AllowRoll: 1
   m_FreeformStretching: 0
   m_RotateWithStretchDirection: 1
-  m_UseCustomVertexStreams: 0
-  m_VertexStreams: 00010304y
+  m_UseCustomVertexStreams: 1
+  m_VertexStreams: 0001030405y
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304y
   m_Mesh: {fileID: 0}
@@ -2476,7 +2476,7 @@ GameObject:
   - component: {fileID: 8632882750748746410}
   - component: {fileID: 9087203213385639070}
   m_Layer: 0
-  m_Name: beamInsideYL
+  m_Name: Burst_beamInsideYL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4868,7 +4868,7 @@ GameObject:
   - component: {fileID: 5840802538456831620}
   - component: {fileID: 2862037220181119545}
   m_Layer: 0
-  m_Name: beamOutsideBK
+  m_Name: Burst_beamOutsideBK
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7296,7 +7296,7 @@ GameObject:
   - component: {fileID: 2870291117588148482}
   - component: {fileID: 2248806327762804569}
   m_Layer: 0
-  m_Name: beamInsideWT
+  m_Name: Burst_beamInsideWT
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9652,7 +9652,7 @@ GameObject:
   - component: {fileID: 7572791497858365357}
   - component: {fileID: 304336528673408118}
   m_Layer: 0
-  m_Name: beamOutsideYL
+  m_Name: Burst_beamOutsideYL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

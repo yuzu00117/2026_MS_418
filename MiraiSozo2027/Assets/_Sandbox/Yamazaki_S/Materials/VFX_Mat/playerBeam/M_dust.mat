@@ -285,7 +285,7 @@ Material:
     - _FlowMapOffsetYCoord: 0
     - _FlowMapRotation: 0
     - _FlowMapRotationCoord: 0
-    - _FlowMapTarget: 5
+    - _FlowMapTarget: 4
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
