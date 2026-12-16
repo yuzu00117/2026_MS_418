@@ -1,3 +1,4 @@
+using Aura.Core;
 using Aura.UI.Options;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,6 +17,13 @@ namespace Aura.UI
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            // タイトルではESCでポーズ画面を開かせない。
+            if (GameManager.Instance != null) GameManager.Instance.AddPauseBlocker(this);
+        }
+
+        private void OnDestroy()
+        {
+            if (GameManager.Instance != null) GameManager.Instance.RemovePauseBlocker(this);
         }
 
         // 何も選択されていないとき、最初のボタンを選び直す。
@@ -43,7 +51,7 @@ namespace Aura.UI
                 return;
             }
 
-            InGameOptionMenu.Instance.OpenOptions();
+            InGameOptionMenu.Instance.OpenStandaloneOptions();
         }
 
         // ゲームを終了する。
