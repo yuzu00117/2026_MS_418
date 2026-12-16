@@ -135,19 +135,6 @@ namespace Aura.UI.Hud.Editor
             RectTransform abilities = CreateRect("Abilities", root);
             Stretch(abilities);
 
-            RectTransform activeSlot = CreateRect("ActiveSlot", abilities);
-            Place(activeSlot, new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(110f, 60f));
-            activeSlot.pivot = new Vector2(0.5f, 0.5f);
-
-            var idleSlots = new RectTransform[3];
-            for (int i = 0; i < idleSlots.Length; i++)
-            {
-                idleSlots[i] = CreateRect($"IdleSlot_{i}", abilities);
-                // 0 番を左にして、使用中のアビリティが抜けたら左から詰める
-                Place(idleSlots[i], new Vector2(1f, 0f), new Vector2(-45f - (idleSlots.Length - 1 - i) * 70f, 45f), new Vector2(60f, 60f));
-                idleSlots[i].pivot = new Vector2(0.5f, 0.5f);
-            }
-
             RectTransform icons = CreateRect("Icons", abilities);
             Stretch(icons);
 
@@ -164,19 +151,15 @@ namespace Aura.UI.Hud.Editor
 
             AbilityHudUI ui = abilities.gameObject.AddComponent<AbilityHudUI>();
             var so = new SerializedObject(ui);
-            so.FindProperty("_activeSlot").objectReferenceValue = activeSlot;
-            SerializedProperty slotsProp = so.FindProperty("_idleSlots");
-            slotsProp.arraySize = idleSlots.Length;
-            for (int i = 0; i < idleSlots.Length; i++)
-            {
-                slotsProp.GetArrayElementAtIndex(i).objectReferenceValue = idleSlots[i];
-            }
             SerializedProperty list = so.FindProperty("_abilities");
             list.arraySize = 3;
             SetAbility(list.GetArrayElementAtIndex(0), PlayerAbility.Wave, beam, beamKinds, beamMark);
             SetAbility(list.GetArrayElementAtIndex(1), PlayerAbility.Phononkinesis, kinesis, null, kinesisMark);
             SetAbility(list.GetArrayElementAtIndex(2), PlayerAbility.Echolocation, echo, null, echoMark);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 3 つの配置のパターンで使う枠（使用中・右下・常駐・中央に寄せる・よける）を、仮の位置にまとめて作る
+            ui.CreateMissingSlots();
         }
 
         private static RectTransform CreateAbilityIcon(string name, RectTransform parent, Vector2 size, Color color)

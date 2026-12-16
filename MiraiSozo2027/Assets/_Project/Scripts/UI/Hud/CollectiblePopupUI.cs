@@ -23,11 +23,22 @@ namespace Aura.UI.Hud
             Always,
         }
 
+        /// <summary>パネルの出入りのしかた</summary>
+        public enum TransitionStyle
+        {
+            [InspectorName("画面の外から滑り込む")]
+            Slide,
+            [InspectorName("滑り込みながらフェード")]
+            SlideAndFade,
+            [InspectorName("その場でフェード")]
+            Fade,
+        }
+
         [Header("参照")]
         [Tooltip("見る StageManager。空なら StageManager.Current を使う")]
         [SerializeField] private StageManager _stageManager;
 
-        [Tooltip("出し入れするパネル全体。フェードに使う")]
+        [Tooltip("出し入れするパネル全体。フェードと、滑り込みの位置の移動に使う")]
         [SerializeField] private CanvasGroup _panel;
 
         [Tooltip("スロット番号順（0, 1, 2…）に並べたアイコン")]
@@ -56,11 +67,35 @@ namespace Aura.UI.Hud
         [Tooltip("出してから消し始めるまでの時間（秒）")]
         [SerializeField, Min(0f)] private float _visibleDuration = 3f;
 
-        [Tooltip("出るとき・消えるときのフェードの時間（秒）")]
+        [Tooltip("出るとき・消えるときにかかる時間（秒）")]
         [SerializeField, Min(0f)] private float _fadeDuration = 0.25f;
+
+        [Header("出入りの動き（実績解除の通知のような動き）")]
+        [Tooltip("パネルの出入りのしかた")]
+        [SerializeField] private TransitionStyle _transitionStyle = TransitionStyle.Slide;
+
+        [Tooltip("隠れているときの位置（置いた位置からのずれ。Canvas の単位）。\n" +
+                 "(0, 0) なら、パネルの幅＋「画面の外へ出す余白」だけ右へずらす（右上に置いたパネルなら、右の画面外から入ってくる）")]
+        [SerializeField] private Vector2 _hiddenOffset = Vector2.zero;
+
+        [Tooltip("「隠れているときの位置」が (0, 0) のときに、パネルの幅に足す余白（Canvas の単位）")]
+        [SerializeField, Min(0f)] private float _offscreenMargin = 40f;
+
+        [Tooltip("出入りの動きの付き方。横が時間（0→1）、縦が出ている度合い（0＝隠れている、1＝出ている）。\n" +
+                 "1 を少し超える山を作ると、行き過ぎてから戻る弾む動きになる。消えるときは同じ線を逆にたどる")]
+        [SerializeField] private AnimationCurve _transitionCurve = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 3f),
+            new Keyframe(0.7f, 1.06f, 0f, 0f),
+            new Keyframe(1f, 1f, 0f, 0f));
 
         [Tooltip("新しく取ったスロットが、ぽんと膨らむ最大の倍率")]
         [SerializeField, Min(1f)] private float _collectedPunchScale = 1.35f;
+
+        [Tooltip("パネルが出きってから、取ったスロットがぽんと膨らむまでの時間（秒）")]
+        [SerializeField, Min(0f)] private float _punchDelay = 0.4f;
+
+        [Tooltip("取ったスロットがぽんと膨らんで戻るまでの時間（秒）")]
+        [SerializeField, Min(0.01f)] private float _punchDuration = 0.35f;
 
         private StageManager _boundManager;
         private readonly List<StageCollectible> _boundCollectibles = new List<StageCollectible>();
@@ -68,6 +103,19 @@ namespace Aura.UI.Hud
         private Coroutine _popupRoutine;
         private Coroutine _punchRoutine;
         private bool _hasReceivedStates;
+        private RectTransform _panelRect;
+        private Vector2 _shownPosition;
+        private float _visibility;
+
+        private void Awake()
+        {
+            if (_panel != null)
+            {
+                _panelRect = _panel.transform as RectTransform;
+                // デザイナーが置いた位置を「出ているときの位置」にする
+                _shownPosition = _panelRect != null ? _panelRect.anchoredPosition : Vector2.zero;
+            }
+        }
 
         private void OnEnable()
         {
@@ -78,7 +126,7 @@ namespace Aura.UI.Hud
         {
             // StageManager の Awake より先に OnEnable が来たときのために、もう一度探す
             TryBindManager();
-            SetPanelAlpha(_displayMode == DisplayMode.Always ? 1f : 0f);
+            SetVisibility(_displayMode == DisplayMode.Always ? 1f : 0f);
             if (_boundManager != null)
             {
                 ApplyStates(_boundManager.SlotStates, isInitial: true);
@@ -247,7 +295,7 @@ namespace Aura.UI.Hud
 
         private IEnumerator PopupRoutine()
         {
-            yield return Fade(1f);
+            yield return Transition(1f);
             if (_displayMode == DisplayMode.Always)
             {
                 _popupRoutine = null;
@@ -255,38 +303,57 @@ namespace Aura.UI.Hud
             }
             // ポーズ中に取ることはないが、HUD の演出は時間の流れに左右されない時間で進める
             yield return new WaitForSecondsRealtime(_visibleDuration);
-            yield return Fade(0f);
+            yield return Transition(0f);
             _popupRoutine = null;
         }
 
-        private IEnumerator Fade(float targetAlpha)
+        // 出ている度合い（0＝隠れている、1＝出ている）を target まで動かす。途中で呼び直されても、今の度合いから続ける
+        private IEnumerator Transition(float target)
         {
             if (_panel == null)
             {
                 yield break;
             }
-            float startAlpha = _panel.alpha;
             if (_fadeDuration <= 0f)
             {
-                SetPanelAlpha(targetAlpha);
+                SetVisibility(target);
                 yield break;
             }
-            float elapsed = 0f;
-            while (elapsed < _fadeDuration)
+            while (!Mathf.Approximately(_visibility, target))
             {
-                elapsed += Time.unscaledDeltaTime;
-                SetPanelAlpha(Mathf.Lerp(startAlpha, targetAlpha, Mathf.Clamp01(elapsed / _fadeDuration)));
+                SetVisibility(Mathf.MoveTowards(_visibility, target, Time.unscaledDeltaTime / _fadeDuration));
                 yield return null;
             }
-            SetPanelAlpha(targetAlpha);
         }
 
-        private void SetPanelAlpha(float alpha)
+        private void SetVisibility(float visibility)
         {
-            if (_panel != null)
+            _visibility = Mathf.Clamp01(visibility);
+            if (_panel == null)
             {
-                _panel.alpha = alpha;
+                return;
             }
+
+            bool isSlide = _transitionStyle != TransitionStyle.Fade;
+            bool isFade = _transitionStyle != TransitionStyle.Slide;
+            // 滑り込みだけのときは、隠れきっている間だけ消す（画面の外にいても、Canvas の外に描かれて見えることがあるため）
+            _panel.alpha = isFade ? _visibility : (_visibility > 0f ? 1f : 0f);
+
+            if (_panelRect != null)
+            {
+                float amount = isSlide && _transitionCurve != null ? _transitionCurve.Evaluate(_visibility) : 1f;
+                // 弾む動きのために 1 を超える値も使う（LerpUnclamped）
+                _panelRect.anchoredPosition = Vector2.LerpUnclamped(_shownPosition + GetHiddenOffset(), _shownPosition, amount);
+            }
+        }
+
+        private Vector2 GetHiddenOffset()
+        {
+            if (_hiddenOffset != Vector2.zero || _panelRect == null)
+            {
+                return _hiddenOffset;
+            }
+            return new Vector2(_panelRect.rect.width + _offscreenMargin, 0f);
         }
 
         private void Punch(int index)
@@ -305,14 +372,17 @@ namespace Aura.UI.Hud
 
         private IEnumerator PunchRoutine(RectTransform target)
         {
-            // フェードで出てくるのを待ってから膨らませ、取ったスロットが目に入るようにする
-            yield return new WaitForSecondsRealtime(_fadeDuration);
-            const float duration = 0.35f;
+            // パネルが出きるのを待ち、さらに少し間を置いてから膨らませ、取ったスロットが目に入るようにする
+            while (_panel != null && _visibility < 1f)
+            {
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(_punchDelay);
             float elapsed = 0f;
-            while (elapsed < duration)
+            while (elapsed < _punchDuration)
             {
                 elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
+                float t = Mathf.Clamp01(elapsed / _punchDuration);
                 float scale = Mathf.Lerp(1f, _collectedPunchScale, Mathf.Sin(t * Mathf.PI));
                 target.localScale = new Vector3(scale, scale, 1f);
                 yield return null;

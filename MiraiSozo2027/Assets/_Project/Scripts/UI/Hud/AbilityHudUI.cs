@@ -9,8 +9,9 @@ namespace Aura.UI.Hud
 {
     /// <summary>
     /// アビリティ（ビーム・念力・エコロケ）のアイコンを並べる（下中央と右下）。
-    /// ふだんは全部のアイコンを右下の「待機の枠」に並べ、使い始めたアビリティだけを下中央の「使用中の枠」へ動かして展開する。
-    /// 使い終わると右下へ戻る。使えないアビリティは、暗くする・×印を出す（どちらか、または両方）で示す。
+    /// 並べ方は「配置のパターン」で 3 通りから選ぶ（右下に待機／ビームだけ中央に常駐／全部を中央に寄せる）。
+    /// どのパターンでも、使い始めたアビリティを「使用中の枠」へ動かして展開し、使い終わると元の枠へ戻る。
+    /// 使えないアビリティは、暗くする・×印を出す（どちらか、または両方）で示す。
     /// 位置と大きさは、空の枠（RectTransform）を置いて決める。アイコンは枠の位置へ動き、枠の大きさに合わせて拡大・縮小する
     /// </summary>
     public class AbilityHudUI : PlayerHudElement
@@ -25,6 +26,17 @@ namespace Aura.UI.Hud
             Dim = 1 << 0,
             [InspectorName("×印を出す")]
             Mark = 1 << 1,
+        }
+
+        /// <summary>アイコンの並べ方</summary>
+        public enum LayoutMode
+        {
+            [InspectorName("① 右下に待機して、使うものだけ中央へ")]
+            Corner,
+            [InspectorName("② 1つ（ビーム）だけ中央に常駐、使うときだけ展開")]
+            PinnedCenter,
+            [InspectorName("③ 全部を下中央に小さく寄せ、使うものを真ん中で展開")]
+            CenterCluster,
         }
 
         [Serializable]
@@ -60,12 +72,38 @@ namespace Aura.UI.Hud
         [Tooltip("並べるアビリティのアイコン。上から順に、待機の枠へ詰めて並べる")]
         [SerializeField] private List<AbilityIcon> _abilities = new List<AbilityIcon>();
 
+        [Header("配置のパターン")]
+        [Tooltip("アイコンの並べ方。実行中に変えてもよい（次のフレームから新しい並べ方へ動く）\n" +
+                 "① 右下に待機して、使うものだけ中央へ: 「右下の枠」と「使用中の枠」を使う\n" +
+                 "② 1つだけ中央に常駐: 「常駐させるアビリティ」は「常駐の枠」、使うときは「使用中の枠」で展開。ほかは「右下の枠」から動かない\n" +
+                 "③ 全部を下中央に寄せる: ふだんは「③ の並び順」で「中央に寄せる枠」に並ぶ。使うときは使うものが「使用中の枠」へ動き、\n" +
+                 "　ほかは並び順を保ったまま、左にあるものは「左へよける枠」、右にあるものは「右へよける枠」へ動く")]
+        [SerializeField] private LayoutMode _layoutMode = LayoutMode.Corner;
+
+        [Tooltip("② のときに中央に常駐させるアビリティ")]
+        [SerializeField] private PlayerAbility _pinnedAbility = PlayerAbility.Wave;
+
         [Header("枠（空の RectTransform を置いて位置と大きさを決める）")]
-        [Tooltip("使用中のアビリティが動いてくる枠（下中央）")]
+        [Tooltip("使用中のアビリティが動いてきて展開する枠（下中央）。すべてのパターンで使う")]
         [SerializeField] private RectTransform _activeSlot;
 
-        [Tooltip("使っていないアビリティを並べる枠（右下）。上から順に詰めて使う。アビリティの数だけ置く")]
+        [Tooltip("① ② で、使っていないアビリティを並べる枠（右下）。上から順に詰めて使う。アビリティの数だけ置く")]
         [SerializeField] private RectTransform[] _idleSlots;
+
+        [Tooltip("② で、常駐させるアビリティを使っていない間に置く枠（下中央。使用中の枠より小さめ）")]
+        [SerializeField] private RectTransform _pinnedSlot;
+
+        [Tooltip("③ の並び順（左から）。ここに無いアビリティは右端に足す")]
+        [SerializeField] private PlayerAbility[] _clusterOrder = { PlayerAbility.Echolocation, PlayerAbility.Wave, PlayerAbility.Phononkinesis };
+
+        [Tooltip("③ で、どれも使っていない間にアイコンを並べる枠（下中央に小さく）。左から順に並べる。アビリティの数だけ置く")]
+        [SerializeField] private RectTransform[] _clusterSlots;
+
+        [Tooltip("③ で、使っているものより左にあるアイコンがよける枠。使用中の枠に近い順（1 つ左、2 つ左…）に置く")]
+        [SerializeField] private RectTransform[] _clusterLeftSlots;
+
+        [Tooltip("③ で、使っているものより右にあるアイコンがよける枠。使用中の枠に近い順（1 つ右、2 つ右…）に置く")]
+        [SerializeField] private RectTransform[] _clusterRightSlots;
 
         [Header("使えないときの見せ方")]
         [Tooltip("使えないアビリティの見せ方。デザイン案に合わせて切り替える")]
@@ -78,12 +116,16 @@ namespace Aura.UI.Hud
         [Tooltip("枠の間を動く速さ。大きいほど速い。0 ならすぐ移る")]
         [SerializeField, Min(0f)] private float _moveSharpness = 14f;
 
-        [Tooltip("使い終わってから右下へ戻るまでの時間（秒）。連打で行ったり来たりしないようにする")]
+        [Header("中央に残る時間")]
+        [Tooltip("アビリティを使い終わってから、中央に残っている時間（秒）。過ぎると右下へ戻る\n" +
+                 "残っている間に別のアビリティを使い始めたときは、待たずにすぐ入れ替わる（今のアビリティは右下へ戻る）\n" +
+                 "0 なら、使い終わったらすぐ戻る")]
         [SerializeField, Min(0f)] private float _returnDelay = 0.4f;
 
         private PlayerAbilityLock _abilityLock;
         private AbilityIcon _activeIcon;
         private float _lastInUseTime;
+        private readonly List<AbilityIcon> _orderedIcons = new List<AbilityIcon>();
 
         private void Awake()
         {
@@ -157,8 +199,10 @@ namespace Aura.UI.Hud
                     continue;
                 }
                 bool isActive = entry == _activeIcon;
-                SetActiveSafe(entry.ExpandedObject, isActive);
-                SetActiveSafe(entry.CollapsedObject, !isActive);
+                // 展開するのは使用中の枠にいるときだけ（② では、常駐していないアビリティは使っても動かないので展開しない）
+                bool isExpanded = isActive && entry.TargetSlot == _activeSlot;
+                SetActiveSafe(entry.ExpandedObject, isExpanded);
+                SetActiveSafe(entry.CollapsedObject, !isExpanded);
                 ApplyAvailability(entry, isActive || IsAvailable(entry.Ability));
                 MoveToSlot(entry, rate);
             }
@@ -199,8 +243,25 @@ namespace Aura.UI.Hud
             }
         }
 
-        // 使用中のアビリティは使用中の枠へ、それ以外は待機の枠へ上から詰めて割り当てる
+        // 配置のパターンに合わせて、アイコンごとに向かう枠を決める
         private void AssignSlots()
+        {
+            switch (_layoutMode)
+            {
+                case LayoutMode.PinnedCenter:
+                    AssignPinnedSlots();
+                    break;
+                case LayoutMode.CenterCluster:
+                    AssignClusterSlots();
+                    break;
+                default:
+                    AssignCornerSlots();
+                    break;
+            }
+        }
+
+        // ①: 使用中のアビリティは使用中の枠へ、それ以外は右下の枠へ上から詰める
+        private void AssignCornerSlots()
         {
             int idleIndex = 0;
             foreach (AbilityIcon entry in _abilities)
@@ -214,9 +275,90 @@ namespace Aura.UI.Hud
                     entry.TargetSlot = _activeSlot;
                     continue;
                 }
-                entry.TargetSlot = _idleSlots != null && idleIndex < _idleSlots.Length ? _idleSlots[idleIndex] : null;
-                idleIndex++;
+                entry.TargetSlot = GetSlot(_idleSlots, idleIndex++);
             }
+        }
+
+        // ②: 常駐させるアビリティは中央（使っている間は使用中の枠で展開）、ほかは右下の枠へ上から詰めて、使っても動かさない
+        private void AssignPinnedSlots()
+        {
+            int idleIndex = 0;
+            foreach (AbilityIcon entry in _abilities)
+            {
+                if (entry.Icon == null)
+                {
+                    continue;
+                }
+                if (entry.Ability == _pinnedAbility)
+                {
+                    bool isActive = entry == _activeIcon && _activeSlot != null;
+                    entry.TargetSlot = isActive ? _activeSlot : (_pinnedSlot != null ? _pinnedSlot : _activeSlot);
+                    continue;
+                }
+                entry.TargetSlot = GetSlot(_idleSlots, idleIndex++);
+            }
+        }
+
+        // ③: どれも使っていなければ、並び順どおりに中央に寄せる枠へ並べる。
+        // 使っている間は、使うものを使用中の枠へ動かし、ほかは並び順を保って左右へよける（左端のものを使えば、ほかは全部右へよける）
+        private void AssignClusterSlots()
+        {
+            BuildClusterOrder();
+            bool hasActive = _activeIcon != null && _activeSlot != null;
+            int activeIndex = hasActive ? _orderedIcons.IndexOf(_activeIcon) : -1;
+            for (int i = 0; i < _orderedIcons.Count; i++)
+            {
+                AbilityIcon entry = _orderedIcons[i];
+                if (activeIndex < 0)
+                {
+                    entry.TargetSlot = GetSlot(_clusterSlots, i);
+                }
+                else if (i == activeIndex)
+                {
+                    entry.TargetSlot = _activeSlot;
+                }
+                else if (i < activeIndex)
+                {
+                    entry.TargetSlot = GetSlot(_clusterLeftSlots, activeIndex - i - 1);
+                }
+                else
+                {
+                    entry.TargetSlot = GetSlot(_clusterRightSlots, i - activeIndex - 1);
+                }
+            }
+        }
+
+        // ③ の並び順にアイコンを並べ直す（並び順に無いアビリティは、一覧の順で右端に足す）
+        private void BuildClusterOrder()
+        {
+            _orderedIcons.Clear();
+            if (_clusterOrder != null)
+            {
+                foreach (PlayerAbility ability in _clusterOrder)
+                {
+                    foreach (AbilityIcon entry in _abilities)
+                    {
+                        if (entry.Icon != null && entry.Ability == ability && !_orderedIcons.Contains(entry))
+                        {
+                            _orderedIcons.Add(entry);
+                            break;
+                        }
+                    }
+                }
+            }
+            foreach (AbilityIcon entry in _abilities)
+            {
+                if (entry.Icon != null && !_orderedIcons.Contains(entry))
+                {
+                    _orderedIcons.Add(entry);
+                }
+            }
+        }
+
+        // 枠が足りないときは null（そのアイコンは今の位置に止まる）
+        private static RectTransform GetSlot(RectTransform[] slots, int index)
+        {
+            return slots != null && index < slots.Length ? slots[index] : null;
         }
 
         private void MoveToSlot(AbilityIcon entry, float rate)
@@ -293,5 +435,69 @@ namespace Aura.UI.Hud
                 target.SetActive(isActive);
             }
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// 空いている枠を、仮の位置に作って入れる（すでに入っている枠はそのまま）。
+        /// コンポーネントの右上のメニュー（︙）から実行する。HUD のひな形を作るメニューからも呼ぶ
+        /// </summary>
+        [ContextMenu("足りない枠を作る")]
+        public void CreateMissingSlots()
+        {
+            int count = Mathf.Max(1, _abilities.Count);
+            UnityEditor.Undo.RecordObject(this, "足りない枠を作る");
+
+            if (_activeSlot == null)
+            {
+                _activeSlot = CreateSlot("ActiveSlot", new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(110f, 60f));
+            }
+            if (_pinnedSlot == null)
+            {
+                _pinnedSlot = CreateSlot("PinnedSlot", new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(80f, 44f));
+            }
+            // 右下: 0 番を左にして、使用中のアビリティが抜けたら左から詰める
+            _idleSlots = FillSlots(_idleSlots, count, "IdleSlot",
+                i => new Vector2(-45f - (count - 1 - i) * 70f, 45f), new Vector2(1f, 0f), new Vector2(60f, 60f));
+            // 中央に小さく横一列
+            _clusterSlots = FillSlots(_clusterSlots, count, "ClusterSlot",
+                i => new Vector2((i - (count - 1) * 0.5f) * 55f, 40f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+            // 使用中の枠の左右に、近い順で並べる（使うものの左右どちらにも、最大でアビリティの数 - 1 個よける）
+            _clusterLeftSlots = FillSlots(_clusterLeftSlots, count - 1, "ClusterLeftSlot",
+                i => new Vector2(-(150f + i * 55f), 45f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+            _clusterRightSlots = FillSlots(_clusterRightSlots, count - 1, "ClusterRightSlot",
+                i => new Vector2(150f + i * 55f, 45f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+
+            UnityEditor.EditorUtility.SetDirty(this);
+        }
+
+        private RectTransform[] FillSlots(RectTransform[] slots, int count, string baseName,
+            Func<int, Vector2> getPosition, Vector2 anchor, Vector2 size)
+        {
+            var result = new RectTransform[Mathf.Max(count, slots != null ? slots.Length : 0)];
+            for (int i = 0; i < result.Length; i++)
+            {
+                RectTransform slot = slots != null && i < slots.Length ? slots[i] : null;
+                result[i] = slot != null ? slot : CreateSlot($"{baseName}_{i}", anchor, getPosition(i), size);
+            }
+            return result;
+        }
+
+        private RectTransform CreateSlot(string slotName, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            var go = new GameObject(slotName, typeof(RectTransform));
+            go.layer = gameObject.layer;
+            UnityEditor.Undo.RegisterCreatedObjectUndo(go, "足りない枠を作る");
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(transform, false);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            // アイコンより前に並べ、ヒエラルキーで枠がまとまって見えるようにする
+            rect.SetAsFirstSibling();
+            return rect;
+        }
+#endif
     }
 }
