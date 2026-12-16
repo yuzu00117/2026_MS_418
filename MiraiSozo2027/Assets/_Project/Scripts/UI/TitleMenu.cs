@@ -19,6 +19,8 @@ namespace Aura.UI
             Cursor.visible = true;
             // タイトルではESCでポーズ画面を開かせない。
             if (GameManager.Instance != null) GameManager.Instance.AddPauseBlocker(this);
+            // ステージから戻るとUI入力が無効のままなので、設定画面をBボタンや右クリックで閉じられるよう有効にする。
+            GameManager.Actions?.UI.Enable();
         }
 
         private void OnDestroy()
