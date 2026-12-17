@@ -34,6 +34,8 @@ namespace Aura.Cinematic
         [SerializeField] private CinematicQueueMode _queueMode = CinematicQueueMode.Enqueue;
 
         [Header("Return to Gameplay Camera")]
+        [Tooltip("ON にすると演出終了後にプレイヤーカメラへ戻さず、演出カメラ・HUD非表示・入力ロックを維持する（クリア演出＋リザルト表示用）")]
+        [SerializeField] private bool _isKeepingCameraAfterEnd = false;
         [SerializeField] private CinemachineBlendDefinition.Styles _returnBlendStyle = CinemachineBlendDefinition.Styles.EaseInOut;
         [SerializeField, Min(0f)] private float _returnBlendDuration = 0.4f;
 
@@ -106,7 +108,8 @@ namespace Aura.Cinematic
                 _queueMode,
                 _returnBlendStyle,
                 _returnBlendDuration,
-                () => _onTimelineCompleted?.Invoke()
+                () => _onTimelineCompleted?.Invoke(),
+                _isKeepingCameraAfterEnd
             );
             if (isStarted)
             {

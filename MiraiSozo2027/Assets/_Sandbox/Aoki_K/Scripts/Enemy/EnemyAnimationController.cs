@@ -119,12 +119,12 @@ namespace Aura.EnemyAI
 
         private bool ResolveIsAttacking()
         {
-            if (_aiController != null)
+            if (_attack != null)
             {
-                return _aiController.CurrentStateId == EnemyStateId.Attack;
+                return _attack.IsAttacking;
             }
 
-            return _attack != null && _attack.IsAttacking;
+            return _aiController != null && _aiController.CurrentStateId == EnemyStateId.Attack;
         }
 
         private float ComputeAttackSpeedMultiplier()

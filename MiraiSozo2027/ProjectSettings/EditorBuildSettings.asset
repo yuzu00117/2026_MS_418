@@ -53,5 +53,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Scene_Title.unity
     guid: d6a4a262ecd28c146ab89523841d063c
+  - enabled: 1
+    path: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_01.unity
+    guid: 9c12f3f8cc179c1408013d8722690b27
+  - enabled: 1
+    path: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_02.unity
+    guid: 621f55fdacff47f6a9b36eb1e760cb44
+  - enabled: 1
+    path: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_03.unity
+    guid: a20880296884431caf417918f4fc7fd1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

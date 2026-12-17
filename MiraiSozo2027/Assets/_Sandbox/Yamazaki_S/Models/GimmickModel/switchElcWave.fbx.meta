@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Glass
+    second: {fileID: 2100000, guid: 8ef3292349d17184791fdaba15b63a1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Iron
     second: {fileID: 2100000, guid: 5c14725e257150d4cbf544f572f6fcdf, type: 2}
   - first:

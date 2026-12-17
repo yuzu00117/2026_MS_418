@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
-using MiraiSozo.Options;
+using Aura.UI.Options;
 using Aura.Entities;
 
 namespace Aura.Core
@@ -174,21 +174,19 @@ namespace Aura.Core
             // ポーズ入力の検出(Actions.All.Pause)
             if(Actions.All.Pause.triggered)
             {
-                if(!_isPaused)
+                // ポーズ禁止中のタイトルでも設定画面を閉じられるよう、開いている画面を先に処理する
+                var menu = InGameOptionMenu.Instance;
+                if(menu != null && menu.IsOpen)
                 {
-                    Pause();
+                    menu.HandlePause();
+                }
+                else if(_isPaused)
+                {
+                    ResumePause();
                 }
                 else
                 {
-                    //ポーズ中ならInGameOptionMenuにCancel処理を委譲
-                    if(InGameOptionMenu.Instance != null && InGameOptionMenu.Instance.IsOpen)
-                    {
-                        InGameOptionMenu.Instance.HandlePause();
-                    }
-                    else
-                    {
-                        ResumePause();
-                    }
+                    Pause();
                 }
             }
         }

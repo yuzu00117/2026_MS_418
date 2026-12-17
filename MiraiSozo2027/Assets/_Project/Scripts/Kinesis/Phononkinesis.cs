@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Aura.Core;
@@ -50,6 +51,32 @@ namespace Aura.Kinesis
         [Tooltip("追従時の最大速度制限")]
         [SerializeField] private float _maxVelocity = 25.0f;
 
+        private const int ObstacleCastBufferSize = 16;
+        private const int IgnoreRaycastLayer = 2;
+        private const string BeamPointNamePrefix = "BeamPoint";
+        private const float DefaultObstacleMargin = 0.05f;
+        private const float DefaultObstacleCastRadius = 0.35f;
+        private const float MinObstacleCastRadius = 0.15f;
+        private const float MaxObstacleCastRadius = 1.0f;
+        private const float MinObstacleCastDistance = 0.01f;
+        private const float DefaultAutoReleaseDeviationDistance = 7.0f;
+        private const float DefaultAutoReleaseExtraRange = 6.0f;
+        private const float DefaultAutoReleaseGraceDuration = 1.5f;
+        private const float DefaultStuckMinDeviationDistance = 0.6f;
+        private const float DefaultStuckProgressSpeedThreshold = 1.5f;
+        private const float DefaultStuckDetectDelay = 0.15f;
+        private const float StuckAssistRampDuration = 0.25f;
+        private const float DefaultStuckPushOutSpeed = 2.5f;
+        private const float DefaultStuckLiftSpeed = 2.2f;
+        private const float DefaultStuckSlideDamping = 0.6f;
+        private const float CeilingNormalYThreshold = 0.5f;
+        private const float FloorNormalYThreshold = 0.5f;
+        private const float FloorOnlyNormalYThreshold = 0.85f;
+        private const float DistanceInputDeadzone = 0.01f;
+        private const float ObstacleDistanceSyncTolerance = 0.4f;
+        private const float MinDirectionSqrMagnitude = 0.0001f;
+        private static readonly Color DefaultStretchWarningColor = new Color(1.0f, 0.25f, 0.15f, 0.85f);
+
         [Header("Visual Effects（レイの可視化）")]
         [Tooltip("ビームの太さ")]
         [SerializeField] private float _beamWidth = 0.1f;
@@ -57,6 +84,42 @@ namespace Aura.Kinesis
         [SerializeField] private Color _searchColor = new Color(0.2f, 0.8f, 1.0f, 0.5f);
         [Tooltip("掴み中のビーム色")]
         [SerializeField] private Color _lockColor = new Color(1.0f, 0.6f, 0.0f, 0.6f);
+        [Tooltip("限界乖離により自動リリースが近づいたときの警告色")]
+        [SerializeField] private Color _stretchWarningColor = DefaultStretchWarningColor;
+
+        [Header("Obstacle Clamp (壁・床手前クランプ)")]
+        [Tooltip("目標位置が壁や床の奥へ入り込まないよう、障害物の手前にクランプするか")]
+        [SerializeField] private bool _isObstacleClampEnabled = true;
+        [Tooltip("目標位置クランプで障害物とみなすレイヤー（通常は Ignore Raycast 以外）")]
+        [SerializeField] private LayerMask _obstacleMask = ~(1 << IgnoreRaycastLayer);
+        [Tooltip("障害物表面から手前に確保する余白（メートル）")]
+        [SerializeField, Min(0f)] private float _obstacleMargin = DefaultObstacleMargin;
+
+        [Header("Auto Release (限界乖離時の自動リリース)")]
+        [Tooltip("壁に引っかかる等で極端に離れた状態が続いたとき自動で手を離すか")]
+        [SerializeField] private bool _isAutoReleaseEnabled = true;
+        [Tooltip("目標位置とオブジェクト実位置のズレがこの距離（メートル）以上続くと自動リリース計測を開始する")]
+        [SerializeField, Min(1f)] private float _autoReleaseDeviationDistance = DefaultAutoReleaseDeviationDistance;
+        [Tooltip("最大運搬距離を超えてこの距離（メートル）以上プレイヤーから離れると自動リリース計測を開始する")]
+        [SerializeField, Min(0f)] private float _autoReleaseExtraRange = DefaultAutoReleaseExtraRange;
+        [Tooltip("限界乖離が続いたあと自動リリースされるまでの猶予時間（秒）")]
+        [SerializeField, Min(0.1f)] private float _autoReleaseGraceDuration = DefaultAutoReleaseGraceDuration;
+
+        [Header("Stuck Assist (引っかかり時の迂回・浮かせ補正)")]
+        [Tooltip("段差や柱の角に引っかかって進めない間、壁法線方向への押し出しと軽い浮かせ補正を行うか")]
+        [SerializeField] private bool _isStuckAssistEnabled = true;
+        [Tooltip("目標位置とのズレがこの距離（メートル）以上あるときのみスタック判定を行う")]
+        [SerializeField, Min(0.1f)] private float _stuckMinDeviationDistance = DefaultStuckMinDeviationDistance;
+        [Tooltip("目標方向への前進速度がこの値（m/s）未満ならスタック中とみなす")]
+        [SerializeField, Min(0f)] private float _stuckProgressSpeedThreshold = DefaultStuckProgressSpeedThreshold;
+        [Tooltip("スタック状態がこの時間（秒）続いたら補正を開始する（瞬間接触での誤作動防止）")]
+        [SerializeField, Min(0f)] private float _stuckDetectDelay = DefaultStuckDetectDelay;
+        [Tooltip("スタック時に障害物の法線方向へ押し出す補正速度（m/s）")]
+        [SerializeField, Min(0f)] private float _stuckPushOutSpeed = DefaultStuckPushOutSpeed;
+        [Tooltip("スタック時に段差・縁を乗り越えるための上方向浮かせ速度（m/s）。天井接触時は無効")]
+        [SerializeField, Min(0f)] private float _stuckLiftSpeed = DefaultStuckLiftSpeed;
+        [Tooltip("スタック時に壁へ垂直に押し込み続ける成分を和らげる割合（0～1）")]
+        [SerializeField, Range(0f, 1f)] private float _stuckSlideDamping = DefaultStuckSlideDamping;
 
         [Header("References")]
         [Tooltip("追従の基準となるカメラ（未アサイン時はメインカメラ）")]
@@ -76,6 +139,13 @@ namespace Aura.Kinesis
         private bool _hasRaycastHit;
         private Vector3 _currentAimEndPoint;
         private readonly RaycastHit[] _raycastBuffer = new RaycastHit[16];
+        private readonly RaycastHit[] _obstacleCastBuffer = new RaycastHit[ObstacleCastBufferSize];
+        private readonly List<Collider> _targetColliderBuffer = new List<Collider>();
+        private bool _isHeldTargetBeamPoint;
+        private bool _isWallClamped;
+        private float _heldTargetRadius = DefaultObstacleCastRadius;
+        private float _stretchElapsedTime;
+        private float _stuckElapsedTime;
 
         // 掴んだ瞬間のローカルオフセット（横・縦）
         private float _localOffsetX;
@@ -254,6 +324,11 @@ namespace Aura.Kinesis
         {
             _heldTarget = target;
             _heldTargetCollider = _heldTarget.GetComponentInChildren<Collider>();
+            _isHeldTargetBeamPoint = _heldTarget.TryGetComponent<BeamPoint>(out _);
+            _isWallClamped = false;
+            _heldTargetRadius = ComputeTargetCastRadius(_heldTarget);
+            _stretchElapsedTime = 0f;
+            _stuckElapsedTime = 0f;
             _heldTarget.OnGrabbed();
 
             _targetRotation = _heldTarget.Rb.rotation;
@@ -294,6 +369,12 @@ namespace Aura.Kinesis
             // ホイールやコントローラーでの距離調整
             HandleDistanceAdjustment();
 
+            // 引っかかり等で限界距離以上に離れ続けた場合は自動リリースして Inactive へ戻す
+            if (CheckAndHandleAutoRelease())
+            {
+                return;
+            }
+
             // キャンセルボタン (Cancel): 波（BeamPoint）を掴んでいる場合は全支点の曲がりをリセットしてサーチ状態に戻る
             if (_actions.Player.Cancel.triggered)
             {
@@ -332,6 +413,8 @@ namespace Aura.Kinesis
             float followSpeed = _baseFollowSpeed / (1.0f + mass * _massWeightFactor);
 
             Vector3 desiredVelocity = diff * followSpeed;
+            ApplyStuckAssist(rb, diff, ref desiredVelocity);
+
             if (desiredVelocity.sqrMagnitude > _maxVelocity * _maxVelocity)
             {
                 desiredVelocity = desiredVelocity.normalized * _maxVelocity;
@@ -425,6 +508,16 @@ namespace Aura.Kinesis
                  + (_cameraTransform.up * _localOffsetY) 
                  + (_cameraTransform.forward * _currentDistance);
 
+            // 壁や床の奥を目標にし続けて押し付け・引っかかりが起きるのを防ぐため、障害物の手前にクランプする
+            if (_isObstacleClampEnabled && _heldTarget != null && !_heldTarget.CanRotateWhileHeld && !_isHeldTargetBeamPoint)
+            {
+                targetPos = ClampTargetPositionByObstacles(origin, targetPos, out _isWallClamped);
+            }
+            else
+            {
+                _isWallClamped = false;
+            }
+
             if(IsPlayerAboveOrRiding())
             {
                 // プレイヤーの足元の座標
@@ -459,34 +552,40 @@ namespace Aura.Kinesis
 
         private void HandleDistanceAdjustment()
         {
-
             float distanceInput = _actions.Player.AdjustDistance.ReadValue<float>();
-            if (Mathf.Abs(distanceInput) > 0.01f) //微細な入力検知
+            if (Mathf.Abs(distanceInput) > DistanceInputDeadzone) //微細な入力検知
             {
-
                 // 入力デバイス検知
                 var activeControl = _actions.Player.AdjustDistance.activeControl;
                 bool isMouse = activeControl != null && activeControl.device is Mouse;
 
-                if((IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer()) 
-                    && distanceInput < -0.01f)
+                if ((IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer())
+                    && distanceInput < -DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を縮める入力があった場合は、距離調整を無効化する
                     return;
                 }
 
-                if(IsNearOrTouchingPlayer() && distanceInput > 0.01f)
+                float actualDistance = Vector3.Dot(
+                    _heldTarget.Rb.position - GetOriginPosition(),
+                    _cameraTransform.forward);
+
+                if (IsNearOrTouchingPlayer() && distanceInput > DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を伸ばす入力があって
                 //目標距離が実際のオブジェクトの位置より手前にめり込んでいる場合同期
-                    float actualDistance = Vector3.Dot(_heldTarget.Rb.position
-                    - GetOriginPosition(), _cameraTransform.forward);
-                    if(actualDistance > _currentDistance)
+                    if (actualDistance > _currentDistance)
                     {
                         _currentDistance = actualDistance;
                     }
                 }
 
+                // 障害物に引っかかっている間は、乖離を広げる方向の距離変更を抑止して解消時の急発進を防ぐ
+                if (!CanAdjustDistanceWithObstacles(distanceInput, actualDistance))
+                {
+                    return;
+                }
+
                 //マウスホイール用の大きな入力検知
-                if(isMouse)
+                if (isMouse)
                 {
                     float scrollDir = Mathf.Sign(distanceInput);
                     _currentDistance += scrollDir * _wheelStep;
@@ -502,20 +601,285 @@ namespace Aura.Kinesis
             _currentDistance = Mathf.Clamp(_currentDistance, _activeMinDistance, _activeMaxDistance);
 
             //一旦の上限より近づいたら、本来の上限値まで戻す
-            if(_activeMaxDistance > _maxDistance)
+            if (_activeMaxDistance > _maxDistance)
             {
                 _activeMaxDistance = Mathf.Max(_maxDistance, _currentDistance);
             }
+        }
 
+        /// <summary>
+        /// 障害物接触・壁クランプ中の距離入力を検証する。
+        /// 引っかかりを悪化させる方向は拒否し、戻す方向は実距離へ同期してから入力を許可する。
+        /// </summary>
+        private bool CanAdjustDistanceWithObstacles(float distanceInput, float actualDistance)
+        {
+            if (_heldTarget == null || _heldTarget.CanRotateWhileHeld || _isHeldTargetBeamPoint)
+            {
+                return true;
+            }
+
+            // 最新の壁クランプ状態を取得（入力があったフレームのみ評価）
+            CalculateTargetPosition();
+            bool hasObstacleContact = _heldTarget.TryGetObstacleContactNormal(out _);
+
+            if (distanceInput > DistanceInputDeadzone)
+            {
+                // 壁クランプ中、または障害物に当たって手前で止まっている場合はそれ以上伸ばさない
+                if (_isWallClamped || (hasObstacleContact && _currentDistance - actualDistance >= ObstacleDistanceSyncTolerance))
+                {
+                    return false;
+                }
+
+                // 引っかかって奥に取り残されている状態から「伸ばす（緩める）」方向へ戻すときは実距離へ同期
+                if (hasObstacleContact && actualDistance - _currentDistance >= ObstacleDistanceSyncTolerance)
+                {
+                    _currentDistance = Mathf.Clamp(actualDistance, _activeMinDistance, _activeMaxDistance);
+                }
+            }
+            else if (distanceInput < -DistanceInputDeadzone)
+            {
+                // 障害物に引っかかって奥に取り残されている場合はそれ以上縮めない
+                if (hasObstacleContact && actualDistance - _currentDistance >= ObstacleDistanceSyncTolerance)
+                {
+                    return false;
+                }
+
+                // 壁の手前で止まっている状態から「縮める（引き戻す）」方向へ戻すときは実距離へ同期
+                if ((_isWallClamped || hasObstacleContact) && _currentDistance - actualDistance >= ObstacleDistanceSyncTolerance)
+                {
+                    _currentDistance = Mathf.Clamp(actualDistance, _activeMinDistance, _activeMaxDistance);
+                }
+            }
+
+            return true;
         }
 
         private void ReleaseObject()
         {
+            _stretchElapsedTime = 0f;
+            _stuckElapsedTime = 0f;
+            _isHeldTargetBeamPoint = false;
+            _isWallClamped = false;
+            _heldTargetCollider = null;
+
             if (_heldTarget != null)
             {
                 _heldTarget.OnReleased();
                 _heldTarget = null;
             }
+        }
+
+        /// <summary>
+        /// 段差や柱の角に引っかかって目標へ進めない間、壁法線方向への軽い押し出しと
+        /// 上方向の浮かせ補正を加えてスムーズに回避・乗り越えできるようにする。
+        /// </summary>
+        private void ApplyStuckAssist(Rigidbody rb, Vector3 diff, ref Vector3 desiredVelocity)
+        {
+            if (!_isStuckAssistEnabled || _heldTarget == null || _heldTarget.CanRotateWhileHeld || _isHeldTargetBeamPoint)
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            // プレイヤーが上に乗っている間は浮かせによる空中リフトを防ぐため補正しない
+            if (IsPlayerAboveOrRiding())
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            float sqrDistance = diff.sqrMagnitude;
+            float minDeviationSqr = _stuckMinDeviationDistance * _stuckMinDeviationDistance;
+            if (sqrDistance < minDeviationSqr || sqrDistance <= MinDirectionSqrMagnitude)
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            if (!_heldTarget.TryGetObstacleContactNormal(out Vector3 obstacleNormal))
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            // 床や台の上面のみに押し当てているときは設置動作とみなし、跳ね返りを防ぐため補正しない
+            bool isFloorOnlyContact = obstacleNormal.y > FloorOnlyNormalYThreshold;
+            if (isFloorOnlyContact)
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            Vector3 targetDir = diff / Mathf.Sqrt(sqrDistance);
+            float progressSpeed = Vector3.Dot(rb.linearVelocity, targetDir);
+            bool isStuck = progressSpeed < _stuckProgressSpeedThreshold;
+            if (!isStuck)
+            {
+                _stuckElapsedTime = 0f;
+                return;
+            }
+
+            _stuckElapsedTime += Time.fixedDeltaTime;
+            if (_stuckElapsedTime < _stuckDetectDelay)
+            {
+                return;
+            }
+
+            float assistWeight = Mathf.Clamp01((_stuckElapsedTime - _stuckDetectDelay) / StuckAssistRampDuration);
+
+            // 壁へ垂直に押し込み続ける成分を和らげ、壁沿いスライドと回避を促す
+            float intoObstacleSpeed = Vector3.Dot(desiredVelocity, obstacleNormal);
+            if (intoObstacleSpeed < 0f)
+            {
+                desiredVelocity -= obstacleNormal * (intoObstacleSpeed * _stuckSlideDamping * assistWeight);
+            }
+
+            Vector3 assistVelocity = obstacleNormal * (_stuckPushOutSpeed * assistWeight);
+
+            // 天井接触時（法線が下向き）は上方向へ押し付けないよう浮かせを無効化する
+            bool isTouchingCeiling = obstacleNormal.y < -CeilingNormalYThreshold;
+            if (!isTouchingCeiling)
+            {
+                assistVelocity += Vector3.up * (_stuckLiftSpeed * assistWeight);
+            }
+
+            desiredVelocity += assistVelocity;
+        }
+
+        private float ComputeTargetCastRadius(PhononkinesisTarget target)
+        {
+            if (target == null) return DefaultObstacleCastRadius;
+
+            _targetColliderBuffer.Clear();
+            target.GetComponentsInChildren(true, _targetColliderBuffer);
+
+            bool hasBounds = false;
+            Bounds combinedBounds = default;
+            for (int i = 0; i < _targetColliderBuffer.Count; i++)
+            {
+                Collider col = _targetColliderBuffer[i];
+                if (col == null || col.isTrigger || !col.enabled) continue;
+
+                if (!hasBounds)
+                {
+                    combinedBounds = col.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    combinedBounds.Encapsulate(col.bounds);
+                }
+            }
+
+            if (!hasBounds) return DefaultObstacleCastRadius;
+
+            Vector3 extents = combinedBounds.extents;
+            float minExtent = Mathf.Min(extents.x, Mathf.Min(extents.y, extents.z));
+            return Mathf.Clamp(minExtent, MinObstacleCastRadius, MaxObstacleCastRadius);
+        }
+
+        private Vector3 ClampTargetPositionByObstacles(Vector3 origin, Vector3 desiredPos, out bool isWallClamped)
+        {
+            isWallClamped = false;
+
+            Vector3 toTarget = desiredPos - origin;
+            float castDistance = toTarget.magnitude;
+            if (castDistance <= MinObstacleCastDistance)
+            {
+                return desiredPos;
+            }
+
+            Vector3 direction = toTarget / castDistance;
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                direction,
+                _obstacleCastBuffer,
+                castDistance,
+                _obstacleMask,
+                QueryTriggerInteraction.Ignore);
+
+            float closestDistance = castDistance;
+            RaycastHit closestHit = default;
+            bool hasObstacleHit = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hit = _obstacleCastBuffer[i];
+                if (hit.collider == null) continue;
+
+                Transform hitTransform = hit.collider.transform;
+                if (hitTransform.IsChildOf(transform)) continue;
+                if (_heldTarget != null && hitTransform.IsChildOf(_heldTarget.transform)) continue;
+                if (hit.collider.name.StartsWith(BeamPointNamePrefix)) continue;
+
+                if (hit.distance < closestDistance)
+                {
+                    closestDistance = hit.distance;
+                    closestHit = hit;
+                    hasObstacleHit = true;
+                }
+            }
+
+            if (!hasObstacleHit)
+            {
+                return desiredPos;
+            }
+
+            // 床・台の上面ではなく、壁や側面へのヒット時のみ「壁クランプ中」とみなす
+            isWallClamped = closestHit.normal.y <= FloorNormalYThreshold;
+
+            // ヒット面の法線方向へオブジェクト半径＋余白ぶんオフセットする
+            // （台の上面なら真上に着地、壁なら壁面手前へ押し出す）
+            float surfaceOffset = _heldTargetRadius + _obstacleMargin;
+            return closestHit.point + closestHit.normal * surfaceOffset;
+        }
+
+        private bool CheckAndHandleAutoRelease()
+        {
+            if (!_isAutoReleaseEnabled || _heldTarget == null || _heldTarget.Rb == null)
+            {
+                _stretchElapsedTime = 0f;
+                return false;
+            }
+
+            Vector3 origin = GetOriginPosition();
+            Vector3 heldPos = _heldTarget.Rb.position;
+            float playerDistance = Vector3.Distance(origin, heldPos);
+            float maxAllowedPlayerDistance = _activeMaxDistance + _autoReleaseExtraRange;
+
+            bool isExceedingPlayerRange = playerDistance >= maxAllowedPlayerDistance;
+            bool isExceedingDeviation = false;
+
+            // 回転軸固定ギミック（レバー等）や BeamPoint は目標ズレでの誤解除を防ぐため距離上限のみ判定する
+            if (!_heldTarget.CanRotateWhileHeld && !_isHeldTargetBeamPoint)
+            {
+                Vector3 targetPos = CalculateTargetPosition();
+                float deviationDistance = Vector3.Distance(heldPos, targetPos);
+                isExceedingDeviation = deviationDistance >= _autoReleaseDeviationDistance;
+            }
+
+            if (isExceedingPlayerRange || isExceedingDeviation)
+            {
+                _stretchElapsedTime += Time.deltaTime;
+                if (_stretchElapsedTime >= _autoReleaseGraceDuration)
+                {
+                    ReleaseObject();
+                    _currentState = State.Inactive;
+                    _currentTarget = null;
+                    _hasTarget = false;
+                    if (_lineRenderer != null)
+                    {
+                        _lineRenderer.enabled = false;
+                    }
+                    return true;
+                }
+            }
+            else
+            {
+                _stretchElapsedTime = 0f;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -563,8 +927,11 @@ namespace Aura.Kinesis
                 _lineRenderer.enabled = true;
                 _lineRenderer.SetPosition(0, startPos);
                 _lineRenderer.SetPosition(1, _heldTarget.Rb.position);
-                // ★色の適用（掴み中の色）
-                ApplyLineColor(_lockColor);
+                // ★色の適用（掴み中の色。自動リリース接近時は警告色へ補間）
+                float warningRatio = (_isAutoReleaseEnabled && _autoReleaseGraceDuration > 0f)
+                    ? Mathf.Clamp01(_stretchElapsedTime / _autoReleaseGraceDuration)
+                    : 0f;
+                ApplyLineColor(Color.Lerp(_lockColor, _stretchWarningColor, warningRatio));
             }
             else
             {

@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aura.StageSelect.StageData
   _stageId: stage_02
   _displayName: Stage 2
-  _description: "\u30B9\u30C6\u30FC\u30B8\uFF12\u3067\u3059\u3002\u9752\u6728\u4F5C\u6210\u306E\u30C6\u30B9\u30C8\u30B7\u30FC\u30F3\u306B\u3068\u3073\u307E\u3059"
+  _description: "\u30B9\u30C6\u30FC\u30B8\uFF12\u3067\u3059\u3002Scene_GammaStage_02\u306B\u9077\u79FB\u3057\u307E\u3059\u3002"
   _targetScene:
-    _sceneAsset: {fileID: 102900000, guid: f058d6d78906e0b4894289a6f04f5244, type: 3}
-    _scenePath: Assets/_Sandbox/Aoki_K/Scenes/TestScene.unity
-    _sceneName: TestScene
+    _sceneAsset: {fileID: 102900000, guid: 621f55fdacff47f6a9b36eb1e760cb44, type: 3}
+    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_02.unity
+    _sceneName: Scene_GammaStage_02
   _thumbnail: {fileID: 7320786185768604762, guid: 0031b20844d3ae749a8fba5e555fe96e, type: 3}
+  _totalCollectibleCount: 3
   _prerequisiteStageIds: []

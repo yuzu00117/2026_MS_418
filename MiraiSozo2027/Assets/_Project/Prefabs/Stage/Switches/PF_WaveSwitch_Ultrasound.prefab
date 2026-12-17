@@ -122,7 +122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: 0152858e52314b8479e326ecbbba137b, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []
 --- !u!1 &5787381370049850010

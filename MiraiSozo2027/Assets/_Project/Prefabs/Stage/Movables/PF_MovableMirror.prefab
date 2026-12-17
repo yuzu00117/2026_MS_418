@@ -159,6 +159,7 @@ MonoBehaviour:
   _inertiaDamping: 0.5
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
+  _canRotateWhileHeld: 0
 --- !u!114 &7558185484401565963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -184,6 +185,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: 5fb836cbbe642c54e8e3851b604cafde, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []

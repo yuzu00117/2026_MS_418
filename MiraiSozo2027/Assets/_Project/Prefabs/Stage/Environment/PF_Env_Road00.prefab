@@ -52,6 +52,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Env_Road00
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 8e48dfb6fdaf47b2befcf1d029a079ea, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value:
+      objectReference: {fileID: 2100000, guid: 97a77e1bdbf94af2810e9990e8a443b3, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 8e48dfb6fdaf47b2befcf1d029a079ea, type: 3}
+      propertyPath: m_Materials.Array.data[1]
+      value:
+      objectReference: {fileID: 2100000, guid: 30a8a85bf7c844a3a8355de6c202e8cb, type: 2}
+    - target: {fileID: 919132149155446097, guid: 8e48dfb6fdaf47b2befcf1d029a079ea, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -102,6 +114,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25ea442e8ad1ad744968855be702cbd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Echo.Runtime::Aura.Echolocation.EchoTarget
-  _definition: {fileID: 11400000, guid: b2345260dae28a543995650363fdd9b0, type: 2}
+  _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []

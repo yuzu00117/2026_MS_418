@@ -1,7 +1,7 @@
 using Aura.Core;
 using UnityEngine;
 
-namespace MiraiSozo.Options
+namespace Aura.UI.Options
 {
     /// <summary>Scene_OptionTestScene専用。保存した移動・ジャンプキーとカメラ設定を確認する。</summary>
     [RequireComponent(typeof(CharacterController))]

@@ -8,9 +8,10 @@ namespace Aura.EnemyAI
     public class EnemyBallAttack : EnemyAttackBase
     {
         private const float MinDirectionSqrMagnitude = 0.0001f;
-        private const float DefaultChargeDuration = 0.56f;
+        private const float ReferenceChargeVfxDuration = 0.56f;
+        private const float MinChargeDurationForVfxSync = 0.05f;
+        private const float DefaultChargeDuration = 0.84f;
         private const float DefaultPostFireRecovery = 0.4f;
-        private const float DefaultCooldown = 2.0f;
         private const float DefaultPostFireChargeVfxLifetime = 1.0f;
         private const float DefaultProjectileSpeed = 12f;
         private const float DefaultProjectileLifetime = 2.0f;
@@ -44,14 +45,14 @@ namespace Aura.EnemyAI
         [SerializeField] private bool _isAimingAtTarget = true;
 
         [Header("Timing")]
-        [Tooltip("溜め開始から弾を発射するまでの時間（秒）。PF_vfx_enemyAtkBall の発射遅延 0.56s に合わせる")]
+        [Tooltip("溜め開始から弾を発射するまでの時間（秒）")]
         [SerializeField, Min(0f)] private float _chargeDuration = DefaultChargeDuration;
 
-        [Tooltip("発射後の硬直時間（秒）")]
+        [Tooltip("発射後の攻撃モーション余韻時間（秒）。終了後に発射硬直（Idle待機）へ移る")]
         [SerializeField, Min(0f)] private float _postFireRecovery = DefaultPostFireRecovery;
 
-        [Tooltip("発射してから次の攻撃が可能になるまでのクールダウン時間（秒）")]
-        [SerializeField, Min(0f)] private float _cooldown = DefaultCooldown;
+        [Tooltip("チャージ時間（_chargeDuration）に合わせて溜めVFXの再生速度を自動補正するか")]
+        [SerializeField] private bool _isChargeVfxSpeedSynced = true;
 
         [Tooltip("発射後の溜め・フラッシュVFXを残して自動破棄するまでの追加時間（秒）")]
         [SerializeField, Min(0.1f)] private float _postFireChargeVfxLifetime = DefaultPostFireChargeVfxLifetime;
@@ -74,7 +75,6 @@ namespace Aura.EnemyAI
         private bool _isAttacking;
         private bool _hasFired;
         private float _elapsedTime;
-        private float _nextAttackAvailableTime = float.NegativeInfinity;
         private GameObject _activeChargeVfx;
 
         public override bool IsAttacking => _isAttacking;
@@ -92,7 +92,7 @@ namespace Aura.EnemyAI
 
         public override bool CanAttack(Transform target)
         {
-            if (_isAttacking || _projectilePrefab == null || Time.time < _nextAttackAvailableTime)
+            if (_isAttacking || _projectilePrefab == null)
             {
                 return false;
             }
@@ -182,9 +182,19 @@ namespace Aura.EnemyAI
 
             _activeChargeVfx = Instantiate(_chargeVfxPrefab, spawnPos, spawnRot, parent);
 
+            // 基準の0.56sからチャージ時間を変えても発射フラッシュのタイミングがズレないよう再生速度を補正する
+            float speedScale = (_isChargeVfxSpeedSynced && _chargeDuration >= MinChargeDurationForVfxSync)
+                ? ReferenceChargeVfxDuration / _chargeDuration
+                : 1f;
+
             ParticleSystem[] systems = _activeChargeVfx.GetComponentsInChildren<ParticleSystem>(true);
             for (int i = 0; i < systems.Length; i++)
             {
+                if (!Mathf.Approximately(speedScale, 1f))
+                {
+                    ParticleSystem.MainModule main = systems[i].main;
+                    main.simulationSpeed *= speedScale;
+                }
                 systems[i].Play(false);
             }
         }
@@ -192,7 +202,6 @@ namespace Aura.EnemyAI
         private void FireProjectile(Transform target)
         {
             _hasFired = true;
-            _nextAttackAvailableTime = Time.time + _cooldown;
 
             // 発射フラッシュ（flareImpact / halo）が最後まで再生されるよう遅延破棄に切り替え
             if (_activeChargeVfx != null)

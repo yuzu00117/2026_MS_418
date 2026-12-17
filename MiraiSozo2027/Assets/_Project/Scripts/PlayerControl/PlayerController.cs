@@ -22,8 +22,17 @@ namespace Aura.PlayerControl
         [Tooltip("キーボード操作時、歩行修飾キー（Sprintボタン/Shift等）を押している間に歩行（減速）するかどうか\n※ON: Shift長押しで歩き / OFF: Shift長押しでダッシュ")]
         [SerializeField] private bool _walkOnModifierKey = true;
 
-        [SerializeField] private float _jumpForce = 5.0f;
         [SerializeField] private float _rotateSpeed = 720f; // 1秒当たりの最大回転角度（度/秒）
+
+        [Header("Jump Settings")]
+        [Tooltip("ジャンプの最高到達点（m）")]
+        [SerializeField, Min(MinJumpHeight)] private float _jumpHeight = DefaultJumpHeight;
+
+        [Tooltip("ジャンプ開始から最高到達点に到達するまでの時間（秒）。小さいほど上昇・落下が速くなる")]
+        [SerializeField, Min(MinTimeToJumpApex)] private float _timeToJumpApex = DefaultTimeToJumpApex;
+
+        [Tooltip("落下時（下降中）に掛ける重力倍率。1より大きくすると頂点からの落下がさらに速くなる")]
+        [SerializeField, Min(MinFallGravityMultiplier)] private float _fallGravityMultiplier = DefaultFallGravityMultiplier;
 
         [Header("References")]
         [SerializeField] private Transform _cameraTransform;
@@ -69,6 +78,12 @@ namespace Aura.PlayerControl
 
         // 入力がほぼ0の時に向きがぶれないよう、これより小さい移動量は止まっている扱いにする
         private const float MinMoveSqrMagnitude = 0.001f;
+        private const float DefaultJumpHeight = 2.025f;
+        private const float DefaultTimeToJumpApex = 0.32f;
+        private const float DefaultFallGravityMultiplier = 1.3f;
+        private const float MinJumpHeight = 0.1f;
+        private const float MinTimeToJumpApex = 0.05f;
+        private const float MinFallGravityMultiplier = 0.1f;
 
         private void Awake()
         {
@@ -102,11 +117,10 @@ namespace Aura.PlayerControl
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            Camera mainCam = Camera.main;
-            if (mainCam != null)
+            Camera gameplayCam = ResolveGameplayCamera(out CameraBehavior cameraBehavior);
+            if (gameplayCam != null)
             {
-                _cameraTransform = mainCam.transform;
-                InjectCameraReference(mainCam);
+                InjectCameraReference(gameplayCam, cameraBehavior);
             }
 
             if (_rb != null)
@@ -267,40 +281,99 @@ namespace Aura.PlayerControl
             // 3. ジャンプの物理適用
             if (_isJumpRequested)
             {
-                // 上方向の速度をリセットして安定して跳べるようにする
-                _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, 0f, _rb.linearVelocity.z);
-                _rb.AddForce(Vector3.up * _jumpForce, ForceMode.Impulse);
+                // 上方向速度を初速へ直接設定し、質量や直前の縦速度に依らず最高到達点を一定に保つ
+                float initialJumpVelocity = ComputeInitialJumpVelocity();
+                _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, initialJumpVelocity, _rb.linearVelocity.z);
                 _isJumpRequested = false;
             }
+
+            // 4. プレイヤー専用の重力適用（全体重力との差分のみを加算し、他の物理オブジェクトへ影響させない）
+            ApplyCustomGravity();
         }
 
-        private void InjectCameraReference(Camera cam)
+        private float ComputeInitialJumpVelocity()
         {
-            // CameraBehavior コンポーネントを取得
-            _cameraBehavior = cam.GetComponent<CameraBehavior>();
+            float height = Mathf.Max(MinJumpHeight, _jumpHeight);
+            float timeToApex = Mathf.Max(MinTimeToJumpApex, _timeToJumpApex);
+            return (2f * height) / timeToApex;
+        }
+
+        private float ComputeUpGravityMagnitude()
+        {
+            float height = Mathf.Max(MinJumpHeight, _jumpHeight);
+            float timeToApex = Mathf.Max(MinTimeToJumpApex, _timeToJumpApex);
+            return (2f * height) / (timeToApex * timeToApex);
+        }
+
+        private void ApplyCustomGravity()
+        {
+            if (_rb == null || !_rb.useGravity) return;
+
+            float upGravity = ComputeUpGravityMagnitude();
+            float fallMultiplier = Mathf.Max(MinFallGravityMultiplier, _fallGravityMultiplier);
+            bool isFalling = _rb.linearVelocity.y < 0f;
+            float targetGravityY = isFalling ? -(upGravity * fallMultiplier) : -upGravity;
+
+            float extraGravityY = targetGravityY - Physics.gravity.y;
+            _rb.AddForce(Vector3.up * extraGravityY, ForceMode.Acceleration);
+        }
+
+        /// <summary>
+        /// プレイヤーの基準となるメインカメラ（CameraBehavior 付きのカメラ）を判別して取得する。
+        /// </summary>
+        private static Camera ResolveGameplayCamera(out CameraBehavior cameraBehavior)
+        {
+            Camera mainCam = Camera.main;
+            if (mainCam != null && mainCam.TryGetComponent(out cameraBehavior))
+            {
+                return mainCam;
+            }
+
+            cameraBehavior = FindFirstObjectByType<CameraBehavior>();
+            if (cameraBehavior != null && cameraBehavior.TryGetComponent(out Camera behaviorCam))
+            {
+                return behaviorCam;
+            }
+
+            cameraBehavior = null;
+            return mainCam;
+        }
+
+        private void InjectCameraReference(Camera cam, CameraBehavior cameraBehavior)
+        {
+            // CameraBehavior コンポーネントを保持
+            _cameraBehavior = cameraBehavior;
             if (_cameraBehavior != null)
             {
                 _cameraBehavior.SetAdsTransforms(_adsPosition, _aimPivot);
             }
 
-            // WaveEmitter へ照準カメラを渡す
+            // 演出カメラ切替時も行動のターゲットベクトルが変わらないよう、
+            // CameraBehavior が管理する独立した通常カメラ姿勢 Transform を基準として渡す
+            Transform actionCameraTransform = _cameraBehavior != null
+                ? _cameraBehavior.GameplayPoseTransform
+                : cam.transform;
+
+            _cameraTransform = actionCameraTransform;
+
+            // WaveEmitter へ照準基準を渡す
             if (_waveEmitter != null)
             {
-                _waveEmitter.AimOrigin = cam.transform;
+                _waveEmitter.AimOrigin = actionCameraTransform;
             }
-            // EchoController へ描画カメラを渡す
+            // EchoController へ描画カメラと正面基準を渡す
             if (_echoController != null)
             {
                 _echoController.TargetCamera = cam;
-                if(_echoController.DirectionTransform == null)
+                if (_echoController.DirectionTransform == null)
                 {
-                    _echoController.DirectionTransform = cam.transform; // 正面基準もカメラに
+                    _echoController.DirectionTransform = actionCameraTransform; // 正面基準も通常カメラ姿勢に
                 }
             }
-            // Phononkinesis へカメラを渡す
+            // Phononkinesis へ基準 Transform を渡す
             if (_phononkinesis != null)
             {
-                _phononkinesis.CameraTransform = cam.transform;
+                _phononkinesis.CameraTransform = actionCameraTransform;
             }
         }
     }

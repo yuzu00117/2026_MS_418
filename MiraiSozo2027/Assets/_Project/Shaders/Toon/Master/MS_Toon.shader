@@ -79,6 +79,8 @@ Shader "MS/Toon"
         [HideInInspector] _SrcBlendAlpha ("__srcA", Float) = 1
         [HideInInspector] _DstBlendAlpha ("__dstA", Float) = 0
         [HideInInspector] _ZWrite ("__zw", Float) = 1
+        // 近距離カメラフェード用のディザ透過率（MaterialPropertyBlock から制御。通常時は 1）
+        [HideInInspector] _FadeAlpha ("__fadeAlpha", Range(0, 1)) = 1
     }
 
     SubShader
@@ -120,12 +122,34 @@ Shader "MS/Toon"
             float  _Surface;
             float  _ZWrite;
             float  _UseOutline;
+            float  _FadeAlpha;
         CBUFFER_END
 
         // 設定画面で「半透明 + 輪郭線あり」にした状態。CameraBehavior の近距離フェードは _ZWrite を 0 にするので含まれない
         bool IsTransparentWithOutline()
         {
             return _Surface > 0.5 && _ZWrite > 0.5;
+        }
+
+        // 近距離カメラフェード用の 4x4 Bayer ディザ。通常時（_FadeAlpha >= 0.999）は早期リターンする
+        void ApplyFadeDither(float2 screenPos)
+        {
+            if (_FadeAlpha >= 0.999)
+            {
+                return;
+            }
+
+            static const float bayer4x4[16] =
+            {
+                1.0 / 17.0,  9.0 / 17.0,  3.0 / 17.0, 11.0 / 17.0,
+                13.0 / 17.0, 5.0 / 17.0, 15.0 / 17.0,  7.0 / 17.0,
+                4.0 / 17.0, 12.0 / 17.0,  2.0 / 17.0, 10.0 / 17.0,
+                16.0 / 17.0, 8.0 / 17.0, 14.0 / 17.0,  6.0 / 17.0
+            };
+
+            uint2 pixel = uint2(screenPos) & 3u;
+            float threshold = bayer4x4[pixel.y * 4u + pixel.x];
+            clip(_FadeAlpha - threshold);
         }
         ENDHLSL
 
@@ -239,6 +263,7 @@ Shader "MS/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                ApplyFadeDither(input.positionCS.xy);
 
                 // --- Surface ---
                 float4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
@@ -400,6 +425,7 @@ Shader "MS/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                ApplyFadeDither(input.positionCS.xy);
 
                 // 色は全ピクセル共通の値なので Fragment で解決する(Varyings を増やさない)
                 float3 color = MixFog(ResolveMaterialOutline().color, input.fogFactor);
@@ -482,6 +508,7 @@ Shader "MS/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                ApplyFadeDither(input.positionCS.xy);
 
                 // 色は全ピクセル共通の値なので Fragment で解決する(Varyings を増やさない)
                 float3 color = MixFog(ResolveMaterialOutline().color, input.fogFactor);
@@ -597,6 +624,7 @@ Shader "MS/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                ApplyFadeDither(input.positionCS.xy);
                 return input.positionCS.z;
             }
             ENDHLSL
@@ -656,6 +684,7 @@ Shader "MS/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                ApplyFadeDither(input.positionCS.xy);
 
                 #if defined(_GBUFFER_NORMALS_OCT)
                     float3 normalWS = normalize(input.normalWS);

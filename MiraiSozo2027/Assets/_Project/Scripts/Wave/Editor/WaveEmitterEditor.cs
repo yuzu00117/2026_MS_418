@@ -78,6 +78,7 @@ namespace Aura.Wave.Editor
             "_fanNarrowSeconds",
             "_fanNarrowedHalfAngle",
             "_fanNarrowedRange",
+            "_isBeamWhenNarrowed",
             "_isFanFollowingShooter",
             "_isFanHitMatchingRing",
             "_fanHitRingStartRadius",
@@ -92,6 +93,7 @@ namespace Aura.Wave.Editor
             "_fanNarrowSeconds",
             "_fanNarrowedHalfAngle",
             "_fanNarrowedRange",
+            "_isBeamWhenNarrowed",
         };
 
         /// @brief 「当たる範囲を輪の太さに合わせる」がオンのときだけ出す項目

@@ -8,11 +8,18 @@ namespace Aura.EnemyAI
     /// </summary>
     public abstract class EnemyAttackBase : MonoBehaviour
     {
+        private const float DefaultPostAttackStiffDuration = 1.5f;
+
         [Header("Attack Range")]
         [Tooltip("攻撃を開始できる最大距離（m）")]
         [SerializeField, Min(0.1f)] protected float _attackRange = 3f;
 
+        [Header("Post-Attack Stiff")]
+        [Tooltip("発射モーション終了後、Idle状態でその場に待機する発射硬直時間（秒）")]
+        [SerializeField, Min(0f)] protected float _postAttackStiffDuration = DefaultPostAttackStiffDuration;
+
         public float AttackRange => _attackRange;
+        public float PostAttackStiffDuration => _postAttackStiffDuration;
 
         /// <summary>
         /// 現在攻撃モーション・照射等の実行中か
