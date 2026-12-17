@@ -14,13 +14,13 @@ namespace Aura.Effect
     [DisallowMultipleComponent]
     public sealed class EffectController : MonoBehaviour
     {
-        [InspectorLabel("Burst(押した・起動したときに 1 回出す)")]
+        [InspectorLabel("Burst")]
         [SerializeField] private List<ParticleSystem> _burstParticles = new List<ParticleSystem>();  ///< 押した・起動したときに 1 回出す粒
 
-        [InspectorLabel("Switch(離すと粒ごと消す)")]
+        [InspectorLabel("Switch")]
         [SerializeField] private List<ParticleSystem> _switchParticles = new List<ParticleSystem>();  ///< 離すと粒ごと消す粒
 
-        [InspectorLabel("Keep(離すと出すのをやめ、出た粒は残す)")]
+        [InspectorLabel("Keep")]
         [SerializeField] private List<ParticleSystem> _keepParticles = new List<ParticleSystem>();    ///< 離すと出すのをやめ、出た粒は残す粒
 
         private ParticleSystem[] _allParticles;              ///< 自分の子のパーティクルすべて（Awake で集める）
