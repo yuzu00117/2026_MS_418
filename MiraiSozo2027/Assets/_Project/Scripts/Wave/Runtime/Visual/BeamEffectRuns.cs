@@ -158,19 +158,21 @@ namespace Aura.Wave
         {
             while (_effects.Count <= index)
             {
-                _effects.Add(CreateEffect());
+                _effects.Add(CreateEffect(_effects.Count));
             }
             RunEffect effect = _effects[index];
             if (effect.Root == null)
             {
-                effect = CreateEffect();
+                effect = CreateEffect(index);
                 _effects[index] = effect;
             }
             return effect;
         }
 
         /// @brief プレハブからエフェクトを 1 つ作る。粒をローカル空間にし、伸び縮みさせる粒を集める
-        private RunEffect CreateEffect()
+        /// EffectController があれば、伸ばすのは Switch の粒だけにし、2 つ目以降の区間（跳ね返った先）は Switch の粒だけを出す
+        /// @param index 区間の番号（0 が撃った所から始まる区間）
+        private RunEffect CreateEffect(int index)
         {
             // 撃ち手の大きさに引っ張られないよう、親を付けずに作り、毎フレーム位置と向きを合わせる
             ParticleSystem root = Object.Instantiate(_prefab);
@@ -183,12 +185,23 @@ namespace Aura.Wave
                 ParticleSystem.MainModule main = system.main;
                 main.simulationSpace = ParticleSystemSimulationSpace.Local;
                 main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-                if (system != root && IsStaying(system))
+                if (system == root)
+                {
+                    continue;
+                }
+                bool isSwitch = effect.Controller != null ? effect.Controller.IsSwitch(system) : IsStaying(system);
+                if (index > 0 && effect.Controller != null && !isSwitch)
+                {
+                    // 銃口のリングや煙、波紋の輪などは、撃った所の区間だけで出す（跳ね返った所から銃口のように出さない）
+                    ParticleSystem.EmissionModule emission = system.emission;
+                    emission.enabled = false;
+                }
+                else if (isSwitch && IsStaying(system))
                 {
                     effect.Stretched.Add(system.transform);
                     effect.BaseScales.Add(system.transform.localScale);
                 }
-                else if (system != root && TryGetForward(root, system, out ForwardParticle forward))
+                else if (TryGetForward(root, system, out ForwardParticle forward))
                 {
                     effect.Forward.Add(forward);
                 }

@@ -110,6 +110,12 @@ namespace Aura.Effect
             }
         }
 
+        /// @brief system が Switch のリストに入っているか
+        public bool IsSwitch(ParticleSystem system)
+        {
+            return Contains(_switchParticles, system);
+        }
+
         /// @brief list に system が入っているか
         private static bool Contains(List<ParticleSystem> list, ParticleSystem system)
         {
