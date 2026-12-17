@@ -50,7 +50,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 1
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -2492,7 +2492,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 0
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -4935,6 +4935,7 @@ GameObject:
   - component: {fileID: 7061395040031337158}
   - component: {fileID: 7766080195731322594}
   - component: {fileID: 4237865155342415266}
+  - component: {fileID: 8279253293314023757}
   m_Layer: 0
   m_Name: PF_vfx_GimElcActv
   m_TagString: Untagged
@@ -4978,7 +4979,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 1
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -7226,6 +7227,26 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &8279253293314023757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3919197194383714255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 872548e26e47fc94a86c6af2e6c05441, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Aura.Effect::Aura.Effect.EffectController
+  _burstParticles:
+  - {fileID: 133481593429024019}
+  - {fileID: 611488798403977467}
+  - {fileID: 1347980136106435775}
+  _switchParticles: []
+  _keepParticles:
+  - {fileID: 7766080195731322594}
+  - {fileID: 6061300501199041104}
 --- !u!1 &4886858760788788383
 GameObject:
   m_ObjectHideFlags: 0
@@ -7276,7 +7297,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 0
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -9646,7 +9667,7 @@ ParticleSystemRenderer:
   m_VertexStreams: 0001030405y
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304y
-  m_Mesh: {fileID: -5741659171292034458, guid: d1168a284705d7d4b9a60c08a43c4334, type: 3}
+  m_Mesh: {fileID: -5741659171292034458, guid: 3cf74f80fd5e0cb4883522b5263f6d59, type: 3}
   m_Mesh1: {fileID: 0}
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}
@@ -9704,7 +9725,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 0
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -12056,7 +12077,7 @@ ParticleSystemRenderer:
   m_VertexStreams: 00010304052226y
   m_UseCustomTrailVertexStreams: 0
   m_TrailVertexStreams: 00010304y
-  m_Mesh: {fileID: 6595481741174987242, guid: 33cfe1d68a5db134dbcdbfb0edbdadde, type: 3}
+  m_Mesh: {fileID: 6595481741174987242, guid: 76b818ff67642c64da7559ab6d481951, type: 3}
   m_Mesh1: {fileID: 0}
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}

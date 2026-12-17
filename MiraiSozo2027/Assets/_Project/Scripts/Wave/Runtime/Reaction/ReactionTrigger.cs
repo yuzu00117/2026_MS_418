@@ -42,10 +42,19 @@ namespace Aura.Wave
         [Tooltip("止まったときに呼ぶ処理。「オンとオフを交互に」で OFF になったときと、「減りきると止まる」で溜まった分が 0 になったときに呼ばれる")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onDeactivated = new UnityEvent();  ///< 止まった後に呼ぶ
 
+        [InspectorLabel("当たり始めたときの処理")]
+        [Tooltip("反応する種類のビームが当たり始めたときに 1 回呼ぶ処理。当たっている間だけ出すエフェクトなどに使う。起動したときの処理より先に呼ばれる")]
+        [SerializeField, FilteredEventMenu] private UnityEvent _onReceiveStarted = new UnityEvent();  ///< 当たり始めたときに呼ぶ
+
+        [InspectorLabel("当たり終わったときの処理")]
+        [Tooltip("当たっていたビームが外れたときに 1 回呼ぶ処理。外れてから少し（0.1 秒）たってから呼ばれる")]
+        [SerializeField, FilteredEventMenu] private UnityEvent _onReceiveStopped = new UnityEvent();  ///< 当たり終わったときに呼ぶ
+
         private WaveReaction _reaction;
         private float _charge;           ///< 溜まった量（秒で数える）
         private float _lastReceiveTime = float.NegativeInfinity;  ///< 最後に反応する種類のビームを受けた時刻
         private bool _isWaitingRelease;  ///< Toggle で切り替えた後、ビームが途切れるのを待っているか
+        private bool _hasNotifiedReceiveStart;  ///< 当たり始めたときの処理を呼び、まだ当たり終わったときの処理を呼んでいないか
 
         /// @brief 反応する種類のビームを受けた後に起きる
         public event Action<InfoBeamHit> BeamAccepted;
@@ -105,6 +114,11 @@ namespace Aura.Wave
             }
 
             _lastReceiveTime = Time.time;
+            if (!_hasNotifiedReceiveStart)
+            {
+                _hasNotifiedReceiveStart = true;
+                _onReceiveStarted.Invoke();
+            }
             BeamAccepted?.Invoke(hit);
 
             // Latch で起動済み、または Toggle でビームが途切れるのを待っている間は溜めない
@@ -147,6 +161,11 @@ namespace Aura.Wave
                 return;
             }
 
+            if (_hasNotifiedReceiveStart)
+            {
+                _hasNotifiedReceiveStart = false;
+                _onReceiveStopped.Invoke();
+            }
             _isWaitingRelease = false;
             if (_mode == ReactionActivationMode.Latch && IsActive)
             {

@@ -27,6 +27,7 @@ namespace Aura.Effect
 
         private ParticleSystem[] _allParticles;              ///< 自分の子のパーティクルすべて（Awake で集める）
         private HashSet<ParticleSystem> _switchSet;          ///< Switch のリストに入っているパーティクル（判定で毎回 new しないため）
+        private bool _isPlaying;                             ///< Play してから Release するまでの間か
 
         private void Awake()
         {
@@ -75,6 +76,7 @@ namespace Aura.Effect
             {
                 return;
             }
+            _isPlaying = true;
             for (int i = 0; i < _allParticles.Length; i++)
             {
                 ParticleSystem system = _allParticles[i];
@@ -92,6 +94,7 @@ namespace Aura.Effect
             {
                 return;
             }
+            _isPlaying = false;
             for (int i = 0; i < _switchParticles.Count; i++)
             {
                 ParticleSystem system = _switchParticles[i];
@@ -109,6 +112,37 @@ namespace Aura.Effect
                 }
                 // Burst も出すのをやめる。出すだけ止めて粒は残すので、次に Play したときにもう一度 1 回出し直せる
                 system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        /// @brief Keep のリストの粒だけを出し始める（ビームが当たっている間だけ出すときなど）
+        public void PlayKeep()
+        {
+            for (int i = 0; i < _keepParticles.Count; i++)
+            {
+                ParticleSystem system = _keepParticles[i];
+                if (system != null)
+                {
+                    system.Play(false);
+                }
+            }
+        }
+
+        /// @brief Keep のリストの粒だけ出すのをやめ、出た粒は残す
+        /// Play で全体を出している間は止めない（起動した後も出し続けるため）
+        public void ReleaseKeep()
+        {
+            if (_isPlaying)
+            {
+                return;
+            }
+            for (int i = 0; i < _keepParticles.Count; i++)
+            {
+                ParticleSystem system = _keepParticles[i];
+                if (system != null)
+                {
+                    system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+                }
             }
         }
 
