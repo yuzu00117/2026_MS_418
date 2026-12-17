@@ -52,6 +52,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Env_Gate01
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 0eae47c2422344cb92e99bebd6e7a0d1, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value:
+      objectReference: {fileID: 2100000, guid: 97a77e1bdbf94af2810e9990e8a443b3, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 0eae47c2422344cb92e99bebd6e7a0d1, type: 3}
+      propertyPath: m_Materials.Array.data[2]
+      value:
+      objectReference: {fileID: 2100000, guid: e0203276fe004634bbc5cb34b17ee16a, type: 2}
     - target: {fileID: 919132149155446097, guid: 0eae47c2422344cb92e99bebd6e7a0d1, type: 3}
       propertyPath: m_Layer
       value: 7
