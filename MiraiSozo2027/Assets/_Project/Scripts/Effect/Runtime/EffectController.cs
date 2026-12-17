@@ -10,6 +10,7 @@ namespace Aura.Effect
     /// ・いつ Play するか（押したとき、起動したときなど）は呼ぶ側が決める。波攻撃以外（ギミックなど）でも使う
     /// ・Burst: 押した・起動したときに 1 回出す
     /// ・Switch: 離すと粒ごと消す
+    ///   ビームのエフェクト（WaveFireEffect）では、ビームの本体としても使う。その場にとどまる物はビームの長さに合わせて伸ばし、跳ね返った先でも出す
     /// ・Keep: 離すと出すのをやめ、出た粒は残す
     [DisallowMultipleComponent]
     public sealed class EffectController : MonoBehaviour
@@ -18,6 +19,7 @@ namespace Aura.Effect
         [SerializeField] private List<ParticleSystem> _burstParticles = new List<ParticleSystem>();  ///< 押した・起動したときに 1 回出す粒
 
         [InspectorLabel("Switch")]
+        [Tooltip("離すと粒ごと消す粒。ビームのエフェクトでは、ビームの長さに合わせて伸ばし、跳ね返った先でも出す粒にもなる")]
         [SerializeField] private List<ParticleSystem> _switchParticles = new List<ParticleSystem>();  ///< 離すと粒ごと消す粒
 
         [InspectorLabel("Keep")]

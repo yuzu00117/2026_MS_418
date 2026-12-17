@@ -7,8 +7,11 @@ namespace Aura.Wave
     /// @brief ビームの線（点の列）を、向きがほとんど変わらない「真っすぐな区間」に分け、区間ごとに 1 つずつエフェクトを置く
     /// WaveFireEffect が、ビームのエフェクトを曲がりに沿わせるのに使う
     /// ・曲げていないビームは 1 区間。曲げた所だけが細かい区間に分かれる
-    /// ・区間ごとのエフェクトは、区間の始まりに置いて区間の向きへ向け、その場にとどまる粒（円柱など）だけを、前後（Z）に区間の長さまで伸び縮みさせる。
+    /// ・区間ごとのエフェクトは、区間の始まりに置いて区間の向きへ向け、ビームの本体の粒（円柱など）だけを、前後（Z）に区間の長さまで伸び縮みさせる。
+    ///   本体の粒は、EffectController があれば Switch の粒のうちその場にとどまる物、無ければその場にとどまる粒すべて
     ///   飛ぶ粒（速さや速度のある物）は伸び縮みさせない（短い区間でも、飛ぶ距離が縮まないように）
+    /// ・EffectController があれば、2 つ目以降の区間（跳ね返った先や曲がった先）では本体の粒だけを出す
+    /// ・前へ真っすぐ飛ぶ粒（形の機能を使わず、速さと寿命が一定の物）は、区間の終わりで消えるよう寿命を縮める。設定がこれに当てはまらない粒は縮めない
     /// ・区間が減ったら、余ったエフェクトのエミッタを止める（出ている粒は寿命まで残す）。作った物は消さずに使い回す
     /// ・粒は区間についていくように、作った物だけを実行時にローカル空間に切り替える（プレハブそのものは変えない）
     public sealed class BeamEffectRuns
@@ -170,7 +173,7 @@ namespace Aura.Wave
         }
 
         /// @brief プレハブからエフェクトを 1 つ作る。粒をローカル空間にし、伸び縮みさせる粒を集める
-        /// EffectController があれば、伸ばすのは Switch の粒だけにし、2 つ目以降の区間（跳ね返った先）は Switch の粒だけを出す
+        /// EffectController があれば、伸ばすのは Switch の粒だけにし、2 つ目以降の区間（跳ね返った先や曲がった先）は Switch の粒だけを出す
         /// @param index 区間の番号（0 が撃った所から始まる区間）
         private RunEffect CreateEffect(int index)
         {
@@ -189,14 +192,15 @@ namespace Aura.Wave
                 {
                     continue;
                 }
-                bool isSwitch = effect.Controller != null ? effect.Controller.IsSwitch(system) : IsStaying(system);
-                if (index > 0 && effect.Controller != null && !isSwitch)
+                // ビームの本体の粒か。EffectController が無ければ、その場にとどまる粒を本体とみなす
+                bool isBeamBody = effect.Controller != null ? effect.Controller.IsSwitch(system) : IsStaying(system);
+                if (index > 0 && effect.Controller != null && !isBeamBody)
                 {
-                    // 銃口のリングや煙、波紋の輪などは、撃った所の区間だけで出す（跳ね返った所から銃口のように出さない）
+                    // 銃口のリングや煙、波紋の輪などは、撃った所の区間だけで出す（跳ね返った所や曲がった所から、銃口のように出さない）
                     ParticleSystem.EmissionModule emission = system.emission;
                     emission.enabled = false;
                 }
-                else if (isSwitch && IsStaying(system))
+                else if (isBeamBody && IsStaying(system))
                 {
                     effect.Stretched.Add(system.transform);
                     effect.BaseScales.Add(system.transform.localScale);
