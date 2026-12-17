@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Aura.Gimmick
 {
-    /// @brief 落ちた物を「落ち始めた場所」のエリアへ戻すため、足場から離れた瞬間の位置と落ちた距離を記録する
+    /// @brief 落ちた物を「落ち始めた場所」のエリアへ戻すため、足場から離れた瞬間の位置を記録する
     /// FallRecoveryZone が、動く Rigidbody（プレイヤーや箱など）に自動で付ける。手で付ける必要はない
     /// 落ちた先（海に入った位置）ではなく落ち始めた位置で戻す場所を決めるので、先のエリアの近くへ落ちてもギミックを飛ばせない
     [DisallowMultipleComponent]
@@ -33,12 +33,6 @@ namespace Aura.Gimmick
         /// @brief 落ち始めた位置（足場から離れて高さが変わり始めた瞬間の位置）。足場の上にいる間は今いる位置
         public Vector3 FallStartPosition { get; private set; }
 
-        /// @brief 足場から離れていて、落下距離を測っている最中か
-        public bool IsFalling { get; private set; }
-
-        /// @brief 落ち始めた位置から下がった距離（m）。足場の上にいる間は 0
-        public float FallDistance => IsFalling ? Mathf.Max(0.0f, FallStartPosition.y - _body.position.y) : 0.0f;
-
         /// @brief この物理演算の時刻に、すでに戻したか
         public bool IsRecoveredThisStep => Mathf.Approximately(_recoveredAt, Time.fixedTime);
 
@@ -50,13 +44,11 @@ namespace Aura.Gimmick
 
         private void FixedUpdate()
         {
+            // 足場から離れている間は更新しないので、落ち始めた位置は最後に足場の上にいた位置のまま残る
             if (TryGetGround())
             {
                 UpdateGrounded();
-                return;
             }
-            // 足場から離れた瞬間から落下として測る。落ち始めた位置は、最後に足場の上にいた位置のまま残す
-            IsFalling = true;
         }
 
         /// @brief 足場の上にいる間は、今いる位置を「落ち始める位置」の候補として更新し続ける
@@ -64,7 +56,6 @@ namespace Aura.Gimmick
         {
             HasFallStart = true;
             FallStartPosition = _body.position;
-            IsFalling = false;
             // 着地できたので、前に戻した場所は問題なかった
             _lastRecoveryPoint = null;
             _failedPoints.Clear();
