@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Aura.Core;
+using Aura.Gimmick;
 using Aura.Wave;
 
 namespace Aura.Kinesis
@@ -156,6 +157,8 @@ namespace Aura.Kinesis
 
         private Collider _playerCollider;
         private Collider _heldTargetCollider;
+        // 狙っている点を渡すだけで、物理では運ばない物（レバーなど）。無ければ null
+        private IHoldAimReceiver _heldAimReceiver;
 
         private LineRenderer _lineRenderer;
 
@@ -220,7 +223,14 @@ namespace Aura.Kinesis
         {
             if (_currentState == State.Holding && _heldTarget != null && _heldTarget.Rb != null && !_heldTarget.Rb.isKinematic)
             {
-                ApplyPhysicsFollow();
+                if (_heldAimReceiver != null)
+                {// 自分で動き方を決める物は、運ぶための補正をかけずに狙っている点だけ渡す
+                    _heldAimReceiver.ReceiveHoldAim(CalculateTargetPosition());
+                }
+                else
+                {
+                    ApplyPhysicsFollow();
+                }
             }
         }
 
@@ -324,6 +334,7 @@ namespace Aura.Kinesis
         {
             _heldTarget = target;
             _heldTargetCollider = _heldTarget.GetComponentInChildren<Collider>();
+            _heldAimReceiver = _heldTarget.GetComponentInParent<IHoldAimReceiver>();
             _isHeldTargetBeamPoint = _heldTarget.TryGetComponent<BeamPoint>(out _);
             _isWallClamped = false;
             _heldTargetRadius = ComputeTargetCastRadius(_heldTarget);
@@ -518,7 +529,8 @@ namespace Aura.Kinesis
                 _isWallClamped = false;
             }
 
-            if(IsPlayerAboveOrRiding())
+            // 狙っている点を渡すだけの物は体にぶつかってこないので、高さを抑えない
+            if(_heldAimReceiver == null && IsPlayerAboveOrRiding())
             {
                 // プレイヤーの足元の座標
                 float maxAllowedY = _heldTarget.Rb.position.y;
@@ -559,7 +571,9 @@ namespace Aura.Kinesis
                 var activeControl = _actions.Player.AdjustDistance.activeControl;
                 bool isMouse = activeControl != null && activeControl.device is Mouse;
 
-                if ((IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer())
+                // 狙っている点を渡すだけの物は体にぶつかってこないので、近くても距離を変えられるようにする
+                bool isGuardingPlayer = _heldAimReceiver == null;
+                if (isGuardingPlayer && (IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer())
                     && distanceInput < -DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を縮める入力があった場合は、距離調整を無効化する
                     return;
@@ -569,7 +583,7 @@ namespace Aura.Kinesis
                     _heldTarget.Rb.position - GetOriginPosition(),
                     _cameraTransform.forward);
 
-                if (IsNearOrTouchingPlayer() && distanceInput > DistanceInputDeadzone)
+                if (isGuardingPlayer && IsNearOrTouchingPlayer() && distanceInput > DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を伸ばす入力があって
                 //目標距離が実際のオブジェクトの位置より手前にめり込んでいる場合同期
                     if (actualDistance > _currentDistance)
@@ -661,6 +675,7 @@ namespace Aura.Kinesis
             _isHeldTargetBeamPoint = false;
             _isWallClamped = false;
             _heldTargetCollider = null;
+            _heldAimReceiver = null;
 
             if (_heldTarget != null)
             {

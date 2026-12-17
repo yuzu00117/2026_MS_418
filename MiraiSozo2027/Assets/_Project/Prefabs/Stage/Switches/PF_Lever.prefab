@@ -121,6 +121,7 @@ MonoBehaviour:
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
   _canRotateWhileHeld: 1
+  _isLowFrictionWhileHeld: 1
 --- !u!1 &481359190605456936
 GameObject:
   m_ObjectHideFlags: 0
@@ -594,7 +595,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4761542445320350130}
@@ -618,7 +619,6 @@ MonoBehaviour:
   _hinge: {fileID: 6423134610469605733}
   _offAngle: 0
   _onAngle: 120
-  _switchRatio: 0.95
   _onTurnedOn:
     m_PersistentCalls:
       m_Calls: []
