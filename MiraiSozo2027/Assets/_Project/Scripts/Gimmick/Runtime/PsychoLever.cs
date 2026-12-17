@@ -67,7 +67,7 @@ namespace Aura.Gimmick
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");  ///< URP のマテリアルの発光色
 
         private MaterialPropertyBlock _lightPropertyBlock;  ///< ライトの色を、このレバーの見た目だけに上書きするための入れ物
-        private Rigidbody _stickBody;      ///< 回す棒の Rigidbody。念力はこれに速度を入れて動かす
+        private Rigidbody _stickBody;      ///< 回す棒の Rigidbody。掴まれている間は物理で動ける状態になるので、残った速度を消すのに使う
         private Transform _stick;          ///< 回す棒
         private Vector3 _axis;             ///< 回る軸の向き（棒の親から見た向き）
         private Vector3 _pivot;            ///< 回る中心（棒の親から見た位置）
