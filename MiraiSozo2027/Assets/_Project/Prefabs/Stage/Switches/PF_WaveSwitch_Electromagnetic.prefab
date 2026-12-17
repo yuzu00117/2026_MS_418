@@ -37,6 +37,7 @@ Transform:
   - {fileID: 4366101888445410974}
   - {fileID: 5617006024805076578}
   - {fileID: 6515708127808687187}
+  - {fileID: 3341364362515080373}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5333913872883770384
@@ -73,10 +74,34 @@ MonoBehaviour:
   _decayPerSecond: 0.5
   _onActivated:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4414694552580828990}
+        m_TargetAssemblyTypeName: Aura.Effect.EffectController, Aura.Effect
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   _onDeactivated:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4414694552580828990}
+        m_TargetAssemblyTypeName: Aura.Effect.EffectController, Aura.Effect
+        m_MethodName: Release
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &497763412330413702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +271,79 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1001 &5738136022384479859
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3491068719349665113}
+    m_Modifications:
+    - target: {fileID: 3919197194383714255, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_Name
+      value: PF_vfx_GimElcActv
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+--- !u!4 &3341364362515080373 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7061395040031337158, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+  m_PrefabInstance: {fileID: 5738136022384479859}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4414694552580828990 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8279253293314023757, guid: 61a44dca496721242a0bf02dd6a07f7a, type: 3}
+  m_PrefabInstance: {fileID: 5738136022384479859}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 872548e26e47fc94a86c6af2e6c05441, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Aura.Effect::Aura.Effect.EffectController
 --- !u!1001 &6766319207443655608
 PrefabInstance:
   m_ObjectHideFlags: 0
