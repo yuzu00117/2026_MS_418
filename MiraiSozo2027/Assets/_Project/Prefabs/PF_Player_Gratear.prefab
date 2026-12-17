@@ -1491,7 +1491,7 @@ MonoBehaviour:
   _sourceIndex: 0
   _sourceKind: 3
   _isFiringOnStart: 0
-  _fireShape: 1
+  _fireShape: 0
   _fanRange: 6
   _fanHalfAngle: 20
   _fanCooldownSeconds: 0.12
@@ -1610,11 +1610,18 @@ MonoBehaviour:
     _electromagnetic: {fileID: 0}
     _ultrasound: {fileID: 0}
   _beamEffects:
-    _electromagnetic: {fileID: 0}
-    _ultrasound: {fileID: 0}
+    _electromagnetic: {fileID: 1261260514977998564, guid: d1180028438b2e34db816c87f30a3bd3, type: 3}
+    _ultrasound: {fileID: 7365371972370181855, guid: c65d18d9f2960f3499b82dca61d84cd5, type: 3}
+  _kindEffects:
+  - _kind: 0
+    _hitEffect: {fileID: 3164016528323795093, guid: 3a29a422c68f05844a78955b790e2d5b, type: 3}
+    _endEffect: {fileID: 8164549518330604795, guid: 70eaa1d3946ff4e41b800628e6823173, type: 3}
+  - _kind: 1
+    _hitEffect: {fileID: 3200346025564408896, guid: c98b011fa9f6ff44cafbf61235e2d60f, type: 3}
+    _endEffect: {fileID: 1537415547415291180, guid: afd29f0b67fee0f408dc7efd4d24d861, type: 3}
   _isFollowingBend: 1
-  _effectLength: 2
-  _maxRunLength: 2
+  _effectLength: 10
+  _maxRunLength: 0
   _runMergeAngle: 3
   _isHidingViews: 1
 --- !u!114 &3380333724038634786
