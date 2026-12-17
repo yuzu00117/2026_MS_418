@@ -26059,6 +26059,7 @@ GameObject:
   - component: {fileID: 241444420057470455}
   - component: {fileID: 1261260514977998564}
   - component: {fileID: 5272304010396557679}
+  - component: {fileID: 2366063746970322177}
   m_Layer: 0
   m_Name: PF_vfx_PlayerBeam
   m_TagString: Untagged
@@ -28358,6 +28359,34 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &2366063746970322177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7996328797012429308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 872548e26e47fc94a86c6af2e6c05441, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Aura.Effect::Aura.Effect.EffectController
+  _burstParticles:
+  - {fileID: 4729618833637814996}
+  - {fileID: 6401281516505906848}
+  - {fileID: 2324021781434923569}
+  - {fileID: 4583974803386766351}
+  _switchParticles:
+  - {fileID: 3606559216025666660}
+  - {fileID: 4915195845340381625}
+  - {fileID: 7649568926695144523}
+  - {fileID: 8172750673262216034}
+  _keepParticles:
+  - {fileID: 1261260514977998564}
+  - {fileID: 2960885751624179037}
+  - {fileID: 8430141867301859186}
+  - {fileID: 5646565082708999848}
+  - {fileID: 1650269233928243890}
 --- !u!1 &8165796875542332127
 GameObject:
   m_ObjectHideFlags: 0
