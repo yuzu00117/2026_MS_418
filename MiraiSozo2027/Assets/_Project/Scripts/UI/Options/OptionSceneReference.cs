@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using SceneFlow;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,7 +19,31 @@ namespace Aura.UI.Options
         /// <summary>Build Settingsに含まれていて、読み込めるか。</summary>
         public bool CanLoad => IsAssigned && SceneUtility.GetBuildIndexByScenePath(_scenePath) >= 0;
 
-        public void Load() => SceneManager.LoadScene(_scenePath);
+        /// <summary>ロード画面（SceneTransition）を挟んでシーンを移動する。ロード画面が無い環境では、そのまま読み込む。</summary>
+        public void Load()
+        {
+            if (!SceneTransition.HasLoader)
+            {
+                // ロード画面が無いと SceneTransition は何もしないため、移動できなくならないよう直接読み込む。
+                Debug.LogWarning("ロード画面（SceneLoader）が見つからないため、ロード画面を挟まずにシーンを読み込みます。");
+                SceneManager.LoadScene(_scenePath);
+                return;
+            }
+            SceneTransition.Go(CreateTransitionReference());
+        }
+
+        // SceneTransition は SceneReference でしか移動先を受け取らず、外からパスを設定する方法もないため、
+        // 保存されるときと同じ形（_scenePath と _sceneName）から作る。Inspectorでの指定方法はこれまでどおり使える。
+        private SceneReference CreateTransitionReference()
+        {
+            string sceneName = Path.GetFileNameWithoutExtension(_scenePath);
+            string json = "{\"_scenePath\":\"" + EscapeJson(_scenePath) + "\",\"_sceneName\":\"" + EscapeJson(sceneName) + "\"}";
+            var reference = new SceneReference();
+            JsonUtility.FromJsonOverwrite(json, reference);
+            return reference;
+        }
+
+        private static string EscapeJson(string text) => text.Replace("\\", "\\\\").Replace("\"", "\\\"");
 
         public void OnBeforeSerialize()
         {
