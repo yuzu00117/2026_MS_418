@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Aura.Effect;
 using UnityEngine;
 
 namespace Aura.Wave
@@ -19,6 +20,7 @@ namespace Aura.Wave
         private sealed class RunEffect
         {
             public ParticleSystem Root;                                    ///< エフェクトの一番上
+            public EffectController Controller;                            ///< 親に付いた EffectController。無ければ null
             public readonly List<Transform> Stretched = new List<Transform>();  ///< 区間の長さに合わせて伸び縮みさせる粒の Transform
             public readonly List<Vector3> BaseScales = new List<Vector3>();     ///< 伸び縮みさせる粒の、元の大きさ
             public bool IsPlaying;                                         ///< エミッタを出しているか
@@ -158,7 +160,7 @@ namespace Aura.Wave
             root.name = _prefab.name;
             // 作った瞬間に自動で出始めないよう止めておき、置いてから出す
             root.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var effect = new RunEffect { Root = root };
+            var effect = new RunEffect { Root = root, Controller = root.GetComponent<EffectController>() };
             foreach (ParticleSystem system in root.GetComponentsInChildren<ParticleSystem>(true))
             {
                 ParticleSystem.MainModule main = system.main;
@@ -195,7 +197,14 @@ namespace Aura.Wave
                 RunEffect effect = _effects[i];
                 if (effect.IsPlaying && effect.Root != null)
                 {
-                    effect.Root.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                    if (effect.Controller != null)
+                    {
+                        effect.Controller.Release();
+                    }
+                    else
+                    {
+                        effect.Root.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                    }
                 }
                 effect.IsPlaying = false;
             }

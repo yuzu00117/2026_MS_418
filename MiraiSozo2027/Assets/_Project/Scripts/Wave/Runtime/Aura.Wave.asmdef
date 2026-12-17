@@ -4,6 +4,7 @@
     "references": [
         "Aura.ObjectInfo",
         "Aura.Inspector",
+        "Aura.Effect",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],
