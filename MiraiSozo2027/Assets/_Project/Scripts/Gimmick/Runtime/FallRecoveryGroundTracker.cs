@@ -6,6 +6,7 @@ namespace Aura.Gimmick
     /// @brief 落ちた物を、落ちる前に立っていた足場の中央付近へ戻す
     /// FallRecoveryZone が、動く Rigidbody（プレイヤーや箱など）に自動で付ける。手で付ける必要はない
     /// 戻す先は「動かず、ゲーム開始時からある足場」だけ。透明床（エコーで現れる床）や動く床の上には戻さない
+    /// 跳んだり落ちたりして乗った小さな足場（海の岩など）も戻す先にしない。そこへ戻すと、元の場所へ帰れず詰むことがあるため
     /// 落下判定の範囲が無い場所で落ちても、立っていた足場から大きく落ちたら戻す
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]
@@ -17,6 +18,8 @@ namespace Aura.Gimmick
         private const float MinGroundNormalY = 0.6f;
         // 自分の当たり判定と足場の両方に当たっても足場を見つけられるよう、一度に受け取る数
         private const int MaxHits = 8;
+        // 跳んだり落ちたりして乗った足場でも、縦横ともにこの大きさ以上なら戻す先にする（m）。海の岩や柱の上などの小さな足場を除くため
+        private const float LargeGroundSize = 8.0f;
         // 落下判定の範囲が無い所へ落ちたときの保険。立っていた位置からこれ以上落ちたら戻す（m）。ステージ内の正規の落差より十分大きくする
         private const float LostFallDistance = 30.0f;
         // 落下判定の範囲を通らずに戻すときの、戻す位置から上に出す高さ（m）
@@ -40,6 +43,8 @@ namespace Aura.Gimmick
         private Collider[] _colliders;
         // 戻す先に使う足場と、その上に立っていた位置
         private Collider _ground;
+        // 直前の物理演算で立っていた足場（空中なら null）。歩いて乗り移ったかを見分ける
+        private Collider _previousGround;
         private Vector3 _groundPosition;
         // 立っていたとき、足場の面から体の位置（Rigidbody の位置）までの高さ
         private float _feetHeight;
@@ -78,8 +83,10 @@ namespace Aura.Gimmick
             if (TryGetGround(out RaycastHit hit))
             {
                 UpdateGround(hit);
+                _previousGround = hit.collider;
                 return;
             }
+            _previousGround = null;
             // 落下判定の範囲が無い所へ落ちても、落ち続けないようにする
             if (_ground != null && !IsRecoveredThisStep && _body.position.y < _groundPosition.y - LostFallDistance)
             {
@@ -91,13 +98,25 @@ namespace Aura.Gimmick
         {
             // 着地できたので、前に戻した場所は問題なかった
             _failedCount = 0;
-            if (!IsUsableGround(hit.collider))
+            if (!IsUsableGround(hit.collider) || !CanRememberGround(hit.collider))
             {
                 return;
             }
             _ground = hit.collider;
             _groundPosition = _body.position;
             _feetHeight = _body.position.y - hit.point.y;
+        }
+
+        /// @brief 戻す先として覚えてよいか。今の戻す先から歩いて乗り移った足場か、跳んで乗っても十分に広い足場だけ
+        /// 跳んで乗った岩などを覚えると、そこへ戻されたときに元の場所へ跳び戻れず詰むため
+        private bool CanRememberGround(Collider ground)
+        {
+            if (_ground == null || ground == _ground || _previousGround == _ground)
+            {
+                return true;
+            }
+            Vector3 size = ground.bounds.size;
+            return size.x >= LargeGroundSize && size.z >= LargeGroundSize;
         }
 
         /// @brief 戻す先に使える足場か。動く足場は戻ったときにそこにあるとは限らず、透明床は見えない間は乗れないため使わない
