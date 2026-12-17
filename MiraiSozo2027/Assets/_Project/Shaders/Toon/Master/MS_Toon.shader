@@ -413,8 +413,9 @@ Shader "MS/Toon"
 
                 float3 directionWS = GetOutlineDirectionWS(input.normalOS, input.tangentOS, input.bakedNormal,
                                                            input.positionOS.xyz);
-                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + directionWS * outline.width;
+                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
@@ -496,8 +497,9 @@ Shader "MS/Toon"
 
                 float3 directionWS = GetOutlineDirectionWS(input.normalOS, input.tangentOS, input.bakedNormal,
                                                            input.positionOS.xyz);
-                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + directionWS * outline.width;
+                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
 
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
