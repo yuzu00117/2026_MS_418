@@ -23,7 +23,17 @@ namespace Aura.Wave
             public EffectController Controller;                            ///< 親に付いた EffectController。無ければ null
             public readonly List<Transform> Stretched = new List<Transform>();  ///< 区間の長さに合わせて伸び縮みさせる粒の Transform
             public readonly List<Vector3> BaseScales = new List<Vector3>();     ///< 伸び縮みさせる粒の、元の大きさ
+            public readonly List<ForwardParticle> Forward = new List<ForwardParticle>();  ///< 前へ飛ぶ粒（区間の終わりで消すため寿命を縮める）
             public bool IsPlaying;                                         ///< エミッタを出しているか
+        }
+
+        /// @brief 前へ飛ぶ粒 1 つ分。区間の終わりを越えないよう、寿命を「残りの長さ ÷ 速さ」までに縮める
+        private struct ForwardParticle
+        {
+            public ParticleSystem System;  ///< 粒
+            public float BaseLifetime;     ///< 元の寿命（秒）
+            public float Speed;            ///< 出る速さ（m/秒）
+            public float Offset;           ///< エフェクトの一番上から見た、前後（Z）の位置（m）
         }
 
         /// @brief 点の列から作った、真っすぐな区間 1 つ
@@ -67,6 +77,13 @@ namespace Aura.Wave
                 {
                     Vector3 baseScale = effect.BaseScales[j];
                     effect.Stretched[j].localScale = new Vector3(baseScale.x, baseScale.y, baseScale.z * scale);
+                }
+                // 物に当たって止まった所より先へ、波紋などが抜けて見えないようにする
+                // shortcut: 寿命は粒が出た瞬間に決まるので、飛んでいる途中で手前に物が来ると少しはみ出す。気になったら粒を毎フレーム消す方式にする
+                foreach (ForwardParticle forward in effect.Forward)
+                {
+                    ParticleSystem.MainModule main = forward.System.main;
+                    main.startLifetime = Mathf.Clamp((run.Length - forward.Offset) / forward.Speed, 0.0f, forward.BaseLifetime);
                 }
                 if (!effect.IsPlaying)
                 {
@@ -171,6 +188,10 @@ namespace Aura.Wave
                     effect.Stretched.Add(system.transform);
                     effect.BaseScales.Add(system.transform.localScale);
                 }
+                else if (system != root && TryGetForward(root, system, out ForwardParticle forward))
+                {
+                    effect.Forward.Add(forward);
+                }
             }
             return effect;
         }
@@ -187,6 +208,27 @@ namespace Aura.Wave
                 _ => true,
             };
             return !hasSpeed && !system.velocityOverLifetime.enabled;
+        }
+
+        /// @brief 前へ真っすぐ飛ぶ粒か（形の機能を使わず前へ出る、寿命と速さが一定の粒）。そうなら、寿命を縮めるための値を返す
+        private static bool TryGetForward(ParticleSystem root, ParticleSystem system, out ForwardParticle forward)
+        {
+            forward = default;
+            ParticleSystem.MainModule main = system.main;
+            if (system.shape.enabled || system.velocityOverLifetime.enabled
+                || main.startSpeed.mode != ParticleSystemCurveMode.Constant || main.startLifetime.mode != ParticleSystemCurveMode.Constant
+                || main.startSpeed.constant <= 0.0f)
+            {
+                return false;
+            }
+            forward = new ForwardParticle
+            {
+                System = system,
+                BaseLifetime = main.startLifetime.constant,
+                Speed = main.startSpeed.constant,
+                Offset = root.transform.InverseTransformPoint(system.transform.position).z,
+            };
+            return true;
         }
 
         /// @brief 番号 index 以降の区間のエミッタを止める
