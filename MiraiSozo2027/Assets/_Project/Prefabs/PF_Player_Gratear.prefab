@@ -1620,8 +1620,8 @@ MonoBehaviour:
     _hitEffect: {fileID: 3200346025564408896, guid: c98b011fa9f6ff44cafbf61235e2d60f, type: 3}
     _endEffect: {fileID: 1537415547415291180, guid: afd29f0b67fee0f408dc7efd4d24d861, type: 3}
   _isFollowingBend: 1
-  _effectLength: 2
-  _maxRunLength: 2
+  _effectLength: 10
+  _maxRunLength: 0
   _runMergeAngle: 3
   _isHidingViews: 1
 --- !u!114 &3380333724038634786
