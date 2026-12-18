@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Aura.Echolocation
 {
-    /// <summary>透明な間だけ出す、ヒントの見え方の設定。照射中・実体化中は出さない。</summary>
+    /// <summary>透明な間に出す、ヒントの見え方の設定。照射中（実体化に移る途中）にも出せる。実体化中は出さない。</summary>
     [Serializable]
     public sealed class EchoHiddenHintSettings : ISerializationCallbackReceiver
     {
@@ -27,6 +27,10 @@ namespace Aura.Echolocation
         private AnimationCurve _curve = AnimationCurve.Linear(0, 0, 1, 1);
         [SerializeField, Tooltip("一番薄い時の見た目。")]
         private EchoHiddenHintAppearance _far = new EchoHiddenHintAppearance { Intensity = 0 };
+        [SerializeField, Tooltip("照射中（実体化に移る途中）にも、透明な間の見え方を重ねて出します。")]
+        private bool _isShownWhileIrradiated;
+        [SerializeField, Tooltip("実体化に近づくほど見え方を薄くし、実体化した時にちょうど消えるようにします。オフなら、実体化するまで同じ濃さで出します。")]
+        private bool _isFadedTowardMaterialization = true;
 
         // 距離で変える前は、見た目を直接持っていた。読み込んだときに一番濃い時へ移し、以後は使わない。
         [SerializeField, HideInInspector] private Color _color = EchoHiddenHintAppearance.DefaultColor;
@@ -44,6 +48,10 @@ namespace Aura.Echolocation
         public float FullDistance { get => _fullDistance; set => _fullDistance = value; }
         public float FadeStartDistance { get => _fadeStartDistance; set => _fadeStartDistance = value; }
         public AnimationCurve Curve { get => _curve; set => _curve = value; }
+        /// <summary>照射中（実体化に移る途中）にも出すか。</summary>
+        public bool IsShownWhileIrradiated { get => _isShownWhileIrradiated; set => _isShownWhileIrradiated = value; }
+        /// <summary>照射中に出すとき、実体化に近づくほど薄くするか。</summary>
+        public bool IsFadedTowardMaterialization { get => _isFadedTowardMaterialization; set => _isFadedTowardMaterialization = value; }
 
         /// <summary>何か描く設定か。どの距離でも見えないなら、描画処理を丸ごと省く。</summary>
         public bool IsVisible => _mode != EchoHiddenHintMode.None && (Near.Intensity > 0 || (_isDistanceFadeEnabled && Far.Intensity > 0));
@@ -63,6 +71,16 @@ namespace Aura.Echolocation
 
         /// <summary>プレイヤーとの距離での見た目。</summary>
         public EchoHiddenHintLook GetLook(float distance) => EchoHiddenHintLook.Lerp(Far, Near, GetWeight(distance));
+
+        /// <summary>実体化の状態と進み具合（0～1）での濃さの倍率。0なら出さない。</summary>
+        public float GetMaterializationWeight(EchoMaterializationState state, float progress)
+        {
+            if (state == EchoMaterializationState.Materialized) return 0;
+            if (!_isShownWhileIrradiated) return state == EchoMaterializationState.Transparent ? 1 : 0;
+            if (!_isFadedTowardMaterialization) return 1;
+            // 照射をやめて進み具合が戻っていく間（透明に戻った後も）も同じ式にして、状態が変わる瞬間に濃さが跳ねないようにする。
+            return 1 - EchoTagColorRule.FiniteClamp(progress, 0, 1, 0);
+        }
 
         /// <summary>一番濃い時の見た目を、一番薄い時へ写す。</summary>
         public void CopyNearToFar() => _far = Near.Copy();

@@ -1,4 +1,4 @@
-// 透明な対象に、「そこに何かある」と分かるヒントを描く。対象のマテリアルには触れない。
+// 透明な対象（指定があれば照射中の対象も）に、「そこに何かある」と分かるヒントを描く。対象のマテリアルには触れない。
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Aura.Echolocation
 {
-    /// <summary>透明な間だけ出すヒントの描画。</summary>
+    /// <summary>透明な間（指定があれば照射中も）に出すヒントの描画。</summary>
     internal sealed class EchoHiddenHints : IDisposable
     {
         // Resourcesに置き、Rendererの設定を変えなくてもビルドに含まれるようにする。
@@ -35,14 +35,15 @@ namespace Aura.Echolocation
             public TextureHandle Source;
         }
 
-        // 照射中・実体化中は、エコーの表示や通常の描画に任せるため出さない。
-        private static bool IsVisible(EchoRenderItem item)
+        // 実体化中は通常の描画に任せるため出さない。照射中は、タグで指定した時だけ出す。
+        // 戻り値は濃さの倍率（0なら出さない）。
+        private static float GetMaterializationWeight(EchoRenderItem item)
         {
             var rule = item.Rule;
-            if (rule == null || !rule.IsNormalRenderingHidden || !rule.HiddenHint.IsVisible) return false;
-            if (!item.Renderer || !item.Renderer.enabled || !item.Renderer.gameObject.activeInHierarchy) return false;
+            if (rule == null || !rule.IsNormalRenderingHidden || !rule.HiddenHint.IsVisible) return 0;
+            if (!item.Renderer || !item.Renderer.enabled || !item.Renderer.gameObject.activeInHierarchy) return 0;
             var target = item.EffectGroup as EchoTarget;
-            return target && target.State == EchoMaterializationState.Transparent;
+            return target ? rule.HiddenHint.GetMaterializationWeight(target.State, item.MaterializationProgress) : 0;
         }
 
         public void Record(RenderGraph graph, UniversalResourceData resources, EchoController controller)
@@ -53,10 +54,11 @@ namespace Aura.Echolocation
             var player = GetPlayerPosition(controller);
             foreach (var item in controller.RenderItems)
             {
-                if (!IsVisible(item)) continue;
+                float weight = GetMaterializationWeight(item);
+                if (weight <= 0) continue;
                 var hint = item.Rule.HiddenHint;
                 // 大きな床などでも、近い所に立てば近いと分かるよう、中心ではなく一番近い所までの距離で比べる。
-                var look = hint.GetLook(EchoHiddenHintDistance.FromRenderer(item.Renderer, player));
+                var look = hint.GetLook(EchoHiddenHintDistance.FromRenderer(item.Renderer, player)).ScaleIntensity(weight);
                 if (look.Intensity <= 0) continue;
                 _items.Add(item);
                 _looks.Add(look);

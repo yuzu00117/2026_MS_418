@@ -67,5 +67,8 @@ namespace Aura.Echolocation
             Mathf.Lerp(from.Scale, to.Scale, t),
             Mathf.Lerp(from.Speed, to.Speed, t),
             Mathf.Lerp(from.Rainbow, to.Rainbow, t));
+
+        /// <summary>強さだけをfactor倍にした見た目。色や模様は変えずに薄くする。</summary>
+        public EchoHiddenHintLook ScaleIntensity(float factor) => new EchoHiddenHintLook(Color, Intensity * factor, Scale, Speed, Rainbow);
     }
 }
