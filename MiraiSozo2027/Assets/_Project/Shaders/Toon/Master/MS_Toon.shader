@@ -417,9 +417,11 @@ Shader "MS/Toon"
                                                            input.positionOS.xyz);
                 // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
+                float extrudeWS = GetOutlineWidthWS(positionWS, outline.width);
+                positionWS += directionWS * extrudeWS;
 
-                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS, _OutlineZOffset);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS,
+                                                         extrudeWS + _OutlineZOffset); // 押し出しで手前に出た分も戻す
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -501,9 +503,11 @@ Shader "MS/Toon"
                                                            input.positionOS.xyz);
                 // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
+                float extrudeWS = GetOutlineWidthWS(positionWS, outline.width);
+                positionWS += directionWS * extrudeWS;
 
-                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS, _OutlineZOffset);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS,
+                                                         extrudeWS + _OutlineZOffset); // 押し出しで手前に出た分も戻す
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
