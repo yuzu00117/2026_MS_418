@@ -9,6 +9,7 @@
 //
 //   GetOutlineDirectionWS : 押し出し方向(ワールド空間)の選択
 //                           (焼き込みスムース法線 → 中心からの向き → 通常法線)
+//   GetOutlineWidthWS     : 押し出す幅(画面上で最低 TOON_OUTLINE_MIN_PIXELS ピクセルを保つ)
 // ============================================================================
 
 // 「実質ゼロ」とみなすしきい値(法線の長さの2乗に使う)
@@ -47,6 +48,29 @@ float3 GetOutlineDirectionWS(float3 normalOS, float4 tangentOS, float4 bakedNorm
     if (dot(positionOS, positionOS) > TOON_OUTLINE_THRESHOLD)
         return TransformObjectToWorldNormal(positionOS);
     return TransformObjectToWorldNormal(normalOS);
+}
+
+// 遠くで線が1ピクセルより細くなると途切れて点線に見えるため、画面上の最低の太さ(ピクセル)を決める
+#define TOON_OUTLINE_MIN_PIXELS 1.0
+
+// 押し出す幅(ワールド上の長さ)。ふだんは widthWS のまま、遠くでは画面上 TOON_OUTLINE_MIN_PIXELS ピクセル分まで太らせる。
+// 1ピクセルのワールド上の長さ = 2 * 奥行き / (投影行列[1][1] * 画面の高さ)。正射影では奥行きに関係しない。
+float GetOutlineWidthWS(float3 positionWS, float widthWS)
+{
+    float depth = IsPerspectiveProjection() ? -TransformWorldToView(positionWS).z : 1.0;
+    float pixelWS = 2.0 * depth / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+    return max(widthWS, TOON_OUTLINE_MIN_PIXELS * pixelWS);
+}
+
+// 重なった所で輪郭線が相手の面と同じ奥行きに並び、点線にちらつく(Zファイティング)のを防ぐため、
+// 奥行きの値だけをカメラから見て offsetWS 奥へずらす。画面上の位置(x, y)と太さは変わらない。
+float4 PushOutlineDepthBack(float4 positionCS, float3 positionWS, float offsetWS)
+{
+    float zVS = TransformWorldToView(positionWS).z - offsetWS; // view 空間はカメラの前が -Z
+    float zCS = UNITY_MATRIX_P._m22 * zVS + UNITY_MATRIX_P._m23;
+    float wCS = IsPerspectiveProjection() ? -zVS : 1.0;
+    positionCS.z = zCS / wCS * positionCS.w;
+    return positionCS;
 }
 
 #endif // MS_TOON_OUTLINE_INCLUDED
