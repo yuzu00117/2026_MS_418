@@ -112,6 +112,44 @@ namespace Aura.Echolocation.Tests
         }
 
         [Test]
+        public void HiddenWhileIrradiatedByDefault()
+        {
+            var settings = new EchoHiddenHintSettings();
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Transparent, 0.5f), Is.EqualTo(1));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Irradiated, 0.5f), Is.EqualTo(0));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Materialized, 1), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void FadesTowardMaterializationWhileIrradiated()
+        {
+            var settings = new EchoHiddenHintSettings { IsShownWhileIrradiated = true };
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Transparent, 0), Is.EqualTo(1));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Irradiated, 0.25f), Is.EqualTo(0.75f).Within(1e-5f));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Irradiated, 1), Is.EqualTo(0));
+            // 照射をやめて透明に戻っても、たまった分だけ薄いまま（状態が変わる瞬間に濃さが跳ねない）。
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Transparent, 0.25f), Is.EqualTo(0.75f).Within(1e-5f));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Materialized, 1), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void KeepsFullWhileIrradiatedWithoutFade()
+        {
+            var settings = new EchoHiddenHintSettings { IsShownWhileIrradiated = true, IsFadedTowardMaterialization = false };
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Irradiated, 0.9f), Is.EqualTo(1));
+            Assert.That(settings.GetMaterializationWeight(EchoMaterializationState.Materialized, 1), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ScaleIntensityKeepsOtherValues()
+        {
+            var look = new EchoHiddenHintLook(Color.red, 0.8f, 2, 3, 0.5f).ScaleIntensity(0.5f);
+            Assert.That(look.Intensity, Is.EqualTo(0.4f).Within(1e-5f));
+            Assert.That(look.Color, Is.EqualTo(Color.red));
+            Assert.That(look.Scale, Is.EqualTo(2));
+        }
+
+        [Test]
         public void CopyIsIndependent()
         {
             var original = CreateFade();

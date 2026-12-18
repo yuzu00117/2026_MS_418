@@ -93,7 +93,7 @@ namespace Aura.Echolocation
         /// <summary>透明・照射中に使う表示。</summary>
         public EchoDisplaySettings Irradiated => _irradiated ??= new EchoDisplaySettings();
         public EchoMaterializationSettings Materialization => _materialization ??= new EchoMaterializationSettings();
-        /// <summary>透明な間だけ出す、ヒントの見え方。</summary>
+        /// <summary>透明な間（指定があれば照射中も）に出す、ヒントの見え方。</summary>
         public EchoHiddenHintSettings HiddenHint => _hiddenHint ??= new EchoHiddenHintSettings();
         [SerializeField, Min(0), Tooltip("WholeObjectの残存秒数。ContactRegionはライトと同じく現在届いている表面だけを表示します。")]
         private float _originalHoldDuration = DefaultOriginalHoldDuration;

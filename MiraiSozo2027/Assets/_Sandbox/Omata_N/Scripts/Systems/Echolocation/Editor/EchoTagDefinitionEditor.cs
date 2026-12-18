@@ -83,7 +83,7 @@ namespace Aura.Echolocation.Editor
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.LabelField("透明な時の見え方", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox("透明な間だけ、「そこに何かある」と分かるように出す見え方です。照射中と実体化している時は出しません。", MessageType.None);
+            EditorGUILayout.HelpBox("透明な間に、「そこに何かある」と分かるように出す見え方です。実体化している時は出しません。照射中に出すかは下で選べます。", MessageType.None);
             DrawField(HiddenHintPath + "._mode", "見え方");
             var mode = (EchoHiddenHintMode)serializedObject.FindProperty(HiddenHintPath + "._mode").enumValueIndex;
             if (mode != EchoHiddenHintMode.None)
@@ -94,6 +94,16 @@ namespace Aura.Echolocation.Editor
                 DrawHintAppearance(HiddenHintPath + "._near", isDistanceFadeEnabled ? "一番濃い時の見た目" : "見た目", mode);
                 DrawField(HiddenHintPath + "._isDistanceFadeEnabled", "プレイヤーとの距離で変える");
                 if (GetBool(HiddenHintPath + "._isDistanceFadeEnabled")) DrawHintDistanceFade(mode);
+                DrawField(HiddenHintPath + "._isShownWhileIrradiated", "照射中（実体化に移る途中）にも出す");
+                if (GetBool(HiddenHintPath + "._isShownWhileIrradiated"))
+                {
+                    EditorGUI.indentLevel++;
+                    DrawField(HiddenHintPath + "._isFadedTowardMaterialization", "実体化に向けてなめらかに消す");
+                    EditorGUI.indentLevel--;
+                    EditorGUILayout.HelpBox(GetBool(HiddenHintPath + "._isFadedTowardMaterialization")
+                        ? "照射中の表示に重ねて出し、実体化に近づくほど薄くして、実体化した時にちょうど消します。"
+                        : "照射中の表示に重ねて同じ濃さで出し、実体化した時に消します。", MessageType.None);
+                }
             }
             EditorGUILayout.EndVertical();
         }
