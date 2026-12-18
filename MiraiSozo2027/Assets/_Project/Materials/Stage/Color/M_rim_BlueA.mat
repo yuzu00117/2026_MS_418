@@ -28,11 +28,13 @@ Material:
   - _TOON_RIM
   m_InvalidKeywords:
   - _USEGLOBALOUTLINE_ON
+  - _USEOUTLINE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
+  stringTagMap:
+    MSToonStyleProfile: 4306c3365f0892e408b92db7cccfe152
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -117,6 +119,7 @@ Material:
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
+    - _FadeAlpha: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -126,7 +129,7 @@ Material:
     - _Lite: 0
     - _Metallic: 0
     - _OcclusionStrength: 1
-    - _OutlineWidth: 0.02
+    - _OutlineWidth: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
@@ -144,9 +147,10 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _UseEmission: 0
-    - _UseGlobalOutline: 1
-    - _UseGlobalStyle: 0
+    - _UseGlobalOutline: 0
+    - _UseGlobalStyle: 1
     - _UseNormalMap: 0
+    - _UseOutline: 1
     - _UseRim: 1
     - _UseSpecular: 0
     - _WorkflowMode: 1

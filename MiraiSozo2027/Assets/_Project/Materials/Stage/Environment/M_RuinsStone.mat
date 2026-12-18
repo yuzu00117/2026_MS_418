@@ -15,15 +15,15 @@ Material:
   m_InvalidKeywords:
   - _USEGLOBALOUTLINE_ON
   - _USEGLOBALSTYLE_ON
-  - _USEOUTLINE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
+  stringTagMap:
+    MSToonStyleProfile: 4306c3365f0892e408b92db7cccfe152
   disabledShaderPasses:
   - MOTIONVECTORS
-  m_LockedProperties:
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -115,7 +115,7 @@ Material:
     - _Lite: 0
     - _Metallic: 0
     - _OcclusionStrength: 1
-    - _OutlineWidth: 0.02
+    - _OutlineWidth: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
@@ -133,7 +133,7 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _UseEmission: 0
-    - _UseGlobalOutline: 1
+    - _UseGlobalOutline: 0
     - _UseGlobalStyle: 1
     - _UseNormalMap: 0
     - _UseOutline: 0
@@ -163,6 +163,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
   version: 10
