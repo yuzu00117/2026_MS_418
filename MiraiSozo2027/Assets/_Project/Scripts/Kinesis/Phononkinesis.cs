@@ -133,10 +133,10 @@ namespace Aura.Kinesis
         [SerializeField] private Transform _playerFeet;
 
         [Header("Effects")]
-        [Tooltip("探索中（G を押して選んでいる間）に出すエフェクト")]
-        [SerializeField] private EffectController _searchingEffect;
-        [Tooltip("掴んでいる間に出すエフェクト")]
-        [SerializeField] private EffectController _holdingEffect;
+        [Tooltip("能力 ON の間（選んでいる間と掴んでいる間）、手に出すエフェクト")]
+        [SerializeField] private EffectController _playerEffect;
+        [Tooltip("掴んでいる間、掴んだ物の中心に出すエフェクト")]
+        [SerializeField] private EffectController _heldObjectEffect;
         private State _effectState;
 
         // 内部変数
@@ -198,8 +198,8 @@ namespace Aura.Kinesis
         private void Start()
         {
             // 素材が Play On Awake のままでも、能力 OFF のときに出ないよう一度止めて状態に合わせる
-            if (_searchingEffect != null) _searchingEffect.Release();
-            if (_holdingEffect != null) _holdingEffect.Release();
+            if (_playerEffect != null) _playerEffect.Release();
+            if (_heldObjectEffect != null) _heldObjectEffect.Release();
             _effectState = State.Inactive;
             UpdateEffects();
 
@@ -251,26 +251,31 @@ namespace Aura.Kinesis
             }
         }
 
-        /// <summary>状態が変わったときだけ、今の状態のエフェクトを出し、前の状態のエフェクトを止める。</summary>
+        private void LateUpdate()
+        {
+            // 掴んだ物は物理で動くので、動き終わったあとに中心へ合わせる
+            if (_currentState == State.Holding && _heldObjectEffect != null && _heldTargetCollider != null)
+            {
+                _heldObjectEffect.transform.position = _heldTargetCollider.bounds.center;
+            }
+        }
+
+        /// <summary>状態が変わったときだけ、手のエフェクト（能力 ON の間）と掴んだ物のエフェクト（掴んでいる間）を切り替える。</summary>
         private void UpdateEffects()
         {
             if (_currentState == _effectState) return;
 
-            GetEffect(_effectState)?.Release();
-            GetEffect(_currentState)?.Play();
+            SetEffectPlaying(_playerEffect, _effectState != State.Inactive, _currentState != State.Inactive);
+            SetEffectPlaying(_heldObjectEffect, _effectState == State.Holding, _currentState == State.Holding);
             _effectState = _currentState;
         }
 
-        private EffectController GetEffect(State state)
+        private static void SetEffectPlaying(EffectController effect, bool wasPlaying, bool isPlaying)
         {
-            EffectController effect = state switch
-            {
-                State.Searching => _searchingEffect,
-                State.Holding => _holdingEffect,
-                _ => null
-            };
-            // Unity の null 判定を通すため（?. は破棄済みの物を null と見なさない）
-            return effect != null ? effect : null;
+            if (effect == null || wasPlaying == isPlaying) return;
+
+            if (isPlaying) effect.Play();
+            else effect.Release();
         }
 
         public void TogglePhononkinesis()
