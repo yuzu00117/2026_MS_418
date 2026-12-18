@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Aura.UI.Hud.Editor
 {
     /// <summary>
-    /// 新しい HUD（HP・収集アイテム・ビーム用カーソル・アビリティ）のひな形を、選んでいる Canvas の下に作るメニュー。
+    /// 新しい HUD（HP・収集アイテム・ビーム用と念力用のカーソル・アビリティ）のひな形を、選んでいる Canvas の下に作るメニュー。
     /// 画像は仮の物（Unity 標準の丸や四角）を入れておくので、デザイナーの素材が来たら画像を差し替えるだけでよい
     /// </summary>
     public static class HudSetupMenu
@@ -62,10 +62,13 @@ namespace Aura.UI.Hud.Editor
 
             RectTransform root = CreateRect("HUD", parent);
             Stretch(root);
+            root.gameObject.AddComponent<CanvasGroup>();
+            root.gameObject.AddComponent<HudResultHider>();
 
             CreateLife(root);
             CreateCollectiblePopup(root);
             CreateBeamReticle(root);
+            CreateKinesisReticle(root);
             CreateAbilities(root);
 
             Undo.RegisterCreatedObjectUndo(root.gameObject, "HUD のひな形を作る");
@@ -157,6 +160,19 @@ namespace Aura.UI.Hud.Editor
             reticle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             reticle.gameObject.AddComponent<CanvasGroup>();
             reticle.gameObject.AddComponent<BeamReticleUI>();
+        }
+
+        //============================================================
+        // 中央: 念力用カーソル
+        //============================================================
+
+        private static void CreateKinesisReticle(RectTransform root)
+        {
+            Image reticle = CreateImage("KinesisReticle", root, LoadBuiltinSprite(CircleSpritePath), HudDesignerSpriteSetup.KinesisColor);
+            Place(reticle.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, ReticleSize);
+            reticle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            reticle.gameObject.AddComponent<CanvasGroup>();
+            reticle.gameObject.AddComponent<KinesisReticleUI>();
         }
 
         //============================================================

@@ -91,6 +91,9 @@ namespace Aura.Stage
         /// <summary>ステージがクリアされたときに発火</summary>
         public event Action<StageClearResult> OnStageCleared;
 
+        /// <summary>リザルトUIを出したときに発火（HUD を消すときなどに使う）</summary>
+        public event Action OnResultShown;
+
         private void Awake()
         {
             if (Current != null && Current != this)
@@ -455,6 +458,7 @@ namespace Aura.Stage
 
             _spawnedResultUI = Instantiate(_resultUIPrefab);
             _spawnedResultUI.Initialize(result);
+            OnResultShown?.Invoke();
         }
 
 #if UNITY_EDITOR
