@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Aura.Core;
+using Aura.Effect;
+using Aura.Gimmick;
 using Aura.Wave;
 
 namespace Aura.Kinesis
@@ -130,6 +132,13 @@ namespace Aura.Kinesis
         [SerializeField] private Transform _playerCenter;
         [SerializeField] private Transform _playerFeet;
 
+        [Header("Effects")]
+        [Tooltip("能力 ON の間（選んでいる間と掴んでいる間）、手に出すエフェクト")]
+        [SerializeField] private EffectController _playerEffect;
+        [Tooltip("掴んでいる間、掴んだ物の中心に出すエフェクト")]
+        [SerializeField] private EffectController _heldObjectEffect;
+        private State _effectState;
+
         // 内部変数
         private InputSystem_Actions _actions => GameManager.Actions;
         private PhononkinesisTarget _heldTarget;
@@ -156,6 +165,8 @@ namespace Aura.Kinesis
 
         private Collider _playerCollider;
         private Collider _heldTargetCollider;
+        // 狙っている点を渡すだけで、物理では運ばない物（レバーなど）。無ければ null
+        private IHoldAimReceiver _heldAimReceiver;
 
         private LineRenderer _lineRenderer;
 
@@ -182,10 +193,20 @@ namespace Aura.Kinesis
                 ReleaseObject();
             }
 
+            // 無効の間は Update が動かず切り替えを検知できないので、ここで止める
+            if (_playerEffect != null) _playerEffect.Release();
+            if (_heldObjectEffect != null) _heldObjectEffect.Release();
+            _effectState = State.Inactive;
         }
 
         private void Start()
         {
+            // 素材が Play On Awake のままでも、能力 OFF のときに出ないよう一度止めて状態に合わせる
+            if (_playerEffect != null) _playerEffect.Release();
+            if (_heldObjectEffect != null) _heldObjectEffect.Release();
+            _effectState = State.Inactive;
+            UpdateEffects();
+
             if (_cameraTransform == null && Camera.main != null)
             {
                 _cameraTransform = Camera.main.transform;
@@ -194,6 +215,9 @@ namespace Aura.Kinesis
 
         private void Update()
         {
+            // 状態の切り替えは多くの場所で起きるので、ここでまとめて検知する
+            UpdateEffects();
+
             if (_currentState == State.Inactive)
             {
                 if(_lineRenderer != null)
@@ -220,8 +244,42 @@ namespace Aura.Kinesis
         {
             if (_currentState == State.Holding && _heldTarget != null && _heldTarget.Rb != null && !_heldTarget.Rb.isKinematic)
             {
-                ApplyPhysicsFollow();
+                if (_heldAimReceiver != null)
+                {// 自分で動き方を決める物は、運ぶための補正をかけずに狙っている点だけ渡す
+                    _heldAimReceiver.ReceiveHoldAim(CalculateTargetPosition());
+                }
+                else
+                {
+                    ApplyPhysicsFollow();
+                }
             }
+        }
+
+        private void LateUpdate()
+        {
+            // 掴んだ物は物理で動くので、動き終わったあとに中心へ合わせる
+            if (_currentState == State.Holding && _heldObjectEffect != null && _heldTargetCollider != null)
+            {
+                _heldObjectEffect.transform.position = _heldTargetCollider.bounds.center;
+            }
+        }
+
+        /// <summary>状態が変わったときだけ、手のエフェクト（能力 ON の間）と掴んだ物のエフェクト（掴んでいる間）を切り替える。</summary>
+        private void UpdateEffects()
+        {
+            if (_currentState == _effectState) return;
+
+            SetEffectPlaying(_playerEffect, _effectState != State.Inactive, _currentState != State.Inactive);
+            SetEffectPlaying(_heldObjectEffect, _effectState == State.Holding, _currentState == State.Holding);
+            _effectState = _currentState;
+        }
+
+        private static void SetEffectPlaying(EffectController effect, bool wasPlaying, bool isPlaying)
+        {
+            if (effect == null || wasPlaying == isPlaying) return;
+
+            if (isPlaying) effect.Play();
+            else effect.Release();
         }
 
         public void TogglePhononkinesis()
@@ -324,6 +382,7 @@ namespace Aura.Kinesis
         {
             _heldTarget = target;
             _heldTargetCollider = _heldTarget.GetComponentInChildren<Collider>();
+            _heldAimReceiver = _heldTarget.GetComponentInParent<IHoldAimReceiver>();
             _isHeldTargetBeamPoint = _heldTarget.TryGetComponent<BeamPoint>(out _);
             _isWallClamped = false;
             _heldTargetRadius = ComputeTargetCastRadius(_heldTarget);
@@ -518,7 +577,8 @@ namespace Aura.Kinesis
                 _isWallClamped = false;
             }
 
-            if(IsPlayerAboveOrRiding())
+            // 狙っている点を渡すだけの物は体にぶつかってこないので、高さを抑えない
+            if(_heldAimReceiver == null && IsPlayerAboveOrRiding())
             {
                 // プレイヤーの足元の座標
                 float maxAllowedY = _heldTarget.Rb.position.y;
@@ -559,7 +619,9 @@ namespace Aura.Kinesis
                 var activeControl = _actions.Player.AdjustDistance.activeControl;
                 bool isMouse = activeControl != null && activeControl.device is Mouse;
 
-                if ((IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer())
+                // 狙っている点を渡すだけの物は体にぶつかってこないので、近くても距離を変えられるようにする
+                bool isGuardingPlayer = _heldAimReceiver == null;
+                if (isGuardingPlayer && (IsPlayerAboveOrRiding() || IsNearOrTouchingPlayer())
                     && distanceInput < -DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を縮める入力があった場合は、距離調整を無効化する
                     return;
@@ -569,7 +631,7 @@ namespace Aura.Kinesis
                     _heldTarget.Rb.position - GetOriginPosition(),
                     _cameraTransform.forward);
 
-                if (IsNearOrTouchingPlayer() && distanceInput > DistanceInputDeadzone)
+                if (isGuardingPlayer && IsNearOrTouchingPlayer() && distanceInput > DistanceInputDeadzone)
                 {//プレイヤーに接触した状態で、距離を伸ばす入力があって
                 //目標距離が実際のオブジェクトの位置より手前にめり込んでいる場合同期
                     if (actualDistance > _currentDistance)
@@ -661,6 +723,7 @@ namespace Aura.Kinesis
             _isHeldTargetBeamPoint = false;
             _isWallClamped = false;
             _heldTargetCollider = null;
+            _heldAimReceiver = null;
 
             if (_heldTarget != null)
             {

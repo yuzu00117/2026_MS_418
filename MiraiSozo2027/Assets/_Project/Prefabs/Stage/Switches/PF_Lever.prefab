@@ -121,6 +121,7 @@ MonoBehaviour:
   _diagonalUpwardThreshold: 0.7
   _canBeGrabbed: 1
   _canRotateWhileHeld: 1
+  _isLowFrictionWhileHeld: 1
 --- !u!1 &481359190605456936
 GameObject:
   m_ObjectHideFlags: 0
@@ -618,7 +619,6 @@ MonoBehaviour:
   _hinge: {fileID: 6423134610469605733}
   _offAngle: 0
   _onAngle: 120
-  _switchRatio: 0.95
   _onTurnedOn:
     m_PersistentCalls:
       m_Calls: []

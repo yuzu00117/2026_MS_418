@@ -142,20 +142,20 @@ MonoBehaviour:
       _isThroughWalls: 0
       _displayScope: 1
       _hasPersistence: 1
-      _persistenceSeconds: 4
+      _persistenceSeconds: 1
       _isSeamlessTransition: 0
     _outline:
       _isEnabled: 1
       _isThroughWalls: 0
       _displayScope: 0
       _hasPersistence: 1
-      _persistenceSeconds: 4
+      _persistenceSeconds: 1
       _isSeamlessTransition: 0
     _original:
       _isEnabled: 1
       _isThroughWalls: 0
       _displayScope: 0
       _hasPersistence: 1
-      _persistenceSeconds: 4
+      _persistenceSeconds: 1
       _isSeamlessTransition: 0
     _surfaceMemoryResolution: 128

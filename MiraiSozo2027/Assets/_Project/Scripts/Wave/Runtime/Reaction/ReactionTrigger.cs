@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Aura.Effect;
 using Aura.Inspector;
 using Aura.ObjectInfo;
 using UnityEngine;
@@ -34,6 +35,11 @@ namespace Aura.Wave
                  "「起動したまま」で起動した後は減らない")]
         [SerializeField, Min(0.0f)] private float _decayPerSecond = 0.5f;  ///< ビームを受けていない間に 1 秒あたりに減る量
 
+        [InspectorLabel("エフェクト")]
+        [Tooltip("起動・停止・当たり始め・当たり終わりに合わせて出すエフェクト。空なら出さない\n" +
+                 "下の処理（イベント）とは別に呼ぶので、セットやシーンでイベントを書き換えてもエフェクトは消えない")]
+        [SerializeField] private EffectController _effect;  ///< 状態に合わせて出すエフェクト
+
         [InspectorLabel("起動したときの処理")]
         [Tooltip("起動したときに呼ぶ処理。扉を開ける、電気をつける、リフトを上げるなど")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onActivated = new UnityEvent();    ///< 起動した後に呼ぶ
@@ -42,10 +48,19 @@ namespace Aura.Wave
         [Tooltip("止まったときに呼ぶ処理。「オンとオフを交互に」で OFF になったときと、「減りきると止まる」で溜まった分が 0 になったときに呼ばれる")]
         [SerializeField, FilteredEventMenu] private UnityEvent _onDeactivated = new UnityEvent();  ///< 止まった後に呼ぶ
 
+        [InspectorLabel("当たり始めたときの処理")]
+        [Tooltip("反応する種類のビームが当たり始めたときに 1 回呼ぶ処理。当たっている間だけ出すエフェクトなどに使う。起動したときの処理より先に呼ばれる")]
+        [SerializeField, FilteredEventMenu] private UnityEvent _onReceiveStarted = new UnityEvent();  ///< 当たり始めたときに呼ぶ
+
+        [InspectorLabel("当たり終わったときの処理")]
+        [Tooltip("当たっていたビームが外れたときに 1 回呼ぶ処理。外れてから少し（0.1 秒）たってから呼ばれる")]
+        [SerializeField, FilteredEventMenu] private UnityEvent _onReceiveStopped = new UnityEvent();  ///< 当たり終わったときに呼ぶ
+
         private WaveReaction _reaction;
         private float _charge;           ///< 溜まった量（秒で数える）
         private float _lastReceiveTime = float.NegativeInfinity;  ///< 最後に反応する種類のビームを受けた時刻
         private bool _isWaitingRelease;  ///< Toggle で切り替えた後、ビームが途切れるのを待っているか
+        private bool _hasNotifiedReceiveStart;  ///< 当たり始めたときの処理を呼び、まだ当たり終わったときの処理を呼んでいないか
 
         /// @brief 反応する種類のビームを受けた後に起きる
         public event Action<InfoBeamHit> BeamAccepted;
@@ -105,6 +120,15 @@ namespace Aura.Wave
             }
 
             _lastReceiveTime = Time.time;
+            if (!_hasNotifiedReceiveStart)
+            {
+                _hasNotifiedReceiveStart = true;
+                if (_effect != null)
+                {
+                    _effect.PlayKeep();
+                }
+                _onReceiveStarted.Invoke();
+            }
             BeamAccepted?.Invoke(hit);
 
             // Latch で起動済み、または Toggle でビームが途切れるのを待っている間は溜めない
@@ -147,6 +171,15 @@ namespace Aura.Wave
                 return;
             }
 
+            if (_hasNotifiedReceiveStart)
+            {
+                _hasNotifiedReceiveStart = false;
+                if (_effect != null)
+                {
+                    _effect.ReleaseKeep();
+                }
+                _onReceiveStopped.Invoke();
+            }
             _isWaitingRelease = false;
             if (_mode == ReactionActivationMode.Latch && IsActive)
             {
@@ -196,10 +229,18 @@ namespace Aura.Wave
             IsActive = isActive;
             if (isActive)
             {
+                if (_effect != null)
+                {
+                    _effect.Play();
+                }
                 _onActivated.Invoke();
             }
             else
             {
+                if (_effect != null)
+                {
+                    _effect.Release();
+                }
                 _onDeactivated.Invoke();
             }
         }

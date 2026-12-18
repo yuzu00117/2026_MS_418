@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8752121605691911249, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3996706345460623890, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
     m_RemovedGameObjects: []
@@ -64,6 +68,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 3225680645707378618}
   m_SourcePrefab: {fileID: 100100000, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+--- !u!1 &862857484363021325 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8752121605691911249, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
+  m_PrefabInstance: {fileID: 8254170634846146652}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &7905766068220802964 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2250207924873078728, guid: bd62df72167a35a409a0b265b9c672f9, type: 3}
@@ -100,3 +109,5 @@ MonoBehaviour:
   _emitters: []
   _isHiddenUntilMaterialized: 1
   _isBendBlockedUntilMaterialized: 1
+  _hiddenObjects:
+  - {fileID: 862857484363021325}

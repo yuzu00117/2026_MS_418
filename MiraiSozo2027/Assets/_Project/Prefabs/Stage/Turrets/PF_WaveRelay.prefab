@@ -347,6 +347,7 @@ GameObject:
   - component: {fileID: 7401391980204359917}
   - component: {fileID: 7261286806404680638}
   - component: {fileID: 8029367207833226123}
+  - component: {fileID: 8600716284234160580}
   m_Layer: 0
   m_Name: PF_WaveRelay
   m_TagString: Untagged
@@ -497,6 +498,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.Wave::Aura.Wave.ReactionTrigger
   _mode: 2
   _decayPerSecond: 2
+  _effect: {fileID: 0}
   _onActivated:
     m_PersistentCalls:
       m_Calls:
@@ -527,6 +529,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _onReceiveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _onReceiveStopped:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &7401391980204359917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -575,6 +583,39 @@ MonoBehaviour:
   _definition: {fileID: 11400000, guid: fc23ed5032db4974a8a3575b18c4a919, type: 2}
   _isManualRendererSelectionEnabled: 0
   _renderers: []
+--- !u!114 &8600716284234160580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6270827168160358148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78add4053ed747e6adee4905da6b754a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Aura.Wave::Aura.Wave.WaveFireEffect
+  _fanEffects:
+    _electromagnetic: {fileID: 0}
+    _ultrasound: {fileID: 0}
+  _narrowingEffects:
+    _electromagnetic: {fileID: 0}
+    _ultrasound: {fileID: 0}
+  _beamEffects:
+    _electromagnetic: {fileID: 652172912560015930, guid: e89cdde04b6beb44a8076da40e7e1f17, type: 3}
+    _ultrasound: {fileID: 2673345856164981358, guid: ab4b9ae95a546634b960b8384ebdb16a, type: 3}
+  _kindEffects:
+  - _kind: 0
+    _hitEffect: {fileID: 1043982949077191809, guid: e36c1f732aeae5c4b8480f3b1bbe83c5, type: 3}
+    _endEffect: {fileID: 0}
+  - _kind: 1
+    _hitEffect: {fileID: 1689471802492712420, guid: acf65ef45ebc78c40b15ffbaeb59a490, type: 3}
+    _endEffect: {fileID: 0}
+  _isFollowingBend: 1
+  _effectLength: 1
+  _maxRunLength: 1
+  _runMergeAngle: 3
+  _isHidingViews: 1
 --- !u!1 &7148648354521976216
 GameObject:
   m_ObjectHideFlags: 0
