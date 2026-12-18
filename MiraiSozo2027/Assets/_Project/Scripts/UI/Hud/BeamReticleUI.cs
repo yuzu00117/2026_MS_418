@@ -64,8 +64,8 @@ namespace Aura.UI.Hud
         [Tooltip("種類ごとの画像と色")]
         [SerializeField] private List<KindLook> _kindLooks = new List<KindLook>
         {
-            new KindLook { Kind = WaveKind.Electromagnetic, Color = new Color(0.3f, 0.8f, 0.85f, 1f) },
-            new KindLook { Kind = WaveKind.Ultrasound, Color = new Color(0.85f, 0.45f, 0.8f, 1f) },
+            new KindLook { Kind = WaveKind.Electromagnetic, Color = new Color(1f, 0.85f, 0.2f, 1f) },
+            new KindLook { Kind = WaveKind.Ultrasound, Color = new Color(0.35f, 0.95f, 0.5f, 1f) },
         };
 
         [Tooltip("オンにすると、色は「種類ごとの画像と色」ではなく、波の種類のアセット（WaveType）の色を使う（ビームの見た目と必ず同じ色になる）")]

@@ -14,8 +14,9 @@ namespace Aura.UI.Hud.Editor
     {
         private const string MenuPath = "GameObject/Aura/HUD のひな形を作る";
 
-        private static readonly Color PinkColor = new Color(0.85f, 0.45f, 0.8f, 1f);
-        private static readonly Color CyanColor = new Color(0.3f, 0.8f, 0.85f, 1f);
+        // 音波（超音波）は緑、電磁波は黄色
+        private static readonly Color PinkColor = new Color(0.35f, 0.95f, 0.5f, 1f);
+        private static readonly Color CyanColor = new Color(1f, 0.85f, 0.2f, 1f);
 
         [MenuItem(MenuPath, false, 10)]
         private static void CreateHud(MenuCommand command)

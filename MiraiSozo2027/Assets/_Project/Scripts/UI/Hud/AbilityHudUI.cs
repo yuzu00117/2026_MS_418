@@ -60,12 +60,24 @@ namespace Aura.UI.Hud
             [Tooltip("使えないときに暗くする画像。空ならアイコンの下にある画像すべて（×印の分は除く）")]
             public Graphic[] DimTargets;
 
+            [Tooltip("使えないときに画像を差し替える Image（アイコンの絵）。空なら、アイコンに付いている Image")]
+            public Image MainImage;
+
+            [Tooltip("使えないときの画像（暗くして×を描き込んだ物など）。入れると、使えないときはこの画像に差し替え、\n" +
+                     "「使えないときの見せ方」の暗くする・×印は、このアイコンには使わない。空なら「使えないときの見せ方」で見せる")]
+            public Sprite UnavailableSprite;
+
             [NonSerialized] public Graphic[] ResolvedDimTargets;
             [NonSerialized] public Color[] BaseColors;
             [NonSerialized] public Vector2 BaseSize;
             [NonSerialized] public RectTransform TargetSlot;
             [NonSerialized] public bool IsPlaced;
             [NonSerialized] public int AppliedAvailability = -1;
+            [NonSerialized] public float ExpandedHalfWidth;
+            [NonSerialized] public bool HasTargetPosition;
+            [NonSerialized] public Vector3 TargetPosition;
+            [NonSerialized] public Image ResolvedMainImage;
+            [NonSerialized] public Sprite AvailableSprite;
         }
 
         [Header("アイコン")]
@@ -105,6 +117,17 @@ namespace Aura.UI.Hud
         [Tooltip("③ で、使っているものより右にあるアイコンがよける枠。使用中の枠に近い順（1 つ右、2 つ右…）に置く")]
         [SerializeField] private RectTransform[] _clusterRightSlots;
 
+        [Tooltip("③ で、よけるアイコンの左右の位置を、使っているアイコンの幅に合わせて決める。\n" +
+                 "オンなら、よける枠は高さと大きさだけを使い、横の位置は「使っているアイコンの端からのすき間」と「よけるアイコンどうしのすき間」で決める\n" +
+                 "（ビームのように展開すると横に広がる物は遠くへ、念力・エコロケのように狭い物は近くへよける）。オフなら、よける枠の位置どおりに置く")]
+        [SerializeField] private bool _clusterFitToActiveWidth = true;
+
+        [Tooltip("③ で、使っているアイコン（展開した物も含む）の端から、すぐ横によけたアイコンの端までのすき間（px）")]
+        [SerializeField, Min(0f)] private float _clusterGap = 12f;
+
+        [Tooltip("③ で、同じ側によけたアイコンどうしのすき間（px）")]
+        [SerializeField, Min(0f)] private float _clusterSideSpacing = 9f;
+
         [Header("使えないときの見せ方")]
         [Tooltip("使えないアビリティの見せ方。デザイン案に合わせて切り替える")]
         [SerializeField] private UnavailableStyle _unavailableStyle = UnavailableStyle.Dim | UnavailableStyle.Mark;
@@ -136,7 +159,10 @@ namespace Aura.UI.Hud
                     continue;
                 }
                 entry.BaseSize = entry.Icon.rect.size;
+                entry.ExpandedHalfWidth = MeasureExpandedHalfWidth(entry);
                 entry.AppliedAvailability = -1;
+                entry.ResolvedMainImage = entry.MainImage != null ? entry.MainImage : entry.Icon.GetComponent<Image>();
+                entry.AvailableSprite = entry.ResolvedMainImage != null ? entry.ResolvedMainImage.sprite : null;
                 entry.ResolvedDimTargets = ResolveDimTargets(entry);
                 entry.BaseColors = new Color[entry.ResolvedDimTargets.Length];
                 for (int i = 0; i < entry.ResolvedDimTargets.Length; i++)
@@ -144,6 +170,27 @@ namespace Aura.UI.Hud
                     entry.BaseColors[i] = entry.ResolvedDimTargets[i].color;
                 }
             }
+        }
+
+        // 展開したときの横幅の半分（アイコンの縮尺 1 のとき）。ビームの種類の丸のように、アイコンの外へはみ出す物も含める
+        private static float MeasureExpandedHalfWidth(AbilityIcon entry)
+        {
+            float half = entry.Icon.rect.width * 0.5f + Mathf.Abs(entry.Icon.rect.center.x);
+            if (entry.ExpandedObject == null)
+            {
+                return half;
+            }
+            var corners = new Vector3[4];
+            // 非表示の物も含めて測る（展開する物は、ふだん非表示になっている）
+            foreach (RectTransform rect in entry.ExpandedObject.GetComponentsInChildren<RectTransform>(true))
+            {
+                rect.GetWorldCorners(corners);
+                foreach (Vector3 corner in corners)
+                {
+                    half = Mathf.Max(half, Mathf.Abs(entry.Icon.InverseTransformPoint(corner).x));
+                }
+            }
+            return half;
         }
 
         // 暗くする画像が指定されていなければ、アイコンの下の画像をすべて使う（×印は暗くしない）
@@ -246,6 +293,11 @@ namespace Aura.UI.Hud
         // 配置のパターンに合わせて、アイコンごとに向かう枠を決める
         private void AssignSlots()
         {
+            // 横の位置を別に決めるのは ③ のよけるときだけ。並べ方を切り替えたときに残らないよう、毎回消してから決め直す
+            foreach (AbilityIcon entry in _abilities)
+            {
+                entry.HasTargetPosition = false;
+            }
             switch (_layoutMode)
             {
                 case LayoutMode.PinnedCenter:
@@ -326,6 +378,40 @@ namespace Aura.UI.Hud
                     entry.TargetSlot = GetSlot(_clusterRightSlots, i - activeIndex - 1);
                 }
             }
+
+            if (activeIndex >= 0 && _clusterFitToActiveWidth)
+            {
+                PlaceSideIcons(activeIndex, -1);
+                PlaceSideIcons(activeIndex, 1);
+            }
+        }
+
+        // 使っているアイコンの片側（direction: -1 で左、1 で右）のアイコンを、使っているアイコンの幅に合わせて詰めて並べる。
+        // 高さと大きさは、それぞれのよける枠のまま使う
+        private void PlaceSideIcons(int activeIndex, int direction)
+        {
+            AbilityIcon active = _orderedIcons[activeIndex];
+            Vector3 activeCenter = _activeSlot.TransformPoint(_activeSlot.rect.center);
+            float canvasScale = _activeSlot.lossyScale.x;
+            float activeScale = GetFitScale(active, _activeSlot);
+            Vector3 parentScale = active.Icon.parent != null ? active.Icon.parent.lossyScale : Vector3.one;
+            // 使っているアイコンの端（ワールドの横の位置）。ここから外へ、よけるアイコンを順に並べる
+            float edge = active.ExpandedHalfWidth * activeScale * parentScale.x + _clusterGap * canvasScale;
+
+            for (int i = activeIndex + direction; i >= 0 && i < _orderedIcons.Count; i += direction)
+            {
+                AbilityIcon entry = _orderedIcons[i];
+                RectTransform slot = entry.TargetSlot;
+                if (slot == null)
+                {
+                    continue;
+                }
+                float width = slot.rect.width * slot.lossyScale.x;
+                Vector3 slotCenter = slot.TransformPoint(slot.rect.center);
+                entry.TargetPosition = new Vector3(activeCenter.x + direction * (edge + width * 0.5f), slotCenter.y, slotCenter.z);
+                entry.HasTargetPosition = true;
+                edge += width + _clusterSideSpacing * canvasScale;
+            }
         }
 
         // ③ の並び順にアイコンを並べ直す（並び順に無いアビリティは、一覧の順で右端に足す）
@@ -368,15 +454,9 @@ namespace Aura.UI.Hud
             {
                 return;
             }
-            // 枠の中心へ動かし、枠の大きさに収まるように縦横同じ倍率で拡大・縮小する
-            Vector3 targetPosition = slot.TransformPoint(slot.rect.center);
-            Vector2 slotSize = Vector2.Scale(slot.rect.size, (Vector2)slot.lossyScale);
-            Vector3 parentScale = entry.Icon.parent != null ? entry.Icon.parent.lossyScale : Vector3.one;
-            float targetScale = 1f;
-            if (entry.BaseSize.x > 0f && entry.BaseSize.y > 0f && parentScale.x > 0f && parentScale.y > 0f)
-            {
-                targetScale = Mathf.Min(slotSize.x / (entry.BaseSize.x * parentScale.x), slotSize.y / (entry.BaseSize.y * parentScale.y));
-            }
+            // 枠の中心へ動かし、枠の大きさに収まるように縦横同じ倍率で拡大・縮小する（③ でよけるときは、横の位置だけ別に決めてある）
+            Vector3 targetPosition = entry.HasTargetPosition ? entry.TargetPosition : slot.TransformPoint(slot.rect.center);
+            float targetScale = GetFitScale(entry, slot);
 
             if (!entry.IsPlaced)
             {
@@ -389,6 +469,18 @@ namespace Aura.UI.Hud
             entry.Icon.position = Vector3.Lerp(entry.Icon.position, targetPosition, rate);
             float scale = Mathf.Lerp(entry.Icon.localScale.x, targetScale, rate);
             entry.Icon.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        // 枠の大きさに収まる、アイコンの縮尺（縦横同じ倍率）
+        private static float GetFitScale(AbilityIcon entry, RectTransform slot)
+        {
+            Vector2 slotSize = Vector2.Scale(slot.rect.size, (Vector2)slot.lossyScale);
+            Vector3 parentScale = entry.Icon.parent != null ? entry.Icon.parent.lossyScale : Vector3.one;
+            if (entry.BaseSize.x > 0f && entry.BaseSize.y > 0f && parentScale.x > 0f && parentScale.y > 0f)
+            {
+                return Mathf.Min(slotSize.x / (entry.BaseSize.x * parentScale.x), slotSize.y / (entry.BaseSize.y * parentScale.y));
+            }
+            return 1f;
         }
 
         // 同時に使えない能力の使用中や、念力の使用中のビームなど、今始められないアビリティは false
@@ -416,7 +508,15 @@ namespace Aura.UI.Hud
             }
             entry.AppliedAvailability = state;
 
-            bool isDimmed = !isAvailable && (_unavailableStyle & UnavailableStyle.Dim) != 0;
+            // 使えないときの画像があれば、画像の差し替えだけで見せる（デザインに暗さや×が描き込んであるので、重ねて暗くしない）
+            UnavailableStyle style = _unavailableStyle;
+            if (entry.UnavailableSprite != null && entry.ResolvedMainImage != null)
+            {
+                entry.ResolvedMainImage.sprite = isAvailable ? entry.AvailableSprite : entry.UnavailableSprite;
+                style = UnavailableStyle.None;
+            }
+
+            bool isDimmed = !isAvailable && (style & UnavailableStyle.Dim) != 0;
             for (int i = 0; i < entry.ResolvedDimTargets.Length; i++)
             {
                 Graphic graphic = entry.ResolvedDimTargets[i];
@@ -425,7 +525,7 @@ namespace Aura.UI.Hud
                     graphic.color = isDimmed ? entry.BaseColors[i] * _unavailableTint : entry.BaseColors[i];
                 }
             }
-            SetActiveSafe(entry.UnavailableMark, !isAvailable && (_unavailableStyle & UnavailableStyle.Mark) != 0);
+            SetActiveSafe(entry.UnavailableMark, !isAvailable && (style & UnavailableStyle.Mark) != 0);
         }
 
         private static void SetActiveSafe(GameObject target, bool isActive)

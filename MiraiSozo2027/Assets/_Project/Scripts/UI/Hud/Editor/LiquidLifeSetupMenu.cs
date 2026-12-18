@@ -20,6 +20,149 @@ namespace Aura.UI.Hud.Editor
         private const string MaterialPath = MaterialFolder + "/M_UI_LiquidFill.mat";
         private const string ShaderName = "MS/UI/LiquidFill";
 
+        private const string RingMenuPath = "GameObject/Aura/HP（リング）を作る";
+        private const string HpSpriteFolder = "Assets/_Project/Sprites/UI";
+        private const string RingMaterialPath = MaterialFolder + "/M_UI_HPLiquid.mat";
+
+        /// <summary>
+        /// デザイナーの HP の UI（4 枚の画像を重ねて 1 つにする）を、選んでいる Canvas の下に作る。
+        /// 下から InnerBack（中身の背景）→ InnerFill（液体）→ RingBack（リング）→ RingCore（HP で色が変わる所）の順に重ねる。
+        /// 重ねる順を変えたいときは、ヒエラルキーで並べ替えればよい（下にあるほど手前に描かれる）。
+        /// 4 枚は同じ大きさで描かれているので、全部を親いっぱいに広げて重ねればずれない
+        /// </summary>
+        [MenuItem(RingMenuPath, false, 10)]
+        private static void CreateRing(MenuCommand command)
+        {
+            const string title = "HP（リング）を作る";
+            Transform parent = Selection.activeTransform;
+            if (parent == null || parent.GetComponentInParent<Canvas>(true) == null)
+            {
+                EditorUtility.DisplayDialog(title, "ヒエラルキーで Canvas（またはその子）を選んでから実行してください。", "OK");
+                return;
+            }
+
+            GameObject root = BuildRing(parent, title);
+            if (root == null)
+            {
+                return;
+            }
+            Undo.RegisterCreatedObjectUndo(root, title);
+            Selection.activeGameObject = root;
+        }
+
+        private const string UICanvasPrefabPath = "Assets/_Project/Prefabs/PF_UICanvas.prefab";
+
+        /// <summary>
+        /// PF_UICanvas プレハブの HUD の下に、HP のリングを作って保存する（バッチモードから呼ぶ）。
+        /// すでに LifeRing があれば作り直す。重なって見えないよう、前の HP（HUD/Life）とフラスコのテスト（LifeFlask）は非表示にする（消さない）。
+        /// 実行: Unity.exe -batchmode -quit -projectPath ... -executeMethod Aura.UI.Hud.Editor.LiquidLifeSetupMenu.BuildRingIntoUICanvas
+        /// </summary>
+        public static void BuildRingIntoUICanvas()
+        {
+            GameObject prefabRoot = PrefabUtility.LoadPrefabContents(UICanvasPrefabPath);
+            try
+            {
+                Transform hud = prefabRoot.transform.Find("HUD");
+                Transform parent = hud != null ? hud : prefabRoot.transform;
+
+                Transform old = parent.Find("LifeRing");
+                if (old != null)
+                {
+                    Object.DestroyImmediate(old.gameObject);
+                }
+
+                GameObject ring = BuildRing(parent, "HP（リング）を作る");
+                if (ring == null)
+                {
+                    Debug.LogError("[LiquidLifeSetupMenu] LifeRing を作れませんでした");
+                    return;
+                }
+                // 下ほど手前に描かれるので、HUD のほかの物（アビリティなど）より奥にする
+                ring.transform.SetAsFirstSibling();
+
+                SetActiveIfFound(prefabRoot.transform, "HUD/Life", false);
+                SetActiveIfFound(prefabRoot.transform, "LifeFlask", false);
+                SetActiveIfFound(prefabRoot.transform, "HUD/LifeFlask", false);
+
+                PrefabUtility.SaveAsPrefabAsset(prefabRoot, UICanvasPrefabPath);
+                Debug.Log("[LiquidLifeSetupMenu] PF_UICanvas に LifeRing を作りました");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
+        private static void SetActiveIfFound(Transform root, string path, bool isActive)
+        {
+            Transform target = root.Find(path);
+            if (target != null)
+            {
+                target.gameObject.SetActive(isActive);
+            }
+        }
+
+        // 4 枚の画像を重ねた HP のリングを parent の下に作る。画像かマテリアルが用意できなければ null
+        private static GameObject BuildRing(Transform parent, string title)
+        {
+            Sprite ringBack = LoadSprite($"{HpSpriteFolder}/UI_HP_RingBack.png", title);
+            Sprite ringCore = LoadSprite($"{HpSpriteFolder}/UI_HP_RingCore.png", title);
+            Sprite innerBack = LoadSprite($"{HpSpriteFolder}/UI_HP_InnerBack.png", title);
+            Sprite innerFill = LoadSprite($"{HpSpriteFolder}/UI_HP_InnerFill.png", title);
+            // 縁はデザインの側（InnerBack と InnerFill のすき間）で描いてあるので、シェーダーでは縁を作らず、液体より上も透明にする
+            Material material = LoadOrCreateMaterial(RingMaterialPath, m =>
+            {
+                m.SetFloat("_Inset", 0f);
+                m.SetColor("_EmptyColor", new Color(1f, 1f, 1f, 0f));
+            });
+            if (ringBack == null || ringCore == null || innerBack == null || innerFill == null || material == null)
+            {
+                return null;
+            }
+
+            var root = new GameObject("LifeRing", typeof(RectTransform));
+            root.layer = parent.gameObject.layer;
+            var rootRect = (RectTransform)root.transform;
+            rootRect.SetParent(parent, false);
+            rootRect.anchorMin = rootRect.anchorMax = rootRect.pivot = new Vector2(0f, 1f);
+            rootRect.anchoredPosition = new Vector2(20f, -20f);
+            rootRect.sizeDelta = new Vector2(130f, 130f);
+
+            // 中身（イルカ）の上にリングを重ねる。リングの下のふくらみが、中身のひれの先と少し重なるため、枠になるリングを手前にする
+            CreateLayer("InnerBack", rootRect, innerBack, null);
+            Image fillImage = CreateLayer("InnerFill", rootRect, innerFill, material);
+            CreateLayer("RingBack", rootRect, ringBack, null);
+            Image coreImage = CreateLayer("RingCore", rootRect, ringCore, null);
+
+            PlayerLifeLiquidUI ui = root.AddComponent<PlayerLifeLiquidUI>();
+            var so = new SerializedObject(ui);
+            so.FindProperty("_image").objectReferenceValue = fillImage;
+            so.FindProperty("_liquidMaterial").objectReferenceValue = material;
+            so.FindProperty("_ringCoreImage").objectReferenceValue = coreImage;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            ui.FitFillRangeToSprite();
+            return root;
+        }
+
+        private static Image CreateLayer(string name, RectTransform parent, Sprite sprite, Material material)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            Image image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.material = material;
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            return image;
+        }
+
         [MenuItem(MenuPath, false, 11)]
         private static void Create(MenuCommand command)
         {
@@ -169,7 +312,13 @@ namespace Aura.UI.Hud.Editor
 
         private static Material LoadOrCreateMaterial()
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+            return LoadOrCreateMaterial(MaterialPath, null);
+        }
+
+        // マテリアルが無ければ作る。setup は作ったときだけ呼び、初期の値を入れる（あるマテリアルの値は変えない）
+        private static Material LoadOrCreateMaterial(string materialPath, System.Action<Material> setup)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material != null)
             {
                 return material;
@@ -185,7 +334,8 @@ namespace Aura.UI.Hud.Editor
                 AssetDatabase.CreateFolder(Path.GetDirectoryName(MaterialFolder).Replace('\\', '/'), Path.GetFileName(MaterialFolder));
             }
             material = new Material(shader);
-            AssetDatabase.CreateAsset(material, MaterialPath);
+            setup?.Invoke(material);
+            AssetDatabase.CreateAsset(material, materialPath);
             AssetDatabase.SaveAssets();
             return material;
         }

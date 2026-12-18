@@ -27,7 +27,9 @@ Shader "MS/UI/LiquidFill"
         _WaveAmplitude ("波の高さ（UV）", Range(0, 0.1)) = 0.012
         _WaveFrequency ("波の数（横幅あたり）", Range(0, 8)) = 1.5
         _WaveSpeed ("波の速さ", Range(0, 10)) = 2.5
+        [HideInInspector] _WaveTime ("波の進み（スクリプトから入れる。負なら使わない）", Float) = -1
         _Slosh ("揺れの強さ（追加。スクリプトから入れる）", Range(0, 0.2)) = 0
+        _EdgeCalmRange ("満タン・空の近くで波を静める範囲（水位。0 なら静めない）", Range(0, 0.5)) = 0.08
 
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
@@ -115,7 +117,9 @@ Shader "MS/UI/LiquidFill"
             float _WaveAmplitude;
             float _WaveFrequency;
             float _WaveSpeed;
+            float _WaveTime;
             float _Slosh;
+            float _EdgeCalmRange;
 
             // 縁の太さを調べる向きの数。多いほど形に沿うが、1 ピクセルあたりの読み込みが増える
             #define INSET_DIRECTIONS 16
@@ -162,9 +166,10 @@ Shader "MS/UI/LiquidFill"
             {
                 float baseHeight = lerp(_FillBottom, _FillTop, saturate(_Fill));
                 // 満タン・空の近くでは波を小さくする（満タンなのに波の谷で上に隙間が見えないように）
-                float edgeCalm = saturate(min(_Fill, 1.0 - _Fill) * 12.0);
+                float edgeCalm = _EdgeCalmRange > 0.0 ? saturate(min(_Fill, 1.0 - _Fill) / _EdgeCalmRange) : 1.0;
                 float amplitude = (_WaveAmplitude + _Slosh) * edgeCalm;
-                float t = _Time.y * _WaveSpeed;
+                // スクリプトが速さを途中で変えるときは、進みを足し上げた値をもらう（時間×速さだと、速さを変えた瞬間に波が飛ぶため）
+                float t = _WaveTime >= 0.0 ? _WaveTime : _Time.y * _WaveSpeed;
                 float phase = x * _WaveFrequency * 6.2831853;
                 // 速さと細かさの違う 2 つの波を重ねて、同じ形が繰り返して見えないようにする
                 float wave = sin(phase + t) * 0.6 + sin(phase * 1.7 - t * 1.3 + 1.3) * 0.4;
