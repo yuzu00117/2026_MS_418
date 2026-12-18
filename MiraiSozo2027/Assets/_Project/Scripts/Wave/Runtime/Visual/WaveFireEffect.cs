@@ -169,7 +169,8 @@ namespace Aura.Wave
 
         private void LateUpdate()
         {
-            BeamSourceInfo source = _emitter.CurrentSource;
+            // 隠しタレットなど、ほかの部品がビームの見た目を隠している間は、エフェクトも出さない
+            BeamSourceInfo source = _emitter.IsBeamViewHidden ? null : _emitter.CurrentSource;
             WaveFireStage stage = _emitter.CurrentFireStage;
             ParticleSystem prefab = _emitter.IsFiring && source != null ? GetPrefab(stage, source.WaveKind) : null;
             if (_playing != null && _playing.Prefab != prefab)
@@ -307,7 +308,7 @@ namespace Aura.Wave
             {
                 _lastKind = source.WaveKind;
             }
-            _wasBeamFiring = _emitter.IsFiring && stage == WaveFireStage.Beam;
+            _wasBeamFiring = _emitter.IsFiring && stage == WaveFireStage.Beam && !_emitter.IsBeamViewHidden;
         }
 
         /// @brief 出している当たりのエフェクトを止めて、出していない状態にする
