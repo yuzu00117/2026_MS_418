@@ -56778,9 +56778,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow.SceneTransitionButton
   _target:
-    _sceneAsset: {fileID: 102900000, guid: 62a77f98928139c40a12c55f3e511dc8, type: 3}
-    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_BetaStage.unity
-    _sceneName: Scene_BetaStage
+    _sceneAsset: {fileID: 102900000, guid: 10cc3d089ad9bad43b265daa6a919163, type: 3}
+    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_03_rework.unity
+    _sceneName: Scene_GammaStage_03_rework
 --- !u!1001 &667121848
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88174,6 +88174,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.Wave::Aura.Wave.ReactionTrigger
   _mode: 2
   _decayPerSecond: 1
+  _effect: {fileID: 0}
   _onActivated:
     m_PersistentCalls:
       m_Calls:
@@ -88204,6 +88205,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _onReceiveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _onReceiveStopped:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1031617762
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111066,6 +111073,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.Wave::Aura.Wave.ReactionTrigger
   _mode: 2
   _decayPerSecond: 1
+  _effect: {fileID: 0}
   _onActivated:
     m_PersistentCalls:
       m_Calls:
@@ -111096,6 +111104,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _onReceiveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _onReceiveStopped:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1331230200
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142490,7 +142504,6 @@ MonoBehaviour:
   - {fileID: 2081094693}
   - {fileID: 1953843203}
   _heightOffset: 1
-  _heightWeight: 3
 --- !u!65 &1722080017
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -153609,6 +153622,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Aura.Wave::Aura.Wave.ReactionTrigger
   _mode: 2
   _decayPerSecond: 1
+  _effect: {fileID: 0}
   _onActivated:
     m_PersistentCalls:
       m_Calls:
@@ -153639,6 +153653,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _onReceiveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _onReceiveStopped:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1872039762
 MonoBehaviour:
   m_ObjectHideFlags: 0
