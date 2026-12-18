@@ -273,7 +273,7 @@ MonoBehaviour:
   _pointSpacing: 0.5
   _bendMode: 1
   _bendRange: 3
-  _bendReleaseMode: 1
+  _bendReleaseMode: 0
   _bendHoldSeconds: 10
   _bendReturnSeconds: 2
   _isAimLockedWhileHeld: 1

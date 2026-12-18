@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_WaveConverter
       objectReference: {fileID: 0}
+    - target: {fileID: 6724055134500187391, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
+      propertyPath: _bendReleaseMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7193625522662485517, guid: 98fdf5f6843e345498d16bce979bb18a, type: 3}
       propertyPath: _waveKind
       value: 1
