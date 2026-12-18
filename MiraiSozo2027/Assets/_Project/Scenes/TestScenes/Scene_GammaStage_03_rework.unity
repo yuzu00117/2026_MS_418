@@ -15867,6 +15867,18 @@ PrefabInstance:
       propertyPath: _resultShowDelay
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 3602084838580582091, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
+      propertyPath: _stageSelectScene._sceneName
+      value: Scene_Title
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602084838580582091, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
+      propertyPath: _stageSelectScene._scenePath
+      value: Assets/_Project/Scenes/Scene_Title.unity
+      objectReference: {fileID: 0}
+    - target: {fileID: 3602084838580582091, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
+      propertyPath: _stageSelectScene._sceneAsset
+      value: 
+      objectReference: {fileID: 102900000, guid: d6a4a262ecd28c146ab89523841d063c, type: 3}
     - target: {fileID: 6905163291811637118, guid: 03265bc8e9c58eb4299978082d690895, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
