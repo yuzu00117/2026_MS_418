@@ -10,6 +10,9 @@ namespace Aura.UI.Hud
     [RequireComponent(typeof(CanvasGroup))]
     public class HudResultHider : MonoBehaviour
     {
+        // フェードはだんだん近づくだけで目標にぴったり届かないので、ここまで近づいたら目標の値にそろえる
+        private const float FadeSnapThreshold = 0.01f;
+
         [Tooltip("見る StageManager。空なら StageManager.Current を使う")]
         [SerializeField] private StageManager _stageManager;
 
@@ -57,7 +60,7 @@ namespace Aura.UI.Hud
             }
             // リザルト中は時間が止められることもあるので、止まらない時間で消す
             float rate = _fadeSharpness <= 0f ? 1f : 1f - Mathf.Exp(-_fadeSharpness * Time.unscaledDeltaTime);
-            _canvasGroup.alpha = Mathf.Abs(_canvasGroup.alpha - target) < 0.01f
+            _canvasGroup.alpha = Mathf.Abs(_canvasGroup.alpha - target) < FadeSnapThreshold
                 ? target
                 : Mathf.Lerp(_canvasGroup.alpha, target, rate);
         }

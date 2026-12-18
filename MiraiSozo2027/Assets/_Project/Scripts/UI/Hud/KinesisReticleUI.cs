@@ -23,15 +23,18 @@ namespace Aura.UI.Hud
             AimPoint,
         }
 
+        /// <summary>念力のカーソルの色（紫）。HUD を作るエディターのメニューもこの色を使う</summary>
+        public static readonly Color DefaultColor = new Color(0.7f, 0.4f, 1f, 1f);
+
         [Header("見た目（デザイナー差し替え用）")]
         [Tooltip("色を変えるカーソルの画像。空ならこの GameObject の Image")]
         [SerializeField] private Image _image;
 
         [Tooltip("掴める物を狙っていないときの色")]
-        [SerializeField] private Color _searchingColor = new Color(0.7f, 0.4f, 1f, 1f);
+        [SerializeField] private Color _searchingColor = DefaultColor;
 
         [Tooltip("掴める物を狙っているとき・掴んでいるときの色")]
-        [SerializeField] private Color _targetingColor = new Color(0.7f, 0.4f, 1f, 1f);
+        [SerializeField] private Color _targetingColor = DefaultColor;
 
         [Header("位置")]
         [Tooltip("カーソルを出す位置。「念力の狙っている位置」なら、掴んでいる間は掴んでいる物に付いていく")]

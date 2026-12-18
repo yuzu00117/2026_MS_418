@@ -407,7 +407,7 @@ namespace Aura.UI.Hud.Editor
         //============================================================
 
         /// <summary>念力のカーソルの色（紫）</summary>
-        public static readonly Color KinesisColor = new Color(0.7f, 0.4f, 1f, 1f);
+        public static readonly Color KinesisColor = KinesisReticleUI.DefaultColor;
 
         private const string KinesisReticleName = "KinesisReticle";
         private static readonly Vector2 DefaultReticleSize = new Vector2(40f, 40f);
