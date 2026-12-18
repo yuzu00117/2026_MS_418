@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Aura.Collectibles;
 using Aura.Core;
@@ -16,11 +17,28 @@ namespace Aura.Stage
     /// </summary>
     public class StageResultUI : MonoBehaviour
     {
-        [Header("Text References")]
+        [Serializable]
+        public struct CollectibleSlotView
+        {
+            [Tooltip("スロット全体のオブジェクト（UI_Res_GRAVTEAR_Back 等）。ステージの総スロット数を超える枠は非表示になる")]
+            [SerializeField] private GameObject _slotRoot;
+
+            [Tooltip("取得済み（CollectedThisRun / AlreadySaved）のときだけ表示する前面オブジェクト（UI_Res_GRAVTEAR_Front 等）")]
+            [SerializeField] private GameObject _frontVisual;
+
+            public GameObject SlotRoot => _slotRoot;
+            public GameObject FrontVisual => _frontVisual;
+        }
+
+        [Header("Text References (任意)")]
         [SerializeField] private TMP_Text _stageNameText;
         [SerializeField] private TMP_Text _collectibleSummaryText;
 
-        [Header("Collectible Slot Icons (任意)")]
+        [Header("Collectible Slots (Back / Front 構成)")]
+        [Tooltip("スロット番号順（0, 1, 2...）に並べる収集枠（Back が親、Front が子）")]
+        [SerializeField] private CollectibleSlotView[] _collectibleSlots;
+
+        [Header("Collectible Slot Icons (旧方式・任意)")]
         [Tooltip("スロット番号順（0, 1, 2...）に並べる獲得状況アイコン")]
         [SerializeField] private Image[] _slotIcons;
 
@@ -74,6 +92,20 @@ namespace Aura.Stage
             SelectInitialButton();
         }
 
+        private void Update()
+        {
+            if (_isTransitionRequested || _result == null) return;
+
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null) return;
+
+            GameObject current = eventSystem.currentSelectedGameObject;
+            if (current != null && current.activeInHierarchy) return;
+
+            // 背景クリック等でフォーカスが外れた場合、パッド／キーボード操作が効かなくなるのを防ぐ
+            SelectInitialButton();
+        }
+
         private void ApplyResultView(StageClearResult result)
         {
             if (result == null) return;
@@ -105,9 +137,35 @@ namespace Aura.Stage
 
         private void UpdateSlotIcons(IReadOnlyList<CollectibleState> slotStates)
         {
+            int stateCount = slotStates != null ? slotStates.Count : 0;
+
+            // Back / Front 重ね表示方式（本実装）
+            if (_collectibleSlots != null && _collectibleSlots.Length > 0)
+            {
+                for (int i = 0; i < _collectibleSlots.Length; i++)
+                {
+                    CollectibleSlotView slot = _collectibleSlots[i];
+                    bool isWithinRange = i < stateCount;
+
+                    if (slot.SlotRoot != null)
+                    {
+                        slot.SlotRoot.SetActive(isWithinRange);
+                    }
+
+                    if (slot.FrontVisual != null)
+                    {
+                        bool isCollected = isWithinRange &&
+                            (slotStates[i] == CollectibleState.CollectedThisRun ||
+                             slotStates[i] == CollectibleState.AlreadySaved);
+                        slot.FrontVisual.SetActive(isCollected);
+                    }
+                }
+                return;
+            }
+
+            // 旧アイコン色替え方式（フォールバック）
             if (_slotIcons == null || _slotIcons.Length == 0) return;
 
-            int stateCount = slotStates != null ? slotStates.Count : 0;
             for (int i = 0; i < _slotIcons.Length; i++)
             {
                 Image icon = _slotIcons[i];
