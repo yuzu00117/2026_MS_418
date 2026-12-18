@@ -1657,6 +1657,8 @@ MonoBehaviour:
     _second: 1
   - _first: 0
     _second: 2
+  - _first: 1
+    _second: 2
 --- !u!114 &3314276819387772329
 MonoBehaviour:
   m_ObjectHideFlags: 0
