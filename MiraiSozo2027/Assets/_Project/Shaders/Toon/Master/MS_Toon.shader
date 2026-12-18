@@ -61,6 +61,7 @@ Shader "MS/Toon"
         [Toggle] _UseGlobalOutline ("Use Global Outline", Float) = 1
         _OutlineColor ("Outline Color", Color) = (0.1, 0.1, 0.1, 1)
         _OutlineWidth ("Outline Width", Range(0, 0.1)) = 0.02
+        _OutlineZOffset ("Outline Z Offset", Range(0, 0.1)) = 0.02
 
         [Header(Gradient)]
         _GradientStrength ("Gradient Strength", Range(0, 1)) = 0.3
@@ -116,6 +117,7 @@ Shader "MS/Toon"
             float  _UseGlobalOutline;
             float4 _OutlineColor;
             float  _OutlineWidth;
+            float  _OutlineZOffset;
             float  _GradientStrength;
             float  _GradientHeight;
             float  _GradientOffset;
@@ -417,7 +419,7 @@ Shader "MS/Toon"
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
 
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS, _OutlineZOffset);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -501,7 +503,7 @@ Shader "MS/Toon"
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 positionWS += directionWS * GetOutlineWidthWS(positionWS, outline.width);
 
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS, _OutlineZOffset);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }

@@ -62,4 +62,15 @@ float GetOutlineWidthWS(float3 positionWS, float widthWS)
     return max(widthWS, TOON_OUTLINE_MIN_PIXELS * pixelWS);
 }
 
+// 重なった所で輪郭線が相手の面と同じ奥行きに並び、点線にちらつく(Zファイティング)のを防ぐため、
+// 奥行きの値だけをカメラから見て offsetWS 奥へずらす。画面上の位置(x, y)と太さは変わらない。
+float4 PushOutlineDepthBack(float4 positionCS, float3 positionWS, float offsetWS)
+{
+    float zVS = TransformWorldToView(positionWS).z - offsetWS; // view 空間はカメラの前が -Z
+    float zCS = UNITY_MATRIX_P._m22 * zVS + UNITY_MATRIX_P._m23;
+    float wCS = IsPerspectiveProjection() ? -zVS : 1.0;
+    positionCS.z = zCS / wCS * positionCS.w;
+    return positionCS;
+}
+
 #endif // MS_TOON_OUTLINE_INCLUDED
