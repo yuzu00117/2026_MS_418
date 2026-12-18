@@ -18,6 +18,9 @@ namespace Aura.Cinematic
         [SerializeField] private List<CinematicShot> _shots = new List<CinematicShot>();
 
         [Header("Return to Gameplay Camera")]
+        [Tooltip("ON にすると演出終了後にプレイヤーカメラへ戻さず、最後の演出カメラ・HUD非表示・入力ロックを維持する（クリア演出＋リザルト表示用）")]
+        [SerializeField] private bool _isKeepingCameraAfterEnd = false;
+
         [Tooltip("演出終了時にプレイヤーカメラへ戻る際のブレンド方式")]
         [SerializeField] private CinemachineBlendDefinition.Styles _returnBlendStyle = CinemachineBlendDefinition.Styles.EaseInOut;
 
@@ -51,6 +54,7 @@ namespace Aura.Cinematic
         [SerializeField, FilteredEventMenu] private UnityEvent _onSequenceCompleted = new UnityEvent();
 
         public IReadOnlyList<CinematicShot> Shots => _shots;
+        public bool IsKeepingCameraAfterEnd => _isKeepingCameraAfterEnd;
         public CinemachineBlendDefinition.Styles ReturnBlendStyle => _returnBlendStyle;
         public float ReturnBlendDuration => _returnBlendDuration;
         public bool IsPlayerInputLocked => _isPlayerInputLocked;

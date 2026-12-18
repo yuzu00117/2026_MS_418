@@ -162,7 +162,7 @@ MonoBehaviour:
   _invertY: 0
   _collisionLayers:
     serializedVersion: 2
-    m_Bits: 179
+    m_Bits: 435
   _collisionRadius: 0.3
   _collisionMargin: 0.1
   _minCollisionDistance: 0.3

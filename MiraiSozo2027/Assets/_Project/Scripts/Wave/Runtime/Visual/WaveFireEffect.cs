@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Aura.Effect;
 using Aura.Inspector;
 using Aura.ObjectInfo;
 using UnityEngine;
@@ -43,6 +44,31 @@ namespace Aura.Wave
             }
         }
 
+        /// @brief 波の種類ごとの、当たり・離したときのエフェクト
+        [Serializable]
+        private sealed class KindEffects
+        {
+            [InspectorLabel("波の種類")]
+            [SerializeField] private WaveKind _kind;  ///< このエフェクトを使う波の種類
+
+            [InspectorLabel("当たったところのエフェクト")]
+            [Tooltip("ビームが何かに当たっている間、当たった位置に出し、カメラの方へ向ける。空なら出さない")]
+            [SerializeField] private ParticleSystem _hitEffect;  ///< 当たったところに出すエフェクトのプレハブ
+
+            [InspectorLabel("離したときのエフェクト")]
+            [Tooltip("ビームを出している途中で離したとき、ビームが出る位置に狙いの向きで 1 回出す。空なら出さない")]
+            [SerializeField] private ParticleSystem _endEffect;  ///< 離したときに出すエフェクトのプレハブ
+
+            /// @brief 波の種類
+            public WaveKind Kind => _kind;
+
+            /// @brief 当たったところに出すエフェクトのプレハブ。空なら出さない
+            public ParticleSystem HitEffect => _hitEffect;
+
+            /// @brief 離したときに出すエフェクトのプレハブ。空なら出さない
+            public ParticleSystem EndEffect => _endEffect;
+        }
+
         [InspectorLabel("扇のエフェクト")]
         [Tooltip("扇を撃っている間に出すエフェクト（「長押しでしぼむ」がオンなら、しぼみ始めるまでの間）")]
         [SerializeField] private StageEffects _fanEffects = new StageEffects();  ///< 扇の段階で出すエフェクト
@@ -55,9 +81,13 @@ namespace Aura.Wave
         [Tooltip("ビームを出している間に出すエフェクト（「撃ち方」がビームのときと、「しぼみきったらビームにする」でしぼみきった後）")]
         [SerializeField] private StageEffects _beamEffects = new StageEffects();  ///< ビームの段階で出すエフェクト
 
+        [InspectorLabel("波の種類ごとの当たり・離したときのエフェクト")]
+        [SerializeField] private List<KindEffects> _kindEffects = new List<KindEffects>();  ///< 波の種類ごとの、当たり・離したときのエフェクト
+
         [InspectorLabel("ビームの曲がりに沿わせる")]
         [Tooltip("オンにすると（既定）、ビームのエフェクトを、ビームの線に沿わせる。線を、向きがほとんど変わらない真っすぐな区間に分け、区間ごとにエフェクトを 1 つずつ置く\n" +
                  "その場にとどまる粒（円柱など。出る速さが 0 で、速度の機能を使っていない物）だけを、区間の長さに合わせて前後に伸び縮みさせる。飛ぶ粒は元の大きさのまま\n" +
+                 "エフェクトに EffectController があれば、伸ばすのは Switch の粒だけで、2 つ目以降の区間（跳ね返った先など）も Switch の粒だけを出す\n" +
                  "曲げていなければ 1 区間で、壁で止まったときは、止まった所までの長さになる\n" +
                  "オフなら、最初の線の向きに、エフェクトを元の長さのまま 1 つだけ置く")]
         [SerializeField] private bool _isFollowingBend = true;  ///< ビームのエフェクトを、ビームの線に沿わせるか
@@ -85,9 +115,15 @@ namespace Aura.Wave
         [SerializeField] private bool _isHidingViews = true;  ///< エフェクトを出す段階では、今の見た目の部品に描かせないか
 
         private readonly Dictionary<ParticleSystem, BeamEffectRuns> _effects = new Dictionary<ParticleSystem, BeamEffectRuns>();  ///< プレハブごとに作ったエフェクト（使い回す）
+        private readonly Dictionary<ParticleSystem, ParticleSystem> _instances = new Dictionary<ParticleSystem, ParticleSystem>();  ///< プレハブごとに作った、当たり・離したときのエフェクトのインスタンス（使い回す）
+        private readonly Dictionary<ParticleSystem, EffectController> _instanceControllers = new Dictionary<ParticleSystem, EffectController>();  ///< インスタンスごとの EffectController（毎フレーム GetComponent しないため）
         private readonly List<Vector3> _straightPoints = new List<Vector3>(2);  ///< 線に沿わせないときに渡す、真っすぐな線の 2 点
         private WaveEmitter _emitter;       ///< 波を撃つ部品
         private BeamEffectRuns _playing;    ///< 今出しているエフェクト。出していなければ null
+        private ParticleSystem _playingHit; ///< 今出している当たりのエフェクトのインスタンス。出していなければ null
+        private Camera _camera;             ///< 当たりのエフェクトを向けるカメラ
+        private WaveKind _lastKind;         ///< 前のフレームの波の種類（離したときのエフェクトに使う）
+        private bool _wasBeamFiring;        ///< 前のフレームに「IsFiring かつ stage が Beam」だったか（離したときのエフェクトに使う）
 
         /// @brief その段階と波の種類で、今の見た目の部品を隠すか（エフェクトの枠が埋まっていて、「今の見た目を隠す」がオンのとき）
         /// WaveEmitter が、見た目の部品に描かせる前に聞く
@@ -101,9 +137,16 @@ namespace Aura.Wave
             _emitter = GetComponent<WaveEmitter>();
         }
 
+        private void Start()
+        {
+            _camera = Camera.main;
+        }
+
         private void OnDisable()
         {
             StopPlaying();
+            ReleaseHit();
+            _wasBeamFiring = false;
         }
 
         private void OnDestroy()
@@ -113,6 +156,15 @@ namespace Aura.Wave
                 effect.Destroy();
             }
             _effects.Clear();
+            foreach (ParticleSystem instance in _instances.Values)
+            {
+                if (instance != null)
+                {
+                    Destroy(instance.gameObject);
+                }
+            }
+            _instances.Clear();
+            _instanceControllers.Clear();
         }
 
         private void LateUpdate()
@@ -124,16 +176,17 @@ namespace Aura.Wave
             {
                 StopPlaying();
             }
-            if (prefab == null)
+            if (prefab != null)
             {
-                return;
+                if (!_effects.TryGetValue(prefab, out _playing))
+                {
+                    _playing = new BeamEffectRuns(prefab);
+                    _effects[prefab] = _playing;
+                }
+                DrawEffect(stage);
             }
-            if (!_effects.TryGetValue(prefab, out _playing))
-            {
-                _playing = new BeamEffectRuns(prefab);
-                _effects[prefab] = _playing;
-            }
-            DrawEffect(stage);
+            UpdateHit(source, stage);
+            UpdateEnd(source, stage);
         }
 
         /// @brief 段階と波の種類に合うエフェクトのプレハブを返す。無ければ null
@@ -175,6 +228,161 @@ namespace Aura.Wave
             _straightPoints.Add(origin);
             _straightPoints.Add(origin + direction.normalized * _effectLength);
             _playing.Draw(_straightPoints, muzzle.up, _effectLength, 0.0f, 0.0f);
+        }
+
+        /// @brief ビームが何かに当たっている間、当たった位置に当たりのエフェクトを置いてカメラの方へ向ける
+        /// 条件を満たさなくなったときや、波の種類が変わってプレハブが変わったときは、出していた物を止める
+        private void UpdateHit(BeamSourceInfo source, WaveFireStage stage)
+        {
+            bool isBeamFiring = _emitter.IsFiring && source != null && stage == WaveFireStage.Beam;
+            ParticleSystem prefab = null;
+            if (isBeamFiring && _emitter.LastHits.Count > 0)
+            {
+                KindEffects effects = FindKindEffects(source.WaveKind);
+                if (effects != null)
+                {
+                    prefab = effects.HitEffect;
+                }
+            }
+            if (_playingHit != null)
+            {
+                bool isSamePrefab = prefab != null
+                    && _instances.TryGetValue(prefab, out ParticleSystem existing)
+                    && existing == _playingHit;
+                if (!isSamePrefab)
+                {
+                    ReleaseInstance(_playingHit);
+                    _playingHit = null;
+                }
+            }
+            if (prefab == null)
+            {
+                return;
+            }
+            ParticleSystem instance = GetInstance(prefab);
+            Vector3 position = _emitter.LastHits[_emitter.LastHits.Count - 1].Point;
+            Quaternion rotation = instance.transform.rotation;
+            if (_camera == null)
+            {
+                _camera = Camera.main;
+            }
+            if (_camera != null)
+            {
+                Vector3 toCamera = _camera.transform.position - position;
+                if (toCamera.sqrMagnitude > Mathf.Epsilon)
+                {
+                    rotation = Quaternion.LookRotation(toCamera);
+                }
+            }
+            instance.transform.SetPositionAndRotation(position, rotation);
+            if (_playingHit != instance)
+            {
+                _playingHit = instance;
+                PlayInstance(instance);
+            }
+        }
+
+        /// @brief 前のフレームはビームを出していて、今のフレームで離したとき、離したときのエフェクトを 1 回出す
+        private void UpdateEnd(BeamSourceInfo source, WaveFireStage stage)
+        {
+            if (_wasBeamFiring && !_emitter.IsFiring)
+            {
+                KindEffects effects = FindKindEffects(_lastKind);
+                ParticleSystem endPrefab = effects != null ? effects.EndEffect : null;
+                if (endPrefab != null)
+                {
+                    ParticleSystem instance = GetInstance(endPrefab);
+                    Transform muzzle = _emitter.Muzzle;
+                    Vector3 direction = _emitter.GetFireDirection();
+                    Quaternion rotation = direction.sqrMagnitude > Mathf.Epsilon
+                        ? Quaternion.LookRotation(direction, muzzle.up)
+                        : muzzle.rotation;
+                    instance.transform.SetPositionAndRotation(muzzle.position, rotation);
+                    // 前の End がまだ出ていると Play しても出し直されないので、一度出すのをやめてから出す
+                    ReleaseInstance(instance);
+                    PlayInstance(instance);
+                }
+            }
+            if (source != null)
+            {
+                _lastKind = source.WaveKind;
+            }
+            _wasBeamFiring = _emitter.IsFiring && stage == WaveFireStage.Beam;
+        }
+
+        /// @brief 出している当たりのエフェクトを止めて、出していない状態にする
+        private void ReleaseHit()
+        {
+            if (_playingHit == null)
+            {
+                return;
+            }
+            ReleaseInstance(_playingHit);
+            _playingHit = null;
+        }
+
+        /// @brief 波の種類に合う、当たり・離したときのエフェクトを返す。無ければ null
+        private KindEffects FindKindEffects(WaveKind kind)
+        {
+            if (_kindEffects == null)
+            {
+                return null;
+            }
+            for (int i = 0; i < _kindEffects.Count; i++)
+            {
+                KindEffects effects = _kindEffects[i];
+                if (effects != null && effects.Kind == kind)
+                {
+                    return effects;
+                }
+            }
+            return null;
+        }
+
+        /// @brief プレハブからインスタンスを作って使い回す。作った直後は止めておく
+        private ParticleSystem GetInstance(ParticleSystem prefab)
+        {
+            if (prefab == null)
+            {
+                return null;
+            }
+            if (_instances.TryGetValue(prefab, out ParticleSystem instance) && instance != null)
+            {
+                return instance;
+            }
+            // 撃ち手の大きさに引っ張られないよう、親を付けずに作り、置くときに位置と向きを合わせる
+            instance = Instantiate(prefab);
+            instance.name = prefab.name;
+            instance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            _instances[prefab] = instance;
+            _instanceControllers[instance] = instance.GetComponent<EffectController>();
+            return instance;
+        }
+
+        /// @brief インスタンスの粒を出し始める。EffectController があれば、そちらに任せる
+        private void PlayInstance(ParticleSystem instance)
+        {
+            if (_instanceControllers.TryGetValue(instance, out EffectController controller) && controller != null)
+            {
+                controller.Play();
+                return;
+            }
+            instance.Play(true);
+        }
+
+        /// @brief インスタンスの粒を止める。EffectController があれば、そちらに任せる
+        private void ReleaseInstance(ParticleSystem instance)
+        {
+            if (instance == null)
+            {
+                return;
+            }
+            if (_instanceControllers.TryGetValue(instance, out EffectController controller) && controller != null)
+            {
+                controller.Release();
+                return;
+            }
+            instance.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         /// @brief 今出しているエフェクトのエミッタを止める。出ている粒は消さずに、寿命まで残す

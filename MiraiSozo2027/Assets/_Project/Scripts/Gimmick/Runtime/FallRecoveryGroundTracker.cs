@@ -3,9 +3,11 @@ using UnityEngine;
 
 namespace Aura.Gimmick
 {
-    /// @brief 落ちた物を、落ちる少し前に立っていた場所へ戻すため、足場の上にいた位置を覚える
+    /// @brief 落ちた物を、落ちる前に立っていた足場の中央付近へ戻す
     /// FallRecoveryZone が、動く Rigidbody（プレイヤーや箱など）に自動で付ける。手で付ける必要はない
-    /// 戻す先は自分で歩いて来た場所なので、落ちることでギミックを解かずに先へ進むことはできない
+    /// 戻す先は「動かず、ゲーム開始時からある足場」だけ。透明床（エコーで現れる床）や動く床の上には戻さない
+    /// 跳んだり落ちたりして乗った小さな足場（海の岩など）も戻す先にしない。そこへ戻すと、元の場所へ帰れず詰むことがあるため
+    /// 落下判定の範囲が無い場所で落ちても、立っていた足場から大きく落ちたら戻す
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]
     public sealed class FallRecoveryGroundTracker : MonoBehaviour
@@ -16,33 +18,59 @@ namespace Aura.Gimmick
         private const float MinGroundNormalY = 0.6f;
         // 自分の当たり判定と足場の両方に当たっても足場を見つけられるよう、一度に受け取る数
         private const int MaxHits = 8;
-        // 足場の端から落ちたとき、端ぎりぎりへ戻さないよう、最後に立っていた時刻よりこの秒数だけ前の位置へ戻す
-        private const float SafeDelaySeconds = 0.3f;
-        // 覚えておく長さ（秒）。SafeDelaySeconds より長くする
-        private const float HistorySeconds = 1.0f;
+        // 跳んだり落ちたりして乗った足場でも、縦横ともにこの大きさ以上なら戻す先にする（m）。海の岩や柱の上などの小さな足場を除くため
+        private const float LargeGroundSize = 8.0f;
+        // 落下判定の範囲が無い所へ落ちたときの保険。立っていた位置からこれ以上落ちたら戻す（m）。ステージ内の正規の落差より十分大きくする
+        private const float LostFallDistance = 30.0f;
+        // 落下判定の範囲を通らずに戻すときの、戻す位置から上に出す高さ（m）
+        private const float DefaultHeightOffset = 1.0f;
+        // 戻す位置を、足場の中央から立っていた位置へ向かって何段階で試すか
+        private const int SearchSteps = 4;
+        // 足場の面を上から探すとき、足場の上端からさらにこの高さから調べる（m）
+        private const float ProbeHeight = 2.0f;
+        // 戻す位置に物があるか調べるとき、体の大きさをこの割合に縮める（足場の面や細かな飾りに触れただけで「ふさがっている」としないため）
+        private const float OverlapShrink = 0.9f;
+        // 戻す位置に物があるか調べるとき、足場の面からこれだけ浮かせる（m）
+        private const float OverlapClearance = 0.1f;
+
+        // ゲーム開始時に当たり判定が無かった物（透明床など、ギミックで現れる足場）。戻す先にしない
+        private static readonly HashSet<Collider> _hiddenColliders = new HashSet<Collider>();
 
         private readonly RaycastHit[] _hits = new RaycastHit[MaxHits];
-        // 動かない足場の上にいた位置と時刻（古い順）
-        private readonly Queue<(float Time, Vector3 Position)> _safeHistory = new Queue<(float, Vector3)>();
-        // 戻した後、まだ一度も着地しないうちにまた落ちた「戻す場所」。足場から外れていると考え、着地するまで選ばない
-        private readonly HashSet<Transform> _failedPoints = new HashSet<Transform>();
+        private readonly Collider[] _overlaps = new Collider[MaxHits];
         private Rigidbody _body;
         // 毎回探すとメモリの確保が増えるため、最初に自分の当たり判定をまとめて覚えておく
         private Collider[] _colliders;
-        private Transform _lastRecoveryPoint;
-        // 落ちる前の場所へ戻したが、まだ着地していない（そこへ戻しても落ちるなら、次は「戻す場所」を使う）
-        private bool _isReturningToSafePosition;
+        // 戻す先に使う足場と、その上に立っていた位置
+        private Collider _ground;
+        // 直前の物理演算で立っていた足場（空中なら null）。歩いて乗り移ったかを見分ける
+        private Collider _previousGround;
+        private Vector3 _groundPosition;
+        // 立っていたとき、足場の面から体の位置（Rigidbody の位置）までの高さ
+        private float _feetHeight;
+        // 直前に調べた足場と、戻す先に使えるか（同じ足場の上にいる間、毎回親をたどらないため）
+        private Collider _checkedGround;
+        private bool _isCheckedGroundUsable;
+        // 戻した後、まだ着地しないうちに続けて落ちた回数。増えるほど確実な場所へ戻す
+        private int _failedCount;
         // 戻した物理演算の時刻。同じ時刻に別の当たり判定からも落下が届いたとき、二重に戻さないようにする
         private float _recoveredAt = float.NegativeInfinity;
 
-        /// @brief 足場の上にいた位置を一度でも記録したか
-        public bool HasGroundPosition { get; private set; }
-
-        /// @brief 最後に足場の上にいたときの位置（動く足場も含む。「戻す場所」を選ぶ目安に使う）
-        public Vector3 LastGroundPosition { get; private set; }
-
         /// @brief この物理演算の時刻に、すでに戻したか
         public bool IsRecoveredThisStep => Mathf.Approximately(_recoveredAt, Time.fixedTime);
+
+        /// @brief ゲーム開始時に当たり判定が無い物を集める。透明床は自分の OnEnable で当たり判定を消すので、Start で呼ぶ
+        public static void CollectHiddenColliders()
+        {
+            _hiddenColliders.Clear();
+            foreach (Collider collider in FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!collider.enabled || !collider.gameObject.activeInHierarchy)
+                {
+                    _hiddenColliders.Add(collider);
+                }
+            }
+        }
 
         private void Awake()
         {
@@ -52,103 +80,174 @@ namespace Aura.Gimmick
 
         private void FixedUpdate()
         {
-            if (!TryGetGround(out Collider ground))
+            if (TryGetGround(out RaycastHit hit))
+            {
+                UpdateGround(hit);
+                _previousGround = hit.collider;
+                return;
+            }
+            _previousGround = null;
+            // 落下判定の範囲が無い所へ落ちても、落ち続けないようにする
+            if (_ground != null && !IsRecoveredThisStep && _body.position.y < _groundPosition.y - LostFallDistance)
+            {
+                Recover(null, DefaultHeightOffset);
+            }
+        }
+
+        private void UpdateGround(RaycastHit hit)
+        {
+            // 着地できたので、前に戻した場所は問題なかった
+            _failedCount = 0;
+            if (!IsUsableGround(hit.collider) || !CanRememberGround(hit.collider))
             {
                 return;
             }
-            HasGroundPosition = true;
-            LastGroundPosition = _body.position;
-            // 着地できたので、前に戻した場所は問題なかった
-            _isReturningToSafePosition = false;
-            _lastRecoveryPoint = null;
-            _failedPoints.Clear();
-            if (IsStaticGround(ground))
-            {
-                RecordSafePosition();
-            }
+            _ground = hit.collider;
+            _groundPosition = _body.position;
+            _feetHeight = _body.position.y - hit.point.y;
         }
 
-        /// @brief 動く足場（ギミックで動く床や、Rigidbody のある箱など）は、戻ったときにそこにあるとは限らないので記録しない
-        private static bool IsStaticGround(Collider ground)
+        /// @brief 戻す先として覚えてよいか。今の戻す先から歩いて乗り移った足場か、跳んで乗っても十分に広い足場だけ
+        /// 跳んで乗った岩などを覚えると、そこへ戻されたときに元の場所へ跳び戻れず詰むため
+        private bool CanRememberGround(Collider ground)
         {
-            return ground.attachedRigidbody == null && ground.GetComponentInParent<GimmickMotion>() == null;
-        }
-
-        private void RecordSafePosition()
-        {
-            float now = Time.fixedTime;
-            _safeHistory.Enqueue((now, _body.position));
-            while (_safeHistory.Count > 0 && _safeHistory.Peek().Time < now - HistorySeconds)
+            if (_ground == null || ground == _ground || _previousGround == _ground)
             {
-                _safeHistory.Dequeue();
+                return true;
             }
+            Vector3 size = ground.bounds.size;
+            return size.x >= LargeGroundSize && size.z >= LargeGroundSize;
         }
 
-        /// @brief 落ちる少し前に、動かない足場の上にいた位置。そこへ戻してもまた落ちたときは使わない
-        public bool TryGetSafePosition(out Vector3 position)
+        /// @brief 戻す先に使える足場か。動く足場は戻ったときにそこにあるとは限らず、透明床は見えない間は乗れないため使わない
+        private bool IsUsableGround(Collider ground)
+        {
+            if (ground != _checkedGround)
+            {
+                _checkedGround = ground;
+                _isCheckedGroundUsable = ground.attachedRigidbody == null && !_hiddenColliders.Contains(ground) &&
+                    ground.GetComponentInParent<GimmickMotion>() == null;
+            }
+            return _isCheckedGroundUsable;
+        }
+
+        /// @brief 落ちる前に立っていた足場へ戻す。足場の記録が無いときは、予備の「戻す場所」のうち近いものへ戻す
+        public void Recover(Transform[] fallbackPoints, float heightOffset)
+        {
+            if (TryFindRecoveryPosition(fallbackPoints, out Vector3 position))
+            {
+                MoveTo(position + Vector3.up * heightOffset);
+            }
+            _recoveredAt = Time.fixedTime;
+            ++_failedCount;
+        }
+
+        /// @brief 初めは足場の中央付近、そこへ戻してもまた落ちたら立っていた位置、それでも落ちたら予備の「戻す場所」を使う
+        private bool TryFindRecoveryPosition(Transform[] fallbackPoints, out Vector3 position)
+        {
+            if (_ground != null && _failedCount == 0 && TryFindOpenSpot(out position))
+            {
+                return true;
+            }
+            if (_ground != null && _failedCount <= 1)
+            {
+                position = _groundPosition;
+                return true;
+            }
+            if (TryGetNearestPoint(fallbackPoints, out position))
+            {
+                return true;
+            }
+            position = _groundPosition;
+            return _ground != null;
+        }
+
+        /// @brief 足場の中央から立っていた位置へ向かって、足場の上で物にふさがれていない所を探す
+        private bool TryFindOpenSpot(out Vector3 position)
+        {
+            Vector3 center = _ground.bounds.center;
+            for (int i = 0; i <= SearchSteps; ++i)
+            {
+                Vector3 target = Vector3.Lerp(center, _groundPosition, (float)i / SearchSteps);
+                if (TryGetGroundPoint(target, out Vector3 point) && IsOpen(point))
+                {
+                    position = point + Vector3.up * _feetHeight;
+                    return true;
+                }
+            }
+            position = Vector3.zero;
+            return false;
+        }
+
+        /// @brief 指定した横の位置で、足場の上の面を探す（足場の上に置かれた物ではなく、足場そのものだけを調べる）
+        private bool TryGetGroundPoint(Vector3 target, out Vector3 point)
+        {
+            Bounds bounds = _ground.bounds;
+            var ray = new Ray(new Vector3(target.x, bounds.max.y + ProbeHeight, target.z), Vector3.down);
+            bool isHit = _ground.Raycast(ray, out RaycastHit hit, bounds.size.y + ProbeHeight * 2.0f);
+            point = hit.point;
+            return isHit && hit.normal.y >= MinGroundNormalY;
+        }
+
+        /// @brief その位置に体が収まるか（柱や台座などにめり込む所へは戻さない）
+        private bool IsOpen(Vector3 point)
+        {
+            if (!TryGetBodyBounds(out Bounds bounds))
+            {
+                return true;
+            }
+            Vector3 center = point + Vector3.up * (bounds.extents.y + OverlapClearance);
+            int count = Physics.OverlapBoxNonAlloc(center, bounds.extents * OverlapShrink, _overlaps, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; ++i)
+            {
+                if (_overlaps[i].attachedRigidbody != _body)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// @brief 予備の「戻す場所」のうち、立っていた位置（記録が無ければ今の位置）に横の位置がいちばん近いもの
+        private bool TryGetNearestPoint(Transform[] points, out Vector3 position)
         {
             position = Vector3.zero;
-            if (_isReturningToSafePosition || _safeHistory.Count == 0)
+            if (points == null)
             {
                 return false;
             }
-            float limit = LastSafeTime() - SafeDelaySeconds;
-            bool found = false;
-            foreach ((float time, Vector3 entry) in _safeHistory)
+            Vector3 origin = _ground != null ? _groundPosition : _body.position;
+            float bestDistance = float.PositiveInfinity;
+            foreach (Transform point in points)
             {
-                // 古い順に並んでいるので、条件を満たす最後のものが「少し前」の位置になる
-                if (!found || time <= limit)
+                if (point == null)
                 {
-                    position = entry;
-                    found = true;
+                    continue;
+                }
+                Vector3 offset = point.position - origin;
+                offset.y = 0.0f;
+                if (offset.sqrMagnitude < bestDistance)
+                {
+                    bestDistance = offset.sqrMagnitude;
+                    position = point.position;
                 }
             }
-            return found;
+            return !float.IsPositiveInfinity(bestDistance);
         }
 
-        private float LastSafeTime()
+        /// @brief 指定した位置へ移し、落ちる勢いを消す
+        private void MoveTo(Vector3 position)
         {
-            float last = float.NegativeInfinity;
-            foreach ((float time, Vector3 _) in _safeHistory)
-            {
-                last = time;
-            }
-            return last;
+            _body.linearVelocity = Vector3.zero;
+            _body.angularVelocity = Vector3.zero;
+            _body.position = position;
+            _body.transform.position = position;
         }
 
-        /// @brief 落ちる前の場所へ戻した直後に呼ぶ
-        public void NotifyReturnedToSafePosition()
+        /// @brief 体の中心から真下へ調べ、自分以外の足場が足元のすぐ下にあるか
+        private bool TryGetGround(out RaycastHit ground)
         {
-            _isReturningToSafePosition = true;
-            _recoveredAt = Time.fixedTime;
-            // 戻した後の位置から記録し直す（すぐにまた落ちても、さっきの古い位置へは戻さない）
-            _safeHistory.Clear();
-        }
-
-        /// @brief 「戻す場所」へ戻す直前に呼ぶ。前に戻してから一度も着地していなければ、その場所を「使えない」とする
-        public void BeginRecovery()
-        {
-            if (_lastRecoveryPoint != null)
-            {
-                _failedPoints.Add(_lastRecoveryPoint);
-            }
-        }
-
-        /// @brief 着地しないうちにまた落ちた場所か（選ばないようにする）
-        public bool IsFailedPoint(Transform point) => _failedPoints.Contains(point);
-
-        /// @brief 「戻す場所」へ戻した場所を覚える。着地しないうちにまた落ちたら、次は別の場所を選ぶ
-        public void EndRecovery(Transform point)
-        {
-            _lastRecoveryPoint = point;
-            _recoveredAt = Time.fixedTime;
-            _safeHistory.Clear();
-        }
-
-        /// @brief 体の中心から真下へ調べ、自分以外の足場が足元のすぐ下にあれば返す
-        private bool TryGetGround(out Collider ground)
-        {
-            ground = null;
+            ground = default;
             if (!TryGetBodyBounds(out Bounds bounds))
             {
                 return false;
@@ -160,7 +259,7 @@ namespace Aura.Gimmick
                 RaycastHit hit = _hits[i];
                 if (hit.collider.attachedRigidbody != _body && hit.normal.y >= MinGroundNormalY)
                 {
-                    ground = hit.collider;
+                    ground = hit;
                     return true;
                 }
             }

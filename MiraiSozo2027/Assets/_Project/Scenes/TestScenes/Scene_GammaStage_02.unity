@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 54a0636a2a0229143a041b5f603e4c73, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 526355d0b849fa84686511cf453f8c31, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -3479,6 +3479,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -12141,6 +12142,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -19656,6 +19658,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -22694,6 +22697,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -25168,6 +25172,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -28033,6 +28038,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -28701,6 +28707,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -31382,6 +31389,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8206205288358036571, guid: b12d2d40e1b7d4e4facd1356c4b134eb, type: 3}
   m_PrefabInstance: {fileID: 1470091464}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1475859731
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6734519068140935569, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_Name
+      value: PF_BGM
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
 --- !u!1 &1478910082
 GameObject:
   m_ObjectHideFlags: 0
@@ -35422,6 +35486,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 0
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -40673,6 +40738,7 @@ MonoBehaviour:
       _onShotArrived:
         m_PersistentCalls:
           m_Calls: []
+    _isKeepingCameraAfterEnd: 1
     _returnBlendStyle: 1
     _returnBlendDuration: 0.4
     _isPlayerInputLocked: 1
@@ -46458,3 +46524,4 @@ SceneRoots:
   - {fileID: 389186713}
   - {fileID: 342054434}
   - {fileID: 7259670}
+  - {fileID: 1475859731}

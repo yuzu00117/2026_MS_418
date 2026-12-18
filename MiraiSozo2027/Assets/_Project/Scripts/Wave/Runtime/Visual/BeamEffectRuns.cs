@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Aura.Effect;
 using UnityEngine;
 
 namespace Aura.Wave
@@ -6,8 +7,11 @@ namespace Aura.Wave
     /// @brief ビームの線（点の列）を、向きがほとんど変わらない「真っすぐな区間」に分け、区間ごとに 1 つずつエフェクトを置く
     /// WaveFireEffect が、ビームのエフェクトを曲がりに沿わせるのに使う
     /// ・曲げていないビームは 1 区間。曲げた所だけが細かい区間に分かれる
-    /// ・区間ごとのエフェクトは、区間の始まりに置いて区間の向きへ向け、その場にとどまる粒（円柱など）だけを、前後（Z）に区間の長さまで伸び縮みさせる。
+    /// ・区間ごとのエフェクトは、区間の始まりに置いて区間の向きへ向け、ビームの本体の粒（円柱など）だけを、前後（Z）に区間の長さまで伸び縮みさせる。
+    ///   本体の粒は、EffectController があれば Switch の粒のうちその場にとどまる物、無ければその場にとどまる粒すべて
     ///   飛ぶ粒（速さや速度のある物）は伸び縮みさせない（短い区間でも、飛ぶ距離が縮まないように）
+    /// ・EffectController があれば、2 つ目以降の区間（跳ね返った先や曲がった先）では本体の粒だけを出す
+    /// ・前へ真っすぐ飛ぶ粒（形の機能を使わず、速さと寿命が一定の物）は、区間の終わりで消えるよう寿命を縮める。設定がこれに当てはまらない粒は縮めない
     /// ・区間が減ったら、余ったエフェクトのエミッタを止める（出ている粒は寿命まで残す）。作った物は消さずに使い回す
     /// ・粒は区間についていくように、作った物だけを実行時にローカル空間に切り替える（プレハブそのものは変えない）
     public sealed class BeamEffectRuns
@@ -19,9 +23,20 @@ namespace Aura.Wave
         private sealed class RunEffect
         {
             public ParticleSystem Root;                                    ///< エフェクトの一番上
+            public EffectController Controller;                            ///< 親に付いた EffectController。無ければ null
             public readonly List<Transform> Stretched = new List<Transform>();  ///< 区間の長さに合わせて伸び縮みさせる粒の Transform
             public readonly List<Vector3> BaseScales = new List<Vector3>();     ///< 伸び縮みさせる粒の、元の大きさ
+            public readonly List<ForwardParticle> Forward = new List<ForwardParticle>();  ///< 前へ飛ぶ粒（区間の終わりで消すため寿命を縮める）
             public bool IsPlaying;                                         ///< エミッタを出しているか
+        }
+
+        /// @brief 前へ飛ぶ粒 1 つ分。区間の終わりを越えないよう、寿命を「残りの長さ ÷ 速さ」までに縮める
+        private struct ForwardParticle
+        {
+            public ParticleSystem System;  ///< 粒
+            public float BaseLifetime;     ///< 元の寿命（秒）
+            public float Speed;            ///< 出る速さ（m/秒）
+            public float Offset;           ///< エフェクトの一番上から見た、前後（Z）の位置（m）
         }
 
         /// @brief 点の列から作った、真っすぐな区間 1 つ
@@ -65,6 +80,13 @@ namespace Aura.Wave
                 {
                     Vector3 baseScale = effect.BaseScales[j];
                     effect.Stretched[j].localScale = new Vector3(baseScale.x, baseScale.y, baseScale.z * scale);
+                }
+                // 物に当たって止まった所より先へ、波紋などが抜けて見えないようにする
+                // shortcut: 寿命は粒が出た瞬間に決まるので、飛んでいる途中で手前に物が来ると少しはみ出す。気になったら粒を毎フレーム消す方式にする
+                foreach (ForwardParticle forward in effect.Forward)
+                {
+                    ParticleSystem.MainModule main = forward.System.main;
+                    main.startLifetime = Mathf.Clamp((run.Length - forward.Offset) / forward.Speed, 0.0f, forward.BaseLifetime);
                 }
                 if (!effect.IsPlaying)
                 {
@@ -139,35 +161,53 @@ namespace Aura.Wave
         {
             while (_effects.Count <= index)
             {
-                _effects.Add(CreateEffect());
+                _effects.Add(CreateEffect(_effects.Count));
             }
             RunEffect effect = _effects[index];
             if (effect.Root == null)
             {
-                effect = CreateEffect();
+                effect = CreateEffect(index);
                 _effects[index] = effect;
             }
             return effect;
         }
 
         /// @brief プレハブからエフェクトを 1 つ作る。粒をローカル空間にし、伸び縮みさせる粒を集める
-        private RunEffect CreateEffect()
+        /// EffectController があれば、伸ばすのは Switch の粒だけにし、2 つ目以降の区間（跳ね返った先や曲がった先）は Switch の粒だけを出す
+        /// @param index 区間の番号（0 が撃った所から始まる区間）
+        private RunEffect CreateEffect(int index)
         {
             // 撃ち手の大きさに引っ張られないよう、親を付けずに作り、毎フレーム位置と向きを合わせる
             ParticleSystem root = Object.Instantiate(_prefab);
             root.name = _prefab.name;
             // 作った瞬間に自動で出始めないよう止めておき、置いてから出す
             root.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var effect = new RunEffect { Root = root };
+            var effect = new RunEffect { Root = root, Controller = root.GetComponent<EffectController>() };
             foreach (ParticleSystem system in root.GetComponentsInChildren<ParticleSystem>(true))
             {
                 ParticleSystem.MainModule main = system.main;
                 main.simulationSpace = ParticleSystemSimulationSpace.Local;
                 main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-                if (system != root && IsStaying(system))
+                if (system == root)
+                {
+                    continue;
+                }
+                // ビームの本体の粒か。EffectController が無ければ、その場にとどまる粒を本体とみなす
+                bool isBeamBody = effect.Controller != null ? effect.Controller.IsSwitch(system) : IsStaying(system);
+                if (index > 0 && effect.Controller != null && !isBeamBody)
+                {
+                    // 銃口のリングや煙、波紋の輪などは、撃った所の区間だけで出す（跳ね返った所や曲がった所から、銃口のように出さない）
+                    ParticleSystem.EmissionModule emission = system.emission;
+                    emission.enabled = false;
+                }
+                else if (isBeamBody && IsStaying(system))
                 {
                     effect.Stretched.Add(system.transform);
                     effect.BaseScales.Add(system.transform.localScale);
+                }
+                else if (TryGetForward(root, system, out ForwardParticle forward))
+                {
+                    effect.Forward.Add(forward);
                 }
             }
             return effect;
@@ -187,6 +227,27 @@ namespace Aura.Wave
             return !hasSpeed && !system.velocityOverLifetime.enabled;
         }
 
+        /// @brief 前へ真っすぐ飛ぶ粒か（形の機能を使わず前へ出る、寿命と速さが一定の粒）。そうなら、寿命を縮めるための値を返す
+        private static bool TryGetForward(ParticleSystem root, ParticleSystem system, out ForwardParticle forward)
+        {
+            forward = default;
+            ParticleSystem.MainModule main = system.main;
+            if (system.shape.enabled || system.velocityOverLifetime.enabled
+                || main.startSpeed.mode != ParticleSystemCurveMode.Constant || main.startLifetime.mode != ParticleSystemCurveMode.Constant
+                || main.startSpeed.constant <= 0.0f)
+            {
+                return false;
+            }
+            forward = new ForwardParticle
+            {
+                System = system,
+                BaseLifetime = main.startLifetime.constant,
+                Speed = main.startSpeed.constant,
+                Offset = root.transform.InverseTransformPoint(system.transform.position).z,
+            };
+            return true;
+        }
+
         /// @brief 番号 index 以降の区間のエミッタを止める
         private void StopFrom(int index)
         {
@@ -195,7 +256,14 @@ namespace Aura.Wave
                 RunEffect effect = _effects[i];
                 if (effect.IsPlaying && effect.Root != null)
                 {
-                    effect.Root.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                    if (effect.Controller != null)
+                    {
+                        effect.Controller.Release();
+                    }
+                    else
+                    {
+                        effect.Root.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                    }
                 }
                 effect.IsPlaying = false;
             }

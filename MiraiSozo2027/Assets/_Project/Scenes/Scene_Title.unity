@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 54a0636a2a0229143a041b5f603e4c73, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 526355d0b849fa84686511cf453f8c31, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -150500,6 +150500,75 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -1501624878150026706, guid: 6d53248779da0764ea83c2c1943a2cc6, type: 3}
+--- !u!1001 &1830491062
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 649705365371448785, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1489573092232752064, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: spreadCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6734519068140935569, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: m_Name
+      value: PF_BGM
+      objectReference: {fileID: 0}
+    - target: {fileID: 7304378699813353402, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: _clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 59316891dac96b0408bf09d0cda223fe, type: 3}
+    - target: {fileID: 7304378699813353402, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
+      propertyPath: _volume
+      value: 0.18
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 384e79bcd51ea6f42af0cf5e3b0a44af, type: 3}
 --- !u!1001 &1832234041
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -172151,3 +172220,4 @@ SceneRoots:
   - {fileID: 707682854}
   - {fileID: 748060399}
   - {fileID: 1133602660}
+  - {fileID: 1830491062}
