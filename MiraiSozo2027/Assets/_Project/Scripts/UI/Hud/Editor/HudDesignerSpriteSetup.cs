@@ -27,6 +27,8 @@ namespace Aura.UI.Hud.Editor
                 ApplyAbilities(prefabRoot.transform, log);
                 ApplyBeamKinds(prefabRoot.transform, log);
                 ApplyBeamLook(prefabRoot.transform, log);
+                ApplyKinesisReticle(prefabRoot.transform, log);
+                ApplyResultHider(prefabRoot.transform, log);
                 PrefabUtility.SaveAsPrefabAsset(prefabRoot, UICanvasPrefabPath);
                 Debug.Log("[HudDesignerSpriteSetup] PF_UICanvas に画像を入れました\n" + string.Join("\n", log));
             }
@@ -396,6 +398,136 @@ namespace Aura.UI.Hud.Editor
             else
             {
                 log.Add("× BeamKinds（BeamKindSelectorUI）が見つかりません");
+            }
+        }
+
+        //============================================================
+        // 中央: 念力用カーソル
+        // ビームのカーソルと同じドーナツ形の画像・大きさで、紫にする
+        //============================================================
+
+        /// <summary>念力のカーソルの色（紫）</summary>
+        public static readonly Color KinesisColor = new Color(0.7f, 0.4f, 1f, 1f);
+
+        private const string KinesisReticleName = "KinesisReticle";
+        private static readonly Vector2 DefaultReticleSize = new Vector2(40f, 40f);
+
+        [MenuItem("Tools/Aura/HUD に念力のカーソルを入れる")]
+        public static void ApplyKinesisReticleOnly()
+        {
+            GameObject prefabRoot = PrefabUtility.LoadPrefabContents(UICanvasPrefabPath);
+            try
+            {
+                var log = new List<string>();
+                ApplyKinesisReticle(prefabRoot.transform, log);
+                PrefabUtility.SaveAsPrefabAsset(prefabRoot, UICanvasPrefabPath);
+                Debug.Log("[HudDesignerSpriteSetup] PF_UICanvas に念力のカーソルを入れました\n" + string.Join("\n", log));
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
+        private static void ApplyKinesisReticle(Transform root, List<string> log)
+        {
+            Transform beamReticle = FindDeep(root, "BeamReticle");
+            Transform hud = beamReticle != null ? beamReticle.parent : FindDeep(root, "HUD");
+            if (hud == null)
+            {
+                log.Add("× HUD が見つからないので、念力のカーソルを作れません");
+                return;
+            }
+
+            Transform existing = FindDeep(root, KinesisReticleName);
+            Image image = existing != null ? existing.GetComponent<Image>() : null;
+            bool isNew = image == null;
+            if (isNew)
+            {
+                image = CreateImage(KinesisReticleName, hud);
+                // ビームのカーソルのすぐ後ろ（同じ重なり順のあたり）に置く
+                if (beamReticle != null)
+                {
+                    image.transform.SetSiblingIndex(beamReticle.GetSiblingIndex() + 1);
+                }
+            }
+
+            // 位置・大きさはビームのカーソルにそろえる（無ければ画面の中央に決まった大きさで）
+            RectTransform rect = image.rectTransform;
+            var beamRect = beamReticle as RectTransform;
+            rect.anchorMin = beamRect != null ? beamRect.anchorMin : new Vector2(0.5f, 0.5f);
+            rect.anchorMax = beamRect != null ? beamRect.anchorMax : new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = beamRect != null ? beamRect.sizeDelta : DefaultReticleSize;
+
+            Sprite ring = LoadSprite("T_UI_BeamReticleRing");
+            if (ring != null)
+            {
+                image.sprite = ring;
+            }
+            image.preserveAspect = true;
+            image.color = KinesisColor;
+
+            if (image.GetComponent<CanvasGroup>() == null)
+            {
+                image.gameObject.AddComponent<CanvasGroup>();
+            }
+            KinesisReticleUI reticleUI = image.GetComponent<KinesisReticleUI>();
+            if (reticleUI == null)
+            {
+                reticleUI = image.gameObject.AddComponent<KinesisReticleUI>();
+            }
+            var so = new SerializedObject(reticleUI);
+            so.FindProperty("_image").objectReferenceValue = image;
+            so.FindProperty("_searchingColor").colorValue = KinesisColor;
+            so.FindProperty("_targetingColor").colorValue = KinesisColor;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            log.Add(isNew ? "○ 念力のカーソル: 作りました（紫のドーナツ形）" : "○ 念力のカーソル: 画像と色を入れ直しました");
+        }
+
+        //============================================================
+        // リザルトが出たら HUD を消す
+        //============================================================
+
+        [MenuItem("Tools/Aura/HUD をリザルトで消えるようにする")]
+        public static void ApplyResultHiderOnly()
+        {
+            GameObject prefabRoot = PrefabUtility.LoadPrefabContents(UICanvasPrefabPath);
+            try
+            {
+                var log = new List<string>();
+                ApplyResultHider(prefabRoot.transform, log);
+                PrefabUtility.SaveAsPrefabAsset(prefabRoot, UICanvasPrefabPath);
+                Debug.Log("[HudDesignerSpriteSetup] PF_UICanvas の HUD をリザルトで消えるようにしました\n" + string.Join("\n", log));
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
+        private static void ApplyResultHider(Transform root, List<string> log)
+        {
+            Transform hud = FindDeep(root, "HUD");
+            if (hud == null)
+            {
+                log.Add("× HUD が見つからないので、リザルトで消す設定を入れられません");
+                return;
+            }
+            if (hud.GetComponent<CanvasGroup>() == null)
+            {
+                hud.gameObject.AddComponent<CanvasGroup>();
+            }
+            if (hud.GetComponent<HudResultHider>() == null)
+            {
+                hud.gameObject.AddComponent<HudResultHider>();
+                log.Add("○ HUD: リザルトが出たら消えるようにしました");
+            }
+            else
+            {
+                log.Add("○ HUD: リザルトで消す設定はもう入っています");
             }
         }
 

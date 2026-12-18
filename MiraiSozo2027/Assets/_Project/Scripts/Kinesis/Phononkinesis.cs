@@ -166,6 +166,13 @@ namespace Aura.Kinesis
         public bool HasTarget => _hasTarget;
         /// <summary>探索中にビームが当たっていて、今掴める対象（無ければ null）。</summary>
         public PhononkinesisTarget CurrentTarget => _hasTarget ? _currentTarget : null;
+        /// <summary>
+        /// 狙っている位置（HUD のカーソル用）。探している間はレイの当たった所（何にも当たらなければ射程の端）、
+        /// 掴んでいる間は掴んでいる物の位置
+        /// </summary>
+        public Vector3 AimPoint => _currentState == State.Holding && _heldTarget != null && _heldTarget.Rb != null
+            ? _heldTarget.Rb.position
+            : _currentAimEndPoint;
 
         private void Awake()
         {

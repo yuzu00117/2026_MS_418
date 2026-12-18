@@ -430,30 +430,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.AbilityHudUI
   _abilities:
-  - Ability: 2
-    Icon: {fileID: 4059335741167057052}
-    ExpandedObject: {fileID: 6705803940013860562}
-    CollapsedObject: {fileID: 0}
-    UnavailableMark: {fileID: 2374073153613174462}
-    DimTargets: []
-    MainImage: {fileID: 0}
-    UnavailableSprite: {fileID: 0}
-  - Ability: 1
-    Icon: {fileID: 561103553649323165}
-    ExpandedObject: {fileID: 0}
-    CollapsedObject: {fileID: 0}
-    UnavailableMark: {fileID: 8504248485998473800}
-    DimTargets: []
-    MainImage: {fileID: 0}
-    UnavailableSprite: {fileID: 21300000, guid: 28d0d2f1f8de79d409126b409c7140dc, type: 3}
-  - Ability: 0
-    Icon: {fileID: 8662054860624608138}
-    ExpandedObject: {fileID: 0}
-    CollapsedObject: {fileID: 0}
-    UnavailableMark: {fileID: 2349047688090101333}
-    DimTargets: []
-    MainImage: {fileID: 0}
-    UnavailableSprite: {fileID: 21300000, guid: 44bc16d8e99d2fe42b050fc976ebed03, type: 3}
+  - _ability: 2
+    _icon: {fileID: 4059335741167057052}
+    _expandedObject: {fileID: 6705803940013860562}
+    _collapsedObject: {fileID: 0}
+    _unavailableMark: {fileID: 2374073153613174462}
+    _dimTargets: []
+    _mainImage: {fileID: 0}
+    _unavailableSprite: {fileID: 0}
+  - _ability: 1
+    _icon: {fileID: 561103553649323165}
+    _expandedObject: {fileID: 0}
+    _collapsedObject: {fileID: 0}
+    _unavailableMark: {fileID: 8504248485998473800}
+    _dimTargets: []
+    _mainImage: {fileID: 0}
+    _unavailableSprite: {fileID: 21300000, guid: 28d0d2f1f8de79d409126b409c7140dc, type: 3}
+  - _ability: 0
+    _icon: {fileID: 8662054860624608138}
+    _expandedObject: {fileID: 0}
+    _collapsedObject: {fileID: 0}
+    _unavailableMark: {fileID: 2349047688090101333}
+    _dimTargets: []
+    _mainImage: {fileID: 0}
+    _unavailableSprite: {fileID: 21300000, guid: 44bc16d8e99d2fe42b050fc976ebed03, type: 3}
   _layoutMode: 2
   _pinnedAbility: 2
   _activeSlot: {fileID: 8891511196015735542}
@@ -473,13 +473,13 @@ MonoBehaviour:
   _clusterRightSlots:
   - {fileID: 3311697749503063928}
   - {fileID: 4526591386571768876}
-  _clusterFitToActiveWidth: 1
+  _isClusterFitToActiveWidth: 1
   _clusterGap: 12
   _clusterSideSpacing: 9
   _unavailableStyle: -1
   _unavailableTint: {r: 0.35, g: 0.35, b: 0.35, a: 0.8}
-  _moveSharpness: 14
-  _returnDelay: 0.4
+  _moveSharpness: 30
+  _returnDelay: 0
 --- !u!1 &1454193219105807828
 GameObject:
   m_ObjectHideFlags: 0
@@ -633,7 +633,7 @@ MonoBehaviour:
   _collectedThisRunColor: {r: 1, g: 1, b: 1, a: 1}
   _alreadySavedColor: {r: 1, g: 1, b: 1, a: 1}
   _displayMode: 0
-  _showOnStageStart: 0
+  _isShownOnStageStart: 0
   _visibleDuration: 3
   _fadeDuration: 0.25
   _transitionStyle: 0
@@ -1546,10 +1546,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.PlayerLifeLiquidUI
   _image: {fileID: 3276382202761151883}
   _liquidMaterial: {fileID: 2100000, guid: b4b28ae09a9b951468f6e6c70ea6e6b5, type: 2}
-  _overrideFillRange: 1
+  _isFillRangeOverridden: 1
   _fillBottom: 0.1984536
   _fillTop: 0.83528584
-  _useHpFillCurve: 1
+  _isUsingHpFillCurve: 1
   _fillByHp:
     serializedVersion: 2
     m_Curve:
@@ -1586,7 +1586,7 @@ MonoBehaviour:
   _fillSharpness: 4
   _sloshOnChange: 0.05
   _sloshDecay: 2.5
-  _useHpWaveHeight: 1
+  _isUsingHpWaveHeight: 1
   _waveHeightByHp:
     serializedVersion: 2
     m_Curve:
@@ -1620,7 +1620,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  _useHpWaveSpeed: 1
+  _isUsingHpWaveSpeed: 1
   _waveSpeedByHp:
     serializedVersion: 2
     m_Curve:
@@ -1654,7 +1654,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  _useHpColor: 1
+  _isUsingHpColor: 1
   _hpColor:
     serializedVersion: 2
     key0: {r: 1, g: 0, b: 0, a: 1}
@@ -1716,7 +1716,7 @@ MonoBehaviour:
     m_ColorSpace: 0
     m_NumColorKeys: 2
     m_NumAlphaKeys: 3
-  _useTestFill: 0
+  _isUsingTestFill: 0
   _testFill: 1
 --- !u!1 &4067740467957768138
 GameObject:
@@ -2799,6 +2799,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 352372821931296235}
+  - component: {fileID: 3393614036588768675}
+  - component: {fileID: 7925259454234724966}
   m_Layer: 5
   m_Name: HUD
   m_TagString: Untagged
@@ -2821,6 +2823,7 @@ RectTransform:
   - {fileID: 4933743306198330711}
   - {fileID: 3077189629314961188}
   - {fileID: 6975548635010080768}
+  - {fileID: 2164892190206067512}
   - {fileID: 3777349411593942200}
   m_Father: {fileID: 8066423974243122747}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -2829,6 +2832,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &3393614036588768675
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6656732562013931832}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &7925259454234724966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6656732562013931832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6253aae097795644a8d3ff71887bc72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.HudResultHider
+  _stageManager: {fileID: 0}
+  _fadeSharpness: 12
 --- !u!1 &6705803940013860562
 GameObject:
   m_ObjectHideFlags: 0
@@ -2880,14 +2909,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.BeamKindSelectorUI
   _slots:
-  - Kind: 1
-    Icon: {fileID: 6957934218277941041}
-    Sprite: {fileID: 21300000, guid: e9c6a5e42f63c134b9075165cb373c7e, type: 3}
-    SelectedMark: {fileID: 2136961428945969331}
-  - Kind: 0
-    Icon: {fileID: 7783248904329173443}
-    Sprite: {fileID: 21300000, guid: e9c6a5e42f63c134b9075165cb373c7e, type: 3}
-    SelectedMark: {fileID: 9058693134906950815}
+  - _kind: 1
+    _icon: {fileID: 6957934218277941041}
+    _sprite: {fileID: 21300000, guid: e9c6a5e42f63c134b9075165cb373c7e, type: 3}
+    _selectedMark: {fileID: 2136961428945969331}
+  - _kind: 0
+    _icon: {fileID: 7783248904329173443}
+    _sprite: {fileID: 21300000, guid: e9c6a5e42f63c134b9075165cb373c7e, type: 3}
+    _selectedMark: {fileID: 9058693134906950815}
   _selectedScale: 1.15
   _unselectedScale: 1
   _unselectedTint: {r: 1, g: 1, b: 1, a: 0.75}
@@ -2995,13 +3024,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.BeamReticleUI
   _image: {fileID: 0}
   _kindLooks:
-  - Kind: 0
-    Sprite: {fileID: 0}
-    Color: {r: 1, g: 0.85, b: 0.2, a: 1}
-  - Kind: 1
-    Sprite: {fileID: 0}
-    Color: {r: 0.35, g: 0.95, b: 0.5, a: 1}
-  _useWaveTypeColor: 0
+  - _kind: 0
+    _sprite: {fileID: 0}
+    _color: {r: 1, g: 0.85, b: 0.2, a: 1}
+  - _kind: 1
+    _sprite: {fileID: 0}
+    _color: {r: 0.35, g: 0.95, b: 0.5, a: 1}
+  _isUsingWaveTypeColor: 0
   _positionMode: 1
   _followSharpness: 25
   _sizeMode: 0
@@ -3009,7 +3038,7 @@ MonoBehaviour:
   _circleFillRatio: 1
   _sizeLimits: {x: 16, y: 400}
   _visibilityMode: 1
-  _fadeWhenNoHit: 1
+  _isFadingWhenNoHit: 1
   _noHitAlpha: 0.4
   _fadeSharpness: 18
   _camera: {fileID: 0}
@@ -3411,6 +3440,116 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 45}
   m_SizeDelta: {x: 80, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &8950393859276474836
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2164892190206067512}
+  - component: {fileID: 6576731328948392281}
+  - component: {fileID: 3604523380046977617}
+  - component: {fileID: 6237388497462757467}
+  - component: {fileID: 670524642059904305}
+  m_Layer: 5
+  m_Name: KinesisReticle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2164892190206067512
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8950393859276474836}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 352372821931296235}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 40, y: 40}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &6576731328948392281
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8950393859276474836}
+  m_CullTransparentMesh: 1
+--- !u!114 &3604523380046977617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8950393859276474836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.7, g: 0.4, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 4acf3c0e6839ddc41bd89ad984c375ef, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!225 &6237388497462757467
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8950393859276474836}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &670524642059904305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8950393859276474836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4409d7440354683419314b3e43361367, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.UI.Hud.KinesisReticleUI
+  _image: {fileID: 3604523380046977617}
+  _searchingColor: {r: 0.7, g: 0.4, b: 1, a: 1}
+  _targetingColor: {r: 0.7, g: 0.4, b: 1, a: 1}
+  _positionMode: 1
+  _followSharpness: 25
+  _isFadingWhenNoTarget: 1
+  _noTargetAlpha: 0.4
+  _fadeSharpness: 18
+  _camera: {fileID: 0}
 --- !u!1 &9058693134906950815
 GameObject:
   m_ObjectHideFlags: 0
