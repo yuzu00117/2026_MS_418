@@ -32,6 +32,10 @@ namespace Aura.Wave.Echo
         [Tooltip("オンにすると、実体化するまでビームの点を念力で掴めない（BeamSourceInfo の「念力で曲げられる」がオンでも）")]
         [SerializeField] private bool _isBendBlockedUntilMaterialized = true;  ///< 実体化するまで念力で掴めなくするか
 
+        [InspectorLabel("実体化するまで隠す物")]
+        [Tooltip("実体化するまで非表示にする物（発射口のエフェクトなど）。実体化したら表示し、透明に戻ったらまた隠す")]
+        [SerializeField] private GameObject[] _hiddenObjects;  ///< 実体化するまで非表示にする物
+
         private readonly List<WaveEmitter> _appliedEmitters = new List<WaveEmitter>();  ///< 隠す・掴めなくするを切り替えているビーム
 
         /// @brief 実体化したかを読む EchoTarget
@@ -112,6 +116,17 @@ namespace Aura.Wave.Echo
                 }
                 emitter.IsBeamViewHidden = isTransparent && _isHiddenUntilMaterialized;
                 emitter.IsBendBlocked = isTransparent && _isBendBlockedUntilMaterialized;
+            }
+            if (_hiddenObjects == null)
+            {
+                return;
+            }
+            foreach (GameObject hiddenObject in _hiddenObjects)
+            {
+                if (hiddenObject != null && hiddenObject.activeSelf == isTransparent)
+                {
+                    hiddenObject.SetActive(!isTransparent);
+                }
             }
         }
     }
