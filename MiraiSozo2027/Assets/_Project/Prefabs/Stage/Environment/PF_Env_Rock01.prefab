@@ -48,18 +48,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8c091683f86c5254e8ff52b60a58bda0, type: 2}
+    - target: {fileID: -7511558181221131132, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 97a77e1bdbf94af2810e9990e8a443b3, type: 2}
     - target: {fileID: 919132149155446097, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
       propertyPath: m_Name
       value: PF_Env_Rock01
       objectReference: {fileID: 0}
-    - target: {fileID: -7511558181221131132, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
-      propertyPath: m_Materials.Array.data[1]
-      value:
-      objectReference: {fileID: 2100000, guid: 8c091683f86c5254e8ff52b60a58bda0, type: 2}
-    - target: {fileID: -7511558181221131132, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
-      propertyPath: m_Materials.Array.data[2]
-      value:
-      objectReference: {fileID: 2100000, guid: 97a77e1bdbf94af2810e9990e8a443b3, type: 2}
     - target: {fileID: 919132149155446097, guid: 3fe9914ba8934e09bb4c828d11337cbb, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -97,7 +97,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
