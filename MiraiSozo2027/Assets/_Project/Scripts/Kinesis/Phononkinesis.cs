@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Aura.Core;
+using Aura.Effect;
 using Aura.Gimmick;
 using Aura.Wave;
 
@@ -131,6 +132,13 @@ namespace Aura.Kinesis
         [SerializeField] private Transform _playerCenter;
         [SerializeField] private Transform _playerFeet;
 
+        [Header("Effects")]
+        [Tooltip("探索中（G を押して選んでいる間）に出すエフェクト")]
+        [SerializeField] private EffectController _searchingEffect;
+        [Tooltip("掴んでいる間に出すエフェクト")]
+        [SerializeField] private EffectController _holdingEffect;
+        private State _effectState;
+
         // 内部変数
         private InputSystem_Actions _actions => GameManager.Actions;
         private PhononkinesisTarget _heldTarget;
@@ -189,6 +197,12 @@ namespace Aura.Kinesis
 
         private void Start()
         {
+            // 素材が Play On Awake のままでも、能力 OFF のときに出ないよう一度止めて状態に合わせる
+            if (_searchingEffect != null) _searchingEffect.Release();
+            if (_holdingEffect != null) _holdingEffect.Release();
+            _effectState = State.Inactive;
+            UpdateEffects();
+
             if (_cameraTransform == null && Camera.main != null)
             {
                 _cameraTransform = Camera.main.transform;
@@ -197,6 +211,9 @@ namespace Aura.Kinesis
 
         private void Update()
         {
+            // 状態の切り替えは多くの場所で起きるので、ここでまとめて検知する
+            UpdateEffects();
+
             if (_currentState == State.Inactive)
             {
                 if(_lineRenderer != null)
@@ -232,6 +249,28 @@ namespace Aura.Kinesis
                     ApplyPhysicsFollow();
                 }
             }
+        }
+
+        /// <summary>状態が変わったときだけ、今の状態のエフェクトを出し、前の状態のエフェクトを止める。</summary>
+        private void UpdateEffects()
+        {
+            if (_currentState == _effectState) return;
+
+            GetEffect(_effectState)?.Release();
+            GetEffect(_currentState)?.Play();
+            _effectState = _currentState;
+        }
+
+        private EffectController GetEffect(State state)
+        {
+            EffectController effect = state switch
+            {
+                State.Searching => _searchingEffect,
+                State.Holding => _holdingEffect,
+                _ => null
+            };
+            // Unity の null 判定を通すため（?. は破棄済みの物を null と見なさない）
+            return effect != null ? effect : null;
         }
 
         public void TogglePhononkinesis()
