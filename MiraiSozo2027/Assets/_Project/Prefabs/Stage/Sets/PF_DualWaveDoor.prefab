@@ -216,26 +216,26 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
       propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 792457818077132871}
     - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: Add
       objectReference: {fileID: 0}
     - target: {fileID: 9133117635966344985, guid: 6a7ab1e61b75c8042b2541701266209b, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: Aura.Gimmick.ActivationCounter, Aura.Gimmick
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -258,26 +258,26 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
       propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 792457818077132871}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: Add
       objectReference: {fileID: 0}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
-      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: Aura.Gimmick.ActivationCounter, Aura.Gimmick
       objectReference: {fileID: 0}
     - target: {fileID: 2829198992955279536, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
