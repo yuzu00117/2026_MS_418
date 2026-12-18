@@ -74,9 +74,17 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
+      propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
       propertyPath: _onActivated.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1454092509775705145}
+    - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
+      propertyPath: _onDeactivated.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1239458210293357974, guid: 3bd859b72780fd54a9070020d63ee7fb, type: 3}
       propertyPath: _onDeactivated.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

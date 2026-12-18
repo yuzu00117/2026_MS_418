@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Aura.Effect;
 using Aura.Inspector;
 using Aura.ObjectInfo;
 using UnityEngine;
@@ -33,6 +34,11 @@ namespace Aura.Wave
                  "「減りきると止まる」では、当てるのをやめてから止まるまでの時間がこれで決まる（「動くまでの秒数（強さ 1）」 ÷ これ）\n" +
                  "「起動したまま」で起動した後は減らない")]
         [SerializeField, Min(0.0f)] private float _decayPerSecond = 0.5f;  ///< ビームを受けていない間に 1 秒あたりに減る量
+
+        [InspectorLabel("エフェクト")]
+        [Tooltip("起動・停止・当たり始め・当たり終わりに合わせて出すエフェクト。空なら出さない\n" +
+                 "下の処理（イベント）とは別に呼ぶので、セットやシーンでイベントを書き換えてもエフェクトは消えない")]
+        [SerializeField] private EffectController _effect;  ///< 状態に合わせて出すエフェクト
 
         [InspectorLabel("起動したときの処理")]
         [Tooltip("起動したときに呼ぶ処理。扉を開ける、電気をつける、リフトを上げるなど")]
@@ -117,6 +123,10 @@ namespace Aura.Wave
             if (!_hasNotifiedReceiveStart)
             {
                 _hasNotifiedReceiveStart = true;
+                if (_effect != null)
+                {
+                    _effect.PlayKeep();
+                }
                 _onReceiveStarted.Invoke();
             }
             BeamAccepted?.Invoke(hit);
@@ -164,6 +174,10 @@ namespace Aura.Wave
             if (_hasNotifiedReceiveStart)
             {
                 _hasNotifiedReceiveStart = false;
+                if (_effect != null)
+                {
+                    _effect.ReleaseKeep();
+                }
                 _onReceiveStopped.Invoke();
             }
             _isWaitingRelease = false;
@@ -215,10 +229,18 @@ namespace Aura.Wave
             IsActive = isActive;
             if (isActive)
             {
+                if (_effect != null)
+                {
+                    _effect.Play();
+                }
                 _onActivated.Invoke();
             }
             else
             {
+                if (_effect != null)
+                {
+                    _effect.Release();
+                }
                 _onDeactivated.Invoke();
             }
         }
