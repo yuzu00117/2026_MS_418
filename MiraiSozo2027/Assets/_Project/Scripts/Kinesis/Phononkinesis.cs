@@ -193,6 +193,10 @@ namespace Aura.Kinesis
                 ReleaseObject();
             }
 
+            // 無効の間は Update が動かず切り替えを検知できないので、ここで止める
+            if (_playerEffect != null) _playerEffect.Release();
+            if (_heldObjectEffect != null) _heldObjectEffect.Release();
+            _effectState = State.Inactive;
         }
 
         private void Start()
