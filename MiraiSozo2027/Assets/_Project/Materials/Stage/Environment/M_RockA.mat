@@ -13,13 +13,14 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
-  - _USEGLOBALOUTLINE_ON
   - _USEGLOBALSTYLE_ON
+  - _USEOUTLINE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
+  stringTagMap:
+    MSToonStyleProfile: 4306c3365f0892e408b92db7cccfe152
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -27,9 +28,12 @@ Material:
     serializedVersion: 3
     m_TexEnvs: []
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _OutlineWidth: 0.0025
+    - _UseGlobalOutline: 0
     m_Colors:
     - _BaseColor: {r: 0.9924528, g: 0.8852643, b: 0.6797365, a: 1}
+    - _OutlineColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &1167042687996241996

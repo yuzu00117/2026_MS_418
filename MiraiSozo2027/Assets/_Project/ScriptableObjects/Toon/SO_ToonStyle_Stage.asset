@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 743dfee24bd3f29173bca81bfa987253, type: 3}
+  m_Name: SO_ToonStyle_Stage
+  m_EditorClassIdentifier: Aura.Toon::Aura.Toon.ToonStyleProfile
+  _description: "\u30B9\u30C6\u30FC\u30B8(\u5E8A\u30FB\u58C1\u30FB\u5CA9\u306A\u3069)\u7528\u3002\u8F2A\u90ED\u7DDA\u3092\u63CF\u304B\u306A\u3044(\u592A\u30550)\u3002\u5F71\u3084\u8272\u306F\u5171\u901A\u8A2D\u5B9A\u306B\u5F93\u3046\u3002"
+  _ramp: {fileID: 0}
+  _smoothness: 0.05
+  _shadowColor: {r: 0.55, g: 0.55, b: 0.72, a: 1}
+  _shadowStrength: 1
+  _ambientTint: {r: 1, g: 1, b: 1, a: 1}
+  _ambientStrength: 1
+  _rimColor: {r: 1, g: 1, b: 1, a: 1}
+  _rimPower: 3
+  _rimIntensity: 0.5
+  _outlineColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
+  _outlineWidth: 0
+  _overrideOutline: 1
+  _overrideStyle: 0

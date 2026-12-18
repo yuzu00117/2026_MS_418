@@ -61,6 +61,7 @@ Shader "MS/Toon"
         [Toggle] _UseGlobalOutline ("Use Global Outline", Float) = 1
         _OutlineColor ("Outline Color", Color) = (0.1, 0.1, 0.1, 1)
         _OutlineWidth ("Outline Width", Range(0, 0.1)) = 0.02
+        _OutlineZOffset ("Outline Z Offset", Range(0, 0.1)) = 0.02
 
         [Header(Gradient)]
         _GradientStrength ("Gradient Strength", Range(0, 1)) = 0.3
@@ -116,6 +117,7 @@ Shader "MS/Toon"
             float  _UseGlobalOutline;
             float4 _OutlineColor;
             float  _OutlineWidth;
+            float  _OutlineZOffset;
             float  _GradientStrength;
             float  _GradientHeight;
             float  _GradientOffset;
@@ -413,10 +415,13 @@ Shader "MS/Toon"
 
                 float3 directionWS = GetOutlineDirectionWS(input.normalOS, input.tangentOS, input.bakedNormal,
                                                            input.positionOS.xyz);
-                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + directionWS * outline.width;
+                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float extrudeWS = GetOutlineWidthWS(positionWS, outline.width);
+                positionWS += directionWS * extrudeWS;
 
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS,
+                                                         extrudeWS + _OutlineZOffset); // 押し出しで手前に出た分も戻す
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
@@ -496,10 +501,13 @@ Shader "MS/Toon"
 
                 float3 directionWS = GetOutlineDirectionWS(input.normalOS, input.tangentOS, input.bakedNormal,
                                                            input.positionOS.xyz);
-                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + directionWS * outline.width;
+                // ワールド空間で押し出すので、太さは拡大率に関係なくワールド上の長さになる(遠くでは画面上の最低の太さを保つ)
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float extrudeWS = GetOutlineWidthWS(positionWS, outline.width);
+                positionWS += directionWS * extrudeWS;
 
-                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionCS = PushOutlineDepthBack(TransformWorldToHClip(positionWS), positionWS,
+                                                         extrudeWS + _OutlineZOffset); // 押し出しで手前に出た分も戻す
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
