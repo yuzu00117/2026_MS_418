@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Aura.Collectibles;
 using Aura.Stage;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Aura.UI.Hud
@@ -62,7 +63,7 @@ namespace Aura.UI.Hud
         [SerializeField] private DisplayMode _displayMode = DisplayMode.PopupOnCollect;
 
         [Tooltip("ステージが始まったときにも一度出す（何個取れるかを見せる）")]
-        [SerializeField] private bool _showOnStageStart = false;
+        [SerializeField, FormerlySerializedAs("_showOnStageStart")] private bool _isShownOnStageStart = false;
 
         [Tooltip("出してから消し始めるまでの時間（秒）")]
         [SerializeField, Min(0f)] private float _visibleDuration = 3f;
@@ -209,8 +210,8 @@ namespace Aura.UI.Hud
 
             for (int i = 0; i < count; i++)
             {
-                bool wasCollected = i < _previousStates.Count && _previousStates[i] == CollectibleState.CollectedThisRun;
-                if (!isInitial && !wasCollected && states[i] == CollectibleState.CollectedThisRun)
+                bool isPreviouslyCollected = i < _previousStates.Count && _previousStates[i] == CollectibleState.CollectedThisRun;
+                if (!isInitial && !isPreviouslyCollected && states[i] == CollectibleState.CollectedThisRun)
                 {
                     newlyCollectedIndex = i;
                 }
@@ -229,7 +230,7 @@ namespace Aura.UI.Hud
                 Show();
                 Punch(newlyCollectedIndex);
             }
-            else if (isInitial && _showOnStageStart && count > 0)
+            else if (isInitial && _isShownOnStageStart && count > 0)
             {
                 Show();
             }

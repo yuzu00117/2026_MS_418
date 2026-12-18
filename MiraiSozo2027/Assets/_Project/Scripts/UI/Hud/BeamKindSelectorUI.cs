@@ -4,6 +4,7 @@ using Aura.Entities;
 using Aura.ObjectInfo;
 using Aura.Wave;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Aura.UI.Hud
@@ -18,16 +19,21 @@ namespace Aura.UI.Hud
         private class KindSlot
         {
             [Tooltip("このスロットが表す波の種類")]
-            public WaveKind Kind = WaveKind.Electromagnetic;
+            [SerializeField, FormerlySerializedAs("Kind")] private WaveKind _kind = WaveKind.Electromagnetic;
 
             [Tooltip("種類のアイコン")]
-            public Image Icon;
+            [SerializeField, FormerlySerializedAs("Icon")] private Image _icon;
 
             [Tooltip("種類のアイコンの画像。空ならアイコンに置いた画像のまま")]
-            public Sprite Sprite;
+            [SerializeField, FormerlySerializedAs("Sprite")] private Sprite _sprite;
 
             [Tooltip("選んでいるときだけ出す物（白い枠など）。空でもよい")]
-            public GameObject SelectedMark;
+            [SerializeField, FormerlySerializedAs("SelectedMark")] private GameObject _selectedMark;
+
+            public WaveKind Kind => _kind;
+            public Image Icon => _icon;
+            public Sprite Sprite => _sprite;
+            public GameObject SelectedMark => _selectedMark;
 
             [NonSerialized] public Color BaseColor;
         }

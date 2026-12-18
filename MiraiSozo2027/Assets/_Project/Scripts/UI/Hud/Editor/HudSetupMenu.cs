@@ -14,9 +14,41 @@ namespace Aura.UI.Hud.Editor
     {
         private const string MenuPath = "GameObject/Aura/HUD のひな形を作る";
 
-        // 音波（超音波）は緑、電磁波は黄色
-        private static readonly Color PinkColor = new Color(0.35f, 0.95f, 0.5f, 1f);
-        private static readonly Color CyanColor = new Color(1f, 0.85f, 0.2f, 1f);
+        // 仮に入れる Unity 標準の画像
+        private const string SquareSpritePath = "UI/Skin/UISprite.psd";
+        private const string CircleSpritePath = "UI/Skin/Knob.psd";
+
+        // ひな形の位置と大きさ（Canvas の単位）。あとからプレハブで自由に直してよい
+        private const float ScreenMargin = 20f;                    // 画面の隅からの余白
+
+        private static readonly Vector2 LifeSize = new Vector2(160f, 130f);
+        private const float LifeIconSpacing = 4f;
+        private static readonly Vector2 LifeIconSize = new Vector2(130f, 56f);
+
+        private static readonly Vector2 PopupSize = new Vector2(300f, 60f);
+        private static readonly Color PopupBackgroundColor = new Color(0.2f, 0.3f, 0.6f, 0.85f);
+        private const float PopupSlotsLeft = 12f;                  // なみだの列の、パネルの左端からの距離
+        private const float PopupSlotsWidth = 140f;
+        private const float PopupSlotSpacing = 6f;
+        private const int CollectibleSlotCount = 3;
+        private static readonly Vector2 PopupSlotSize = new Vector2(40f, 40f);
+
+        private static readonly Vector2 ReticleSize = new Vector2(40f, 40f);
+
+        private static readonly Vector2 BeamIconSize = new Vector2(110f, 60f);
+        private static readonly Vector2 SubAbilityIconSize = new Vector2(60f, 60f);
+        private static readonly Color BeamIconColor = new Color(0.05f, 0.12f, 0.12f, 1f);
+        private static readonly Color KinesisIconColor = new Color(0.3f, 0.3f, 0.3f, 1f);
+        private static readonly Color EchoIconColor = new Color(0.6f, 0.25f, 0.3f, 1f);
+
+        private const float BeamKindOffsetX = 90f;                 // ビームの種類の丸の、ビームのアイコンの中心からの距離
+        private static readonly Vector2 KindSlotSize = new Vector2(52f, 52f);
+        private static readonly Vector2 KindSelectedMarkSize = new Vector2(58f, 58f);
+        private static readonly Vector2 KindIconSize = new Vector2(48f, 48f);
+
+        private static readonly Color CrossMarkColor = new Color(0.95f, 0.3f, 0.4f, 1f);
+        private static readonly Vector2 CrossBarSize = new Vector2(48f, 6f);
+        private const float CrossBarAngle = 45f;
 
         [MenuItem(MenuPath, false, 10)]
         private static void CreateHud(MenuCommand command)
@@ -47,17 +79,17 @@ namespace Aura.UI.Hud.Editor
         private static void CreateLife(RectTransform root)
         {
             RectTransform life = CreateRect("Life", root);
-            Place(life, new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(160f, 130f));
+            Place(life, new Vector2(0f, 1f), new Vector2(ScreenMargin, -ScreenMargin), LifeSize);
             VerticalLayoutGroup layout = life.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 4f;
+            layout.spacing = LifeIconSpacing;
             layout.childAlignment = TextAnchor.UpperLeft;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Image template = CreateImage("LifeIcon", life, LoadBuiltinSprite("UI/Skin/UISprite.psd"), Color.white);
-            template.rectTransform.sizeDelta = new Vector2(130f, 56f);
+            Image template = CreateImage("LifeIcon", life, LoadBuiltinSprite(SquareSpritePath), Color.white);
+            template.rectTransform.sizeDelta = LifeIconSize;
 
             PlayerLifeIconUI ui = life.gameObject.AddComponent<PlayerLifeIconUI>();
             var so = new SerializedObject(ui);
@@ -73,33 +105,33 @@ namespace Aura.UI.Hud.Editor
         private static void CreateCollectiblePopup(RectTransform root)
         {
             RectTransform popup = CreateRect("CollectiblePopup", root);
-            Place(popup, new Vector2(1f, 1f), new Vector2(-20f, -20f), new Vector2(300f, 60f));
+            Place(popup, new Vector2(1f, 1f), new Vector2(-ScreenMargin, -ScreenMargin), PopupSize);
             CanvasGroup group = popup.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;
 
-            Image background = CreateImage("Background", popup, LoadBuiltinSprite("UI/Skin/UISprite.psd"), new Color(0.2f, 0.3f, 0.6f, 0.85f));
+            Image background = CreateImage("Background", popup, LoadBuiltinSprite(SquareSpritePath), PopupBackgroundColor);
             Stretch(background.rectTransform);
 
             RectTransform slots = CreateRect("Slots", popup);
             slots.anchorMin = new Vector2(0f, 0f);
             slots.anchorMax = new Vector2(0f, 1f);
             slots.pivot = new Vector2(0f, 0.5f);
-            slots.anchoredPosition = new Vector2(12f, 0f);
-            slots.sizeDelta = new Vector2(140f, 0f);
+            slots.anchoredPosition = new Vector2(PopupSlotsLeft, 0f);
+            slots.sizeDelta = new Vector2(PopupSlotsWidth, 0f);
             HorizontalLayoutGroup layout = slots.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6f;
+            layout.spacing = PopupSlotSpacing;
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = false;
             layout.childControlHeight = false;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            var icons = new Image[3];
+            var icons = new Image[CollectibleSlotCount];
             for (int i = 0; i < icons.Length; i++)
             {
-                icons[i] = CreateImage($"Slot_{i}", slots, LoadBuiltinSprite("UI/Skin/Knob.psd"), Color.white);
-                icons[i].rectTransform.sizeDelta = new Vector2(40f, 40f);
+                icons[i] = CreateImage($"Slot_{i}", slots, LoadBuiltinSprite(CircleSpritePath), Color.white);
+                icons[i].rectTransform.sizeDelta = PopupSlotSize;
             }
 
             CollectiblePopupUI ui = popup.gameObject.AddComponent<CollectiblePopupUI>();
@@ -120,8 +152,8 @@ namespace Aura.UI.Hud.Editor
 
         private static void CreateBeamReticle(RectTransform root)
         {
-            Image reticle = CreateImage("BeamReticle", root, LoadBuiltinSprite("UI/Skin/Knob.psd"), CyanColor);
-            Place(reticle.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
+            Image reticle = CreateImage("BeamReticle", root, LoadBuiltinSprite(CircleSpritePath), HudDesignerSpriteSetup.ElectromagneticColor);
+            Place(reticle.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, ReticleSize);
             reticle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             reticle.gameObject.AddComponent<CanvasGroup>();
             reticle.gameObject.AddComponent<BeamReticleUI>();
@@ -140,14 +172,14 @@ namespace Aura.UI.Hud.Editor
             Stretch(icons);
 
             // ビーム: 展開すると両側にビームの種類の丸が出る
-            RectTransform beam = CreateAbilityIcon("Icon_Beam", icons, new Vector2(110f, 60f), new Color(0.05f, 0.12f, 0.12f, 1f));
+            RectTransform beam = CreateAbilityIcon("Icon_Beam", icons, BeamIconSize, BeamIconColor);
             GameObject beamKinds = CreateBeamKinds(beam);
             GameObject beamMark = CreateCrossMark(beam);
 
-            RectTransform kinesis = CreateAbilityIcon("Icon_Kinesis", icons, new Vector2(60f, 60f), new Color(0.3f, 0.3f, 0.3f, 1f));
+            RectTransform kinesis = CreateAbilityIcon("Icon_Kinesis", icons, SubAbilityIconSize, KinesisIconColor);
             GameObject kinesisMark = CreateCrossMark(kinesis);
 
-            RectTransform echo = CreateAbilityIcon("Icon_Echolocation", icons, new Vector2(60f, 60f), new Color(0.6f, 0.25f, 0.3f, 1f));
+            RectTransform echo = CreateAbilityIcon("Icon_Echolocation", icons, SubAbilityIconSize, EchoIconColor);
             GameObject echoMark = CreateCrossMark(echo);
 
             AbilityHudUI ui = abilities.gameObject.AddComponent<AbilityHudUI>();
@@ -165,7 +197,7 @@ namespace Aura.UI.Hud.Editor
 
         private static RectTransform CreateAbilityIcon(string name, RectTransform parent, Vector2 size, Color color)
         {
-            Image image = CreateImage(name, parent, LoadBuiltinSprite("UI/Skin/UISprite.psd"), color);
+            Image image = CreateImage(name, parent, LoadBuiltinSprite(SquareSpritePath), color);
             RectTransform rect = image.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = size;
@@ -177,8 +209,8 @@ namespace Aura.UI.Hud.Editor
             RectTransform kinds = CreateRect("BeamKinds", beam);
             Stretch(kinds);
 
-            Image ultrasound = CreateKindSlot("Kind_Ultrasound", kinds, new Vector2(-90f, 0f), PinkColor, out GameObject ultrasoundMark);
-            Image electromagnetic = CreateKindSlot("Kind_Electromagnetic", kinds, new Vector2(90f, 0f), CyanColor, out GameObject electromagneticMark);
+            Image ultrasound = CreateKindSlot("Kind_Ultrasound", kinds, new Vector2(-BeamKindOffsetX, 0f), HudDesignerSpriteSetup.UltrasoundColor, out GameObject ultrasoundMark);
+            Image electromagnetic = CreateKindSlot("Kind_Electromagnetic", kinds, new Vector2(BeamKindOffsetX, 0f), HudDesignerSpriteSetup.ElectromagneticColor, out GameObject electromagneticMark);
 
             BeamKindSelectorUI selector = kinds.gameObject.AddComponent<BeamKindSelectorUI>();
             var so = new SerializedObject(selector);
@@ -195,15 +227,15 @@ namespace Aura.UI.Hud.Editor
             RectTransform slot = CreateRect(name, parent);
             slot.anchorMin = slot.anchorMax = slot.pivot = new Vector2(0.5f, 0.5f);
             slot.anchoredPosition = position;
-            slot.sizeDelta = new Vector2(52f, 52f);
+            slot.sizeDelta = KindSlotSize;
 
             // 選んでいる印（白い枠）は丸の後ろに置き、丸より少し大きくして縁に見せる
-            Image mark = CreateImage("SelectedMark", slot, LoadBuiltinSprite("UI/Skin/Knob.psd"), Color.white);
-            mark.rectTransform.sizeDelta = new Vector2(58f, 58f);
+            Image mark = CreateImage("SelectedMark", slot, LoadBuiltinSprite(CircleSpritePath), Color.white);
+            mark.rectTransform.sizeDelta = KindSelectedMarkSize;
             selectedMark = mark.gameObject;
 
-            Image icon = CreateImage("Icon", slot, LoadBuiltinSprite("UI/Skin/Knob.psd"), color);
-            icon.rectTransform.sizeDelta = new Vector2(48f, 48f);
+            Image icon = CreateImage("Icon", slot, LoadBuiltinSprite(CircleSpritePath), color);
+            icon.rectTransform.sizeDelta = KindIconSize;
             return icon;
         }
 
@@ -214,9 +246,9 @@ namespace Aura.UI.Hud.Editor
             Stretch(mark);
             for (int i = 0; i < 2; i++)
             {
-                Image bar = CreateImage($"Bar_{i}", mark, LoadBuiltinSprite("UI/Skin/UISprite.psd"), new Color(0.95f, 0.3f, 0.4f, 1f));
-                bar.rectTransform.sizeDelta = new Vector2(48f, 6f);
-                bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? 45f : -45f);
+                Image bar = CreateImage($"Bar_{i}", mark, LoadBuiltinSprite(SquareSpritePath), CrossMarkColor);
+                bar.rectTransform.sizeDelta = CrossBarSize;
+                bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? CrossBarAngle : -CrossBarAngle);
             }
             mark.gameObject.SetActive(false);
             return mark.gameObject;
@@ -224,17 +256,17 @@ namespace Aura.UI.Hud.Editor
 
         private static void SetAbility(SerializedProperty element, PlayerAbility ability, RectTransform icon, GameObject expanded, GameObject mark)
         {
-            element.FindPropertyRelative("Ability").intValue = (int)ability;
-            element.FindPropertyRelative("Icon").objectReferenceValue = icon;
-            element.FindPropertyRelative("ExpandedObject").objectReferenceValue = expanded;
-            element.FindPropertyRelative("UnavailableMark").objectReferenceValue = mark;
+            element.FindPropertyRelative("_ability").intValue = (int)ability;
+            element.FindPropertyRelative("_icon").objectReferenceValue = icon;
+            element.FindPropertyRelative("_expandedObject").objectReferenceValue = expanded;
+            element.FindPropertyRelative("_unavailableMark").objectReferenceValue = mark;
         }
 
         private static void SetKindSlot(SerializedProperty element, WaveKind kind, Image icon, GameObject mark)
         {
-            element.FindPropertyRelative("Kind").intValue = (int)kind;
-            element.FindPropertyRelative("Icon").objectReferenceValue = icon;
-            element.FindPropertyRelative("SelectedMark").objectReferenceValue = mark;
+            element.FindPropertyRelative("_kind").intValue = (int)kind;
+            element.FindPropertyRelative("_icon").objectReferenceValue = icon;
+            element.FindPropertyRelative("_selectedMark").objectReferenceValue = mark;
         }
 
         //============================================================

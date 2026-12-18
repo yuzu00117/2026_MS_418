@@ -65,6 +65,16 @@ namespace Aura.UI.Hud.Editor
         private const float FrameLeftThickness = 10f;
         private static readonly Vector2 TearSize = new Vector2(17f, 28f);
         private const float TearSpacing = 4f;
+        private const float PopupTop = 30f;                // パネルの、画面の上端からの距離
+        private const float FrameInnerPadding = 6f;        // 枠の左の線となみだ、なみだと文字のすき間
+        private const float TitleVerticalPadding = 2f;     // 文字の、枠の上下の線からのすき間
+        private const float TitleRightPadding = 4f;        // 文字の、画面の右端からのすき間
+        private static readonly Color UncollectedTearColor = new Color(1f, 1f, 1f, 0.4f);
+
+        private static readonly Vector2 BeamIconSize = new Vector2(110f, 60f);
+        private static readonly Vector2 SubAbilityIconSize = new Vector2(60f, 60f);
+        // 丸と輪は同じ大きさ（128×128）で描かれていて、同じ大きさで重ねるとデザインの見本どおりになる
+        private static readonly Vector2 BeamKindCircleSize = new Vector2(52f, 52f);
 
         private static void ApplyCollectible(Transform root, List<string> log)
         {
@@ -80,7 +90,7 @@ namespace Aura.UI.Hud.Editor
             // 画面の右上の角から少し下。右端は画面の端につける（枠の右側は画面の外へ続いて見える）
             var popupRect = (RectTransform)popup;
             popupRect.anchorMin = popupRect.anchorMax = popupRect.pivot = new Vector2(1f, 1f);
-            popupRect.anchoredPosition = new Vector2(0f, -30f);
+            popupRect.anchoredPosition = new Vector2(0f, -PopupTop);
             popupRect.sizeDelta = new Vector2(PopupWidth, PopupHeight);
 
             Transform background = popup.Find("Background");
@@ -121,7 +131,7 @@ namespace Aura.UI.Hud.Editor
                 slotsRect.anchorMin = new Vector2(0f, 0f);
                 slotsRect.anchorMax = new Vector2(0f, 1f);
                 slotsRect.pivot = new Vector2(0f, 0.5f);
-                slotsRect.anchoredPosition = new Vector2(FrameLeftThickness + 6f, 0f);
+                slotsRect.anchoredPosition = new Vector2(FrameLeftThickness + FrameInnerPadding, 0f);
                 slotsRect.sizeDelta = new Vector2(slotsWidth, 0f);
                 HorizontalLayoutGroup layout = slots.GetComponent<HorizontalLayoutGroup>();
                 if (layout != null)
@@ -138,8 +148,8 @@ namespace Aura.UI.Hud.Editor
             titleRect.anchorMin = new Vector2(0f, 0f);
             titleRect.anchorMax = new Vector2(1f, 1f);
             titleRect.pivot = new Vector2(0.5f, 0.5f);
-            titleRect.offsetMin = new Vector2(FrameLeftThickness + 6f + slotsWidth + 6f, FrameThickness + 2f);
-            titleRect.offsetMax = new Vector2(-4f, -(FrameThickness + 2f));
+            titleRect.offsetMin = new Vector2(FrameLeftThickness + FrameInnerPadding + slotsWidth + FrameInnerPadding, FrameThickness + TitleVerticalPadding);
+            titleRect.offsetMax = new Vector2(-TitleRightPadding, -(FrameThickness + TitleVerticalPadding));
             title.sprite = text;
             title.color = Color.white;
             title.preserveAspect = true;
@@ -152,7 +162,7 @@ namespace Aura.UI.Hud.Editor
                 so.FindProperty("_uncollectedSprite").objectReferenceValue = full;
                 so.FindProperty("_collectedThisRunSprite").objectReferenceValue = full;
                 so.FindProperty("_alreadySavedSprite").objectReferenceValue = full;
-                so.FindProperty("_uncollectedColor").colorValue = new Color(1f, 1f, 1f, 0.4f);
+                so.FindProperty("_uncollectedColor").colorValue = UncollectedTearColor;
                 so.FindProperty("_collectedThisRunColor").colorValue = Color.white;
                 so.FindProperty("_alreadySavedColor").colorValue = Color.white;
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -217,16 +227,16 @@ namespace Aura.UI.Hud.Editor
                 return;
             }
 
-            SetIcon(FindDeep(abilities, "Icon_Beam"), LoadSprite("UI_Weapon"), new Vector2(110f, 60f));
-            SetIcon(FindDeep(abilities, "Icon_Kinesis"), LoadSprite("UI_NENR_Enabled"), new Vector2(60f, 60f));
-            SetIcon(FindDeep(abilities, "Icon_Echolocation"), LoadSprite("UI_ECHO_Enabled"), new Vector2(60f, 60f));
+            SetIcon(FindDeep(abilities, "Icon_Beam"), LoadSprite("UI_Weapon"), BeamIconSize);
+            SetIcon(FindDeep(abilities, "Icon_Kinesis"), LoadSprite("UI_NENR_Enabled"), SubAbilityIconSize);
+            SetIcon(FindDeep(abilities, "Icon_Echolocation"), LoadSprite("UI_ECHO_Enabled"), SubAbilityIconSize);
 
             var so = new SerializedObject(ui);
             SerializedProperty list = so.FindProperty("_abilities");
             for (int i = 0; i < list.arraySize; i++)
             {
                 SerializedProperty element = list.GetArrayElementAtIndex(i);
-                var ability = (Aura.PlayerControl.PlayerAbility)element.FindPropertyRelative("Ability").intValue;
+                var ability = (Aura.PlayerControl.PlayerAbility)element.FindPropertyRelative("_ability").intValue;
                 // 念力とエコロケには「使えない」画像がある。ビームには無いので、今までどおり暗くする・×印で見せる
                 Sprite unavailable = ability switch
                 {
@@ -234,7 +244,7 @@ namespace Aura.UI.Hud.Editor
                     Aura.PlayerControl.PlayerAbility.Echolocation => LoadSprite("UI_ECHO_Disabled"),
                     _ => null,
                 };
-                element.FindPropertyRelative("UnavailableSprite").objectReferenceValue = unavailable;
+                element.FindPropertyRelative("_unavailableSprite").objectReferenceValue = unavailable;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
             log.Add("○ アビリティ: ビーム・念力・エコロケのアイコンと、使えないときの画像を入れました");
@@ -274,23 +284,22 @@ namespace Aura.UI.Hud.Editor
             for (int i = 0; i < slots.arraySize; i++)
             {
                 SerializedProperty element = slots.GetArrayElementAtIndex(i);
-                element.FindPropertyRelative("Sprite").objectReferenceValue = circle;
-                var icon = element.FindPropertyRelative("Icon").objectReferenceValue as Image;
+                element.FindPropertyRelative("_sprite").objectReferenceValue = circle;
+                var icon = element.FindPropertyRelative("_icon").objectReferenceValue as Image;
                 if (icon != null)
                 {
                     icon.sprite = circle;
                     icon.preserveAspect = true;
-                    // 丸と輪は同じ大きさ（128×128）で描かれていて、同じ大きさで重ねると見本（UI_TYPE_LAYOUT）どおりになる
-                    icon.rectTransform.sizeDelta = new Vector2(52f, 52f);
+                    icon.rectTransform.sizeDelta = BeamKindCircleSize;
                 }
-                var mark = element.FindPropertyRelative("SelectedMark").objectReferenceValue as GameObject;
+                var mark = element.FindPropertyRelative("_selectedMark").objectReferenceValue as GameObject;
                 Image markImage = mark != null ? mark.GetComponent<Image>() : null;
                 if (markImage != null)
                 {
                     markImage.sprite = ring;
                     markImage.color = Color.white;
                     markImage.preserveAspect = true;
-                    markImage.rectTransform.sizeDelta = new Vector2(52f, 52f);
+                    markImage.rectTransform.sizeDelta = BeamKindCircleSize;
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -353,8 +362,8 @@ namespace Aura.UI.Hud.Editor
                 for (int i = 0; i < looks.arraySize; i++)
                 {
                     SerializedProperty look = looks.GetArrayElementAtIndex(i);
-                    var kind = (WaveKind)look.FindPropertyRelative("Kind").intValue;
-                    SerializedProperty color = look.FindPropertyRelative("Color");
+                    var kind = (WaveKind)look.FindPropertyRelative("_kind").intValue;
+                    SerializedProperty color = look.FindPropertyRelative("_color");
                     color.colorValue = GetKindColor(kind, color.colorValue);
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -375,8 +384,8 @@ namespace Aura.UI.Hud.Editor
                 for (int i = 0; i < slots.arraySize; i++)
                 {
                     SerializedProperty element = slots.GetArrayElementAtIndex(i);
-                    var kind = (WaveKind)element.FindPropertyRelative("Kind").intValue;
-                    var icon = element.FindPropertyRelative("Icon").objectReferenceValue as Image;
+                    var kind = (WaveKind)element.FindPropertyRelative("_kind").intValue;
+                    var icon = element.FindPropertyRelative("_icon").objectReferenceValue as Image;
                     if (icon != null)
                     {
                         icon.color = GetKindColor(kind, icon.color);

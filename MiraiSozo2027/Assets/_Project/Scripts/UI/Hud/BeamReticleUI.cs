@@ -5,6 +5,7 @@ using Aura.ObjectInfo;
 using Aura.PlayerControl;
 using Aura.Wave;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Aura.UI.Hud
@@ -50,11 +51,26 @@ namespace Aura.UI.Hud
         [Serializable]
         private class KindLook
         {
-            public WaveKind Kind = WaveKind.Electromagnetic;
+            [SerializeField, FormerlySerializedAs("Kind")] private WaveKind _kind = WaveKind.Electromagnetic;
             [Tooltip("この種類のときのカーソルの画像。空なら置いた画像のまま")]
-            public Sprite Sprite;
+            [SerializeField, FormerlySerializedAs("Sprite")] private Sprite _sprite;
             [Tooltip("この種類のときのカーソルの色")]
-            public Color Color = Color.white;
+            [SerializeField, FormerlySerializedAs("Color")] private Color _color = Color.white;
+
+            public WaveKind Kind => _kind;
+            public Sprite Sprite => _sprite;
+            public Color Color => _color;
+
+            // Inspector の「+」で足すとき用
+            public KindLook()
+            {
+            }
+
+            public KindLook(WaveKind kind, Color color)
+            {
+                _kind = kind;
+                _color = color;
+            }
         }
 
         [Header("見た目（デザイナー差し替え用）")]
@@ -64,12 +80,12 @@ namespace Aura.UI.Hud
         [Tooltip("種類ごとの画像と色")]
         [SerializeField] private List<KindLook> _kindLooks = new List<KindLook>
         {
-            new KindLook { Kind = WaveKind.Electromagnetic, Color = new Color(1f, 0.85f, 0.2f, 1f) },
-            new KindLook { Kind = WaveKind.Ultrasound, Color = new Color(0.35f, 0.95f, 0.5f, 1f) },
+            new KindLook(WaveKind.Electromagnetic, new Color(1f, 0.85f, 0.2f, 1f)),
+            new KindLook(WaveKind.Ultrasound, new Color(0.35f, 0.95f, 0.5f, 1f)),
         };
 
         [Tooltip("オンにすると、色は「種類ごとの画像と色」ではなく、波の種類のアセット（WaveType）の色を使う（ビームの見た目と必ず同じ色になる）")]
-        [SerializeField] private bool _useWaveTypeColor = false;
+        [SerializeField, FormerlySerializedAs("_useWaveTypeColor")] private bool _isUsingWaveTypeColor = false;
 
         [Header("位置")]
         [Tooltip("カーソルを出す位置")]
@@ -96,7 +112,7 @@ namespace Aura.UI.Hud
         [SerializeField] private VisibilityMode _visibilityMode = VisibilityMode.WhileFiring;
 
         [Tooltip("オンにすると、届く距離の中で何にも当たらないときは薄くする")]
-        [SerializeField] private bool _fadeWhenNoHit = true;
+        [SerializeField, FormerlySerializedAs("_fadeWhenNoHit")] private bool _isFadingWhenNoHit = true;
 
         [Tooltip("何にも当たらないときの濃さ")]
         [SerializeField, Range(0f, 1f)] private float _noHitAlpha = 0.4f;
@@ -106,6 +122,8 @@ namespace Aura.UI.Hud
 
         [Tooltip("位置と大きさの計算に使うカメラ。空なら MainCamera")]
         [SerializeField] private Camera _camera;
+
+        private Camera _activeCamera;
 
         private RectTransform _rect;
         private CanvasGroup _canvasGroup;
@@ -136,12 +154,15 @@ namespace Aura.UI.Hud
             Canvas canvas = GetComponentInParent<Canvas>();
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
             _canvasGroup.alpha = _visibilityMode == VisibilityMode.Always ? 1f : 0f;
+            ResolveCamera();
         }
 
         protected override void BindPlayer(Player player)
         {
             _emitter = player.GetComponentInChildren<WaveEmitter>();
             _abilityLock = player.GetComponentInChildren<PlayerAbilityLock>();
+            // プレイヤーが出直すとカメラも作り直されることがあるので、ここで探し直す
+            ResolveCamera();
             _hasAppliedKind = false;
             _isFirstPlacement = true;
         }
@@ -162,17 +183,22 @@ namespace Aura.UI.Hud
 
             ApplyKindLook();
 
-            Camera cam = _camera != null ? _camera : Camera.main;
             bool hasHit = _emitter.TryGetAimPoint(out Vector3 aimPoint);
-            bool isOnScreen = cam != null && UpdatePlacement(cam, aimPoint);
+            bool isOnScreen = _activeCamera != null && UpdatePlacement(_activeCamera, aimPoint);
 
             float targetAlpha = IsShown() && isOnScreen ? 1f : 0f;
-            if (_fadeWhenNoHit && !hasHit)
+            if (_isFadingWhenNoHit && !hasHit)
             {
                 targetAlpha *= _noHitAlpha;
             }
             float rate = _fadeSharpness <= 0f ? 1f : 1f - Mathf.Exp(-_fadeSharpness * Time.unscaledDeltaTime);
             _canvasGroup.alpha = Mathf.Lerp(_canvasGroup.alpha, targetAlpha, rate);
+        }
+
+        // Camera.main は毎フレーム呼ぶと探す分の負担がかかるので、Awake とプレイヤーが決まったときにだけ探して覚えておく
+        private void ResolveCamera()
+        {
+            _activeCamera = _camera != null ? _camera : Camera.main;
         }
 
         private bool IsShown()
@@ -198,7 +224,7 @@ namespace Aura.UI.Hud
                 return;
             }
             WaveKind kind = source.WaveKind;
-            if (_hasAppliedKind && kind == _appliedKind && !_useWaveTypeColor)
+            if (_hasAppliedKind && kind == _appliedKind && !_isUsingWaveTypeColor)
             {
                 return;
             }
@@ -208,7 +234,7 @@ namespace Aura.UI.Hud
             KindLook look = FindLook(kind);
             _image.sprite = look != null && look.Sprite != null ? look.Sprite : _defaultSprite;
             Color color = look != null ? look.Color : Color.white;
-            if (_useWaveTypeColor && source.WaveType != null)
+            if (_isUsingWaveTypeColor && source.WaveType != null)
             {
                 color = source.WaveType.Color;
             }

@@ -1,5 +1,6 @@
 using Aura.Entities;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Aura.UI.Hud
@@ -12,6 +13,9 @@ namespace Aura.UI.Hud
     /// </summary>
     public class PlayerLifeLiquidUI : PlayerHudElement
     {
+        // 波を進める時間を戻す周期。sin の周期（2π）の整数倍で戻すと、戻した瞬間も波がつながる
+        private const float WaveTimeWrapPeriod = Mathf.PI * 2f * 1000f;
+
         private static readonly int FillId = Shader.PropertyToID("_Fill");
         private static readonly int SloshId = Shader.PropertyToID("_Slosh");
         private static readonly int LiquidColorId = Shader.PropertyToID("_LiquidColor");
@@ -31,7 +35,7 @@ namespace Aura.UI.Hud
         [Header("水位の範囲")]
         [Tooltip("オンにすると、マテリアルの「水位 0 / 1 の高さ」の代わりに下の値を使う（同じマテリアルで形の違う容器を並べるとき用）\n" +
                  "コンポーネントの右上の︙ →「水位の範囲を画像から合わせる」で、画像の形から自動で入れられる")]
-        [SerializeField] private bool _overrideFillRange = false;
+        [SerializeField, FormerlySerializedAs("_overrideFillRange")] private bool _isFillRangeOverridden = false;
 
         [Tooltip("水位 0（HP が 0）の液体の高さ（UV。画像の下端が 0、上端が 1）")]
         [SerializeField, Range(0f, 1f)] private float _fillBottom = 0.06f;
@@ -41,7 +45,7 @@ namespace Aura.UI.Hud
 
         [Header("HP ごとの水位")]
         [Tooltip("オンにすると、残りの HP の割合ごとの水位（液体の高さ）を下の線で決める。オフなら HP の割合がそのまま水位になる")]
-        [SerializeField] private bool _useHpFillCurve = false;
+        [SerializeField, FormerlySerializedAs("_useHpFillCurve")] private bool _isUsingHpFillCurve = false;
 
         [Tooltip("残りの HP の割合ごとの水位。横が HP の割合（左が 0、右が満タン）、縦が水位（0 で空、1 でいっぱい）。\n" +
                  "例: HP が半分でも水位を 7 割にしたい、HP 1 でも少しだけ水を残したい、などに使う")]
@@ -59,7 +63,7 @@ namespace Aura.UI.Hud
 
         [Header("波の荒れ具合")]
         [Tooltip("オンにすると、残りの HP の割合で波の荒れ具合（波の上下の大きさ）を変える（マテリアルの「波の高さ」の代わりに下の線の値を使う）")]
-        [SerializeField] private bool _useHpWaveHeight = false;
+        [SerializeField, FormerlySerializedAs("_useHpWaveHeight")] private bool _isUsingHpWaveHeight = false;
 
         [Tooltip("残りの HP の割合ごとの波の高さ（UV）。横が HP の割合（左が 0、右が満タン）、縦が波の高さ。\n" +
                  "例: HP が減るほど波を高くすると、ピンチのときに液体が荒れて見える。\n" +
@@ -70,7 +74,7 @@ namespace Aura.UI.Hud
         [Header("波の速さ")]
         [Tooltip("オンにすると、残りの HP の割合で波の動く速さを変える（マテリアルの「波の速さ」の代わりに下の線の値を使う）。\n" +
                  "オフなら、マテリアルの「波の速さ」でずっと同じ速さ")]
-        [SerializeField] private bool _useHpWaveSpeed = false;
+        [SerializeField, FormerlySerializedAs("_useHpWaveSpeed")] private bool _isUsingHpWaveSpeed = false;
 
         [Tooltip("残りの HP の割合ごとの波の速さ。横が HP の割合（左が 0、右が満タン）、縦が速さ（マテリアルの「波の速さ」と同じ単位。0 で止まる）。\n" +
                  "例: HP が減るほど速くすると、ピンチのときに液体がせわしなく揺れる")]
@@ -79,7 +83,7 @@ namespace Aura.UI.Hud
 
         [Header("液体の色")]
         [Tooltip("オンにすると、残りの HP の割合で液体の色を変える（右が満タン、左が空）")]
-        [SerializeField] private bool _useHpColor = false;
+        [SerializeField, FormerlySerializedAs("_useHpColor")] private bool _isUsingHpColor = false;
 
         [Tooltip("残りの HP の割合ごとの液体の色")]
         [SerializeField] private Gradient _hpColor = CreateDefaultGradient();
@@ -93,7 +97,7 @@ namespace Aura.UI.Hud
 
         [Header("テスト用")]
         [Tooltip("オンにすると、HP の代わりに下の「テスト用の水位」を使う（プレイヤーがいなくても見た目を確かめられる）")]
-        [SerializeField] private bool _useTestFill = false;
+        [SerializeField, FormerlySerializedAs("_useTestFill")] private bool _isUsingTestFill = false;
 
         [Tooltip("テスト用の水位（0〜1）")]
         [SerializeField, Range(0f, 1f)] private float _testFill = 1f;
@@ -117,7 +121,7 @@ namespace Aura.UI.Hud
                 // 同じマテリアルを使うほかの UI や、マテリアルのアセットそのものを書き換えないよう複製する
                 _runtimeMaterial = new Material(source) { name = $"{source.name} (Runtime)" };
                 _image.material = _runtimeMaterial;
-                if (_overrideFillRange)
+                if (_isFillRangeOverridden)
                 {
                     _runtimeMaterial.SetFloat(FillBottomId, _fillBottom);
                     _runtimeMaterial.SetFloat(FillTopId, _fillTop);
@@ -172,7 +176,7 @@ namespace Aura.UI.Hud
                 return;
             }
 
-            if (_useTestFill && !Mathf.Approximately(_testFill, _previousTestFill))
+            if (_isUsingTestFill && !Mathf.Approximately(_testFill, _previousTestFill))
             {
                 _previousTestFill = _testFill;
                 SetTarget(_testFill);
@@ -185,22 +189,22 @@ namespace Aura.UI.Hud
             _slosh = Mathf.Max(0f, _slosh - _slosh * _sloshDecay * deltaTime);
 
             // _displayFill は HP の割合。水位だけは、線で決めた高さに置きかえて渡す（色や波は HP の割合のまま決める）
-            float level = _useHpFillCurve && _fillByHp != null ? Mathf.Clamp01(_fillByHp.Evaluate(_displayFill)) : _displayFill;
+            float level = _isUsingHpFillCurve && _fillByHp != null ? Mathf.Clamp01(_fillByHp.Evaluate(_displayFill)) : _displayFill;
             _runtimeMaterial.SetFloat(FillId, level);
             _runtimeMaterial.SetFloat(SloshId, _slosh);
-            if (_useHpColor && _hpColor != null)
+            if (_isUsingHpColor && _hpColor != null)
             {
                 _runtimeMaterial.SetColor(LiquidColorId, _hpColor.Evaluate(_displayFill));
             }
-            if (_useHpWaveHeight && _waveHeightByHp != null)
+            if (_isUsingHpWaveHeight && _waveHeightByHp != null)
             {
                 _runtimeMaterial.SetFloat(WaveAmplitudeId, Mathf.Max(0f, _waveHeightByHp.Evaluate(_displayFill)));
             }
-            if (_useHpWaveSpeed && _waveSpeedByHp != null)
+            if (_isUsingHpWaveSpeed && _waveSpeedByHp != null)
             {
                 // 速さを変えても波が飛ばないよう、毎フレームの進みを足し上げる。大きくなりすぎて精度が落ちないよう、適当な所で戻す
                 _waveTime += Mathf.Max(0f, _waveSpeedByHp.Evaluate(_displayFill)) * deltaTime;
-                _waveTime = Mathf.Repeat(_waveTime, 6283.1853f);
+                _waveTime = Mathf.Repeat(_waveTime, WaveTimeWrapPeriod);
                 _runtimeMaterial.SetFloat(WaveTimeId, _waveTime);
             }
             else
@@ -265,7 +269,7 @@ namespace Aura.UI.Hud
                 return false;
             }
             UnityEditor.Undo.RecordObject(this, "水位の範囲を画像から合わせる");
-            _overrideFillRange = true;
+            _isFillRangeOverridden = true;
             _fillBottom = bottom;
             _fillTop = top;
             UnityEditor.EditorUtility.SetDirty(this);

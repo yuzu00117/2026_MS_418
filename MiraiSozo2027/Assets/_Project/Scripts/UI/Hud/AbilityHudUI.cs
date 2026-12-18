@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Aura.Entities;
 using Aura.PlayerControl;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Aura.UI.Hud
@@ -43,29 +44,38 @@ namespace Aura.UI.Hud
         private class AbilityIcon
         {
             [Tooltip("このアイコンが表すアビリティ")]
-            public PlayerAbility Ability = PlayerAbility.Wave;
+            [SerializeField, FormerlySerializedAs("Ability")] private PlayerAbility _ability = PlayerAbility.Wave;
 
             [Tooltip("動かすアイコン（アイコンの画像や、展開したときに出す物をまとめた親）")]
-            public RectTransform Icon;
+            [SerializeField, FormerlySerializedAs("Icon")] private RectTransform _icon;
 
             [Tooltip("使用中の枠にいる間だけ出す物（ビームの種類の丸など）。空でもよい")]
-            public GameObject ExpandedObject;
+            [SerializeField, FormerlySerializedAs("ExpandedObject")] private GameObject _expandedObject;
 
             [Tooltip("待機の枠にいる間だけ出す物（キーの案内など）。空でもよい")]
-            public GameObject CollapsedObject;
+            [SerializeField, FormerlySerializedAs("CollapsedObject")] private GameObject _collapsedObject;
 
             [Tooltip("使えないときに出す物（×印など）。空でもよい")]
-            public GameObject UnavailableMark;
+            [SerializeField, FormerlySerializedAs("UnavailableMark")] private GameObject _unavailableMark;
 
             [Tooltip("使えないときに暗くする画像。空ならアイコンの下にある画像すべて（×印の分は除く）")]
-            public Graphic[] DimTargets;
+            [SerializeField, FormerlySerializedAs("DimTargets")] private Graphic[] _dimTargets;
 
             [Tooltip("使えないときに画像を差し替える Image（アイコンの絵）。空なら、アイコンに付いている Image")]
-            public Image MainImage;
+            [SerializeField, FormerlySerializedAs("MainImage")] private Image _mainImage;
 
             [Tooltip("使えないときの画像（暗くして×を描き込んだ物など）。入れると、使えないときはこの画像に差し替え、\n" +
                      "「使えないときの見せ方」の暗くする・×印は、このアイコンには使わない。空なら「使えないときの見せ方」で見せる")]
-            public Sprite UnavailableSprite;
+            [SerializeField, FormerlySerializedAs("UnavailableSprite")] private Sprite _unavailableSprite;
+
+            public PlayerAbility Ability => _ability;
+            public RectTransform Icon => _icon;
+            public GameObject ExpandedObject => _expandedObject;
+            public GameObject CollapsedObject => _collapsedObject;
+            public GameObject UnavailableMark => _unavailableMark;
+            public Graphic[] DimTargets => _dimTargets;
+            public Image MainImage => _mainImage;
+            public Sprite UnavailableSprite => _unavailableSprite;
 
             [NonSerialized] public Graphic[] ResolvedDimTargets;
             [NonSerialized] public Color[] BaseColors;
@@ -120,7 +130,7 @@ namespace Aura.UI.Hud
         [Tooltip("③ で、よけるアイコンの左右の位置を、使っているアイコンの幅に合わせて決める。\n" +
                  "オンなら、よける枠は高さと大きさだけを使い、横の位置は「使っているアイコンの端からのすき間」と「よけるアイコンどうしのすき間」で決める\n" +
                  "（ビームのように展開すると横に広がる物は遠くへ、念力・エコロケのように狭い物は近くへよける）。オフなら、よける枠の位置どおりに置く")]
-        [SerializeField] private bool _clusterFitToActiveWidth = true;
+        [SerializeField, FormerlySerializedAs("_clusterFitToActiveWidth")] private bool _isClusterFitToActiveWidth = true;
 
         [Tooltip("③ で、使っているアイコン（展開した物も含む）の端から、すぐ横によけたアイコンの端までのすき間（px）")]
         [SerializeField, Min(0f)] private float _clusterGap = 12f;
@@ -379,7 +389,7 @@ namespace Aura.UI.Hud
                 }
             }
 
-            if (activeIndex >= 0 && _clusterFitToActiveWidth)
+            if (activeIndex >= 0 && _isClusterFitToActiveWidth)
             {
                 PlaceSideIcons(activeIndex, -1);
                 PlaceSideIcons(activeIndex, 1);
@@ -541,6 +551,20 @@ namespace Aura.UI.Hud
         /// 空いている枠を、仮の位置に作って入れる（すでに入っている枠はそのまま）。
         /// コンポーネントの右上のメニュー（︙）から実行する。HUD のひな形を作るメニューからも呼ぶ
         /// </summary>
+        // 「足りない枠を作る」で置く、仮の枠の位置と大きさ（Canvas の単位）。あとからプレハブで自由に直してよい
+        private static readonly Vector2 DefaultActiveSlotPosition = new Vector2(0f, 50f);
+        private static readonly Vector2 DefaultActiveSlotSize = new Vector2(110f, 60f);
+        private static readonly Vector2 DefaultPinnedSlotPosition = new Vector2(0f, 45f);
+        private static readonly Vector2 DefaultPinnedSlotSize = new Vector2(80f, 44f);
+        private const float DefaultIdleSlotRightMargin = 45f;     // 右下の枠の、画面の右端からの距離
+        private const float DefaultIdleSlotSpacing = 70f;         // 右下の枠どうしの間隔
+        private static readonly Vector2 DefaultIdleSlotSize = new Vector2(60f, 60f);
+        private const float DefaultSlotBottom = 45f;              // 右下・よける枠の、画面の下端からの高さ
+        private const float DefaultClusterSlotBottom = 40f;       // 中央に寄せる枠の、画面の下端からの高さ
+        private const float DefaultClusterSlotSpacing = 55f;      // 中央に寄せる枠・よける枠どうしの間隔
+        private const float DefaultSideSlotOffset = 150f;         // よける枠の、使用中の枠の中心からの距離
+        private static readonly Vector2 DefaultClusterSlotSize = new Vector2(46f, 46f);
+
         [ContextMenu("足りない枠を作る")]
         public void CreateMissingSlots()
         {
@@ -549,23 +573,23 @@ namespace Aura.UI.Hud
 
             if (_activeSlot == null)
             {
-                _activeSlot = CreateSlot("ActiveSlot", new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(110f, 60f));
+                _activeSlot = CreateSlot("ActiveSlot", new Vector2(0.5f, 0f), DefaultActiveSlotPosition, DefaultActiveSlotSize);
             }
             if (_pinnedSlot == null)
             {
-                _pinnedSlot = CreateSlot("PinnedSlot", new Vector2(0.5f, 0f), new Vector2(0f, 45f), new Vector2(80f, 44f));
+                _pinnedSlot = CreateSlot("PinnedSlot", new Vector2(0.5f, 0f), DefaultPinnedSlotPosition, DefaultPinnedSlotSize);
             }
             // 右下: 0 番を左にして、使用中のアビリティが抜けたら左から詰める
             _idleSlots = FillSlots(_idleSlots, count, "IdleSlot",
-                i => new Vector2(-45f - (count - 1 - i) * 70f, 45f), new Vector2(1f, 0f), new Vector2(60f, 60f));
+                i => new Vector2(-DefaultIdleSlotRightMargin - (count - 1 - i) * DefaultIdleSlotSpacing, DefaultSlotBottom), new Vector2(1f, 0f), DefaultIdleSlotSize);
             // 中央に小さく横一列
             _clusterSlots = FillSlots(_clusterSlots, count, "ClusterSlot",
-                i => new Vector2((i - (count - 1) * 0.5f) * 55f, 40f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+                i => new Vector2((i - (count - 1) * 0.5f) * DefaultClusterSlotSpacing, DefaultClusterSlotBottom), new Vector2(0.5f, 0f), DefaultClusterSlotSize);
             // 使用中の枠の左右に、近い順で並べる（使うものの左右どちらにも、最大でアビリティの数 - 1 個よける）
             _clusterLeftSlots = FillSlots(_clusterLeftSlots, count - 1, "ClusterLeftSlot",
-                i => new Vector2(-(150f + i * 55f), 45f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+                i => new Vector2(-(DefaultSideSlotOffset + i * DefaultClusterSlotSpacing), DefaultSlotBottom), new Vector2(0.5f, 0f), DefaultClusterSlotSize);
             _clusterRightSlots = FillSlots(_clusterRightSlots, count - 1, "ClusterRightSlot",
-                i => new Vector2(150f + i * 55f, 45f), new Vector2(0.5f, 0f), new Vector2(46f, 46f));
+                i => new Vector2(DefaultSideSlotOffset + i * DefaultClusterSlotSpacing, DefaultSlotBottom), new Vector2(0.5f, 0f), DefaultClusterSlotSize);
 
             UnityEditor.EditorUtility.SetDirty(this);
         }

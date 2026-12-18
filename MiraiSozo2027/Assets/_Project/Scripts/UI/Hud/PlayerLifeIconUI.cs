@@ -99,16 +99,16 @@ namespace Aura.UI.Hud
                 }
 
                 bool isFull = i < currentHp;
-                bool wasFull = !isInitial && i < _previousHp;
+                bool isPreviouslyFull = !isInitial && i < _previousHp;
                 if (isFull)
                 {
                     ApplyFull(i);
-                    if (!isInitial && !wasFull && isActiveAndEnabled)
+                    if (!isInitial && !isPreviouslyFull && isActiveAndEnabled)
                     {
                         _animations[i] = StartCoroutine(AnimateGain(icon));
                     }
                 }
-                else if (wasFull && _loseDuration > 0f && isActiveAndEnabled)
+                else if (isPreviouslyFull && _loseDuration > 0f && isActiveAndEnabled)
                 {
                     _animations[i] = StartCoroutine(AnimateLose(i));
                 }

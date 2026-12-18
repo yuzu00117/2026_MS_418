@@ -24,6 +24,15 @@ namespace Aura.UI.Hud.Editor
         private const string HpSpriteFolder = "Assets/_Project/Sprites/UI";
         private const string RingMaterialPath = MaterialFolder + "/M_UI_HPLiquid.mat";
 
+        // 置く位置と大きさ（Canvas の単位）。左上から、リング・フラスコ・形のテストの順に縦に並べる
+        private const float ScreenMargin = 20f;
+        private static readonly Vector2 RingSize = new Vector2(130f, 130f);
+        private const float FlaskTop = 160f;
+        private static readonly Vector2 FlaskSize = new Vector2(110f, 110f);
+        private const float ShapeTestsTop = 280f;
+        private const float ShapeTestItemSize = 80f;
+        private const float ShapeTestSpacing = 8f;
+
         /// <summary>
         /// デザイナーの HP の UI（4 枚の画像を重ねて 1 つにする）を、選んでいる Canvas の下に作る。
         /// 下から InnerBack（中身の背景）→ InnerFill（液体）→ RingBack（リング）→ RingCore（HP で色が変わる所）の順に重ねる。
@@ -125,8 +134,8 @@ namespace Aura.UI.Hud.Editor
             var rootRect = (RectTransform)root.transform;
             rootRect.SetParent(parent, false);
             rootRect.anchorMin = rootRect.anchorMax = rootRect.pivot = new Vector2(0f, 1f);
-            rootRect.anchoredPosition = new Vector2(20f, -20f);
-            rootRect.sizeDelta = new Vector2(130f, 130f);
+            rootRect.anchoredPosition = new Vector2(ScreenMargin, -ScreenMargin);
+            rootRect.sizeDelta = RingSize;
 
             // 中身（イルカ）の上にリングを重ねる。リングの下のふくらみが、中身のひれの先と少し重なるため、枠になるリングを手前にする
             CreateLayer("InnerBack", rootRect, innerBack, null);
@@ -185,8 +194,8 @@ namespace Aura.UI.Hud.Editor
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = new Vector2(20f, -160f);
-            rect.sizeDelta = new Vector2(110f, 110f);
+            rect.anchoredPosition = new Vector2(ScreenMargin, -FlaskTop);
+            rect.sizeDelta = FlaskSize;
 
             Image image = go.GetComponent<Image>();
             image.sprite = sprite;
@@ -230,14 +239,14 @@ namespace Aura.UI.Hud.Editor
                 return;
             }
 
-            const float itemSize = 80f;
-            const float spacing = 8f;
+            const float itemSize = ShapeTestItemSize;
+            const float spacing = ShapeTestSpacing;
             var row = new GameObject("LiquidShapeTests", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             row.layer = parent.gameObject.layer;
             var rowRect = (RectTransform)row.transform;
             rowRect.SetParent(parent, false);
             rowRect.anchorMin = rowRect.anchorMax = rowRect.pivot = new Vector2(0f, 1f);
-            rowRect.anchoredPosition = new Vector2(20f, -280f);
+            rowRect.anchoredPosition = new Vector2(ScreenMargin, -ShapeTestsTop);
             rowRect.sizeDelta = new Vector2(guids.Length * (itemSize + spacing), itemSize);
             var layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = spacing;
