@@ -3549,6 +3549,10 @@ MonoBehaviour:
   _isFadingWhenNoTarget: 1
   _noTargetAlpha: 0.4
   _fadeSharpness: 18
+  _holdingLook: 1
+  _holdingScale: 0.5
+  _holdingAlpha: 0.3
+  _scaleSharpness: 18
   _camera: {fileID: 0}
 --- !u!1 &9058693134906950815
 GameObject:

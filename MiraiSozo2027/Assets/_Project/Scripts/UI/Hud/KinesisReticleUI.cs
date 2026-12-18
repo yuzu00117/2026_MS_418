@@ -23,6 +23,19 @@ namespace Aura.UI.Hud
             AimPoint,
         }
 
+        /// <summary>掴んでいる間のカーソルの見せ方（デザイナーのエフェクトに重ならないようにする）</summary>
+        public enum HoldingLook
+        {
+            [InspectorName("① 消す")]
+            Hide,
+            [InspectorName("② 小さくする")]
+            Shrink,
+            [InspectorName("③ 薄くする")]
+            Fade,
+            [InspectorName("④ 小さくして薄くする（②と③）")]
+            ShrinkAndFade,
+        }
+
         /// <summary>念力のカーソルの色（紫）。HUD を作るエディターのメニューもこの色を使う</summary>
         public static readonly Color DefaultColor = new Color(0.7f, 0.4f, 1f, 1f);
 
@@ -53,6 +66,19 @@ namespace Aura.UI.Hud
         [Tooltip("出る・消えるときの速さ。大きいほど速い。0 ならすぐ切り替える")]
         [SerializeField, Min(0f)] private float _fadeSharpness = 18f;
 
+        [Header("掴んでいる間")]
+        [Tooltip("掴んでいる間のカーソルの見せ方")]
+        [SerializeField] private HoldingLook _holdingLook = HoldingLook.Hide;
+
+        [Tooltip("「小さくする」ときの大きさ（いつもの大きさに対する割合。0.5 なら半径が半分）")]
+        [SerializeField, Range(0.05f, 1f)] private float _holdingScale = 0.5f;
+
+        [Tooltip("「薄くする」ときの濃さ")]
+        [SerializeField, Range(0f, 1f)] private float _holdingAlpha = 0.3f;
+
+        [Tooltip("大きさが変わるときの速さ。大きいほど速い。0 ならすぐ切り替える")]
+        [SerializeField, Min(0f)] private float _scaleSharpness = 18f;
+
         [Tooltip("位置の計算に使うカメラ。空なら MainCamera")]
         [SerializeField] private Camera _camera;
 
@@ -64,6 +90,7 @@ namespace Aura.UI.Hud
         private RectTransform _parentRect;
         private Phononkinesis _kinesis;
         private bool _isFirstPlacement = true;
+        private Vector3 _baseScale = Vector3.one;
 
         private void Awake()
         {
@@ -78,6 +105,8 @@ namespace Aura.UI.Hud
                 _image = GetComponent<Image>();
             }
             _parentRect = _rect.parent as RectTransform;
+            // 置いたときの大きさを「いつもの大きさ」にする
+            _baseScale = _rect.localScale;
             Canvas canvas = GetComponentInParent<Canvas>();
             _rootCanvas = canvas != null ? canvas.rootCanvas : null;
             ResolveCamera();
@@ -111,7 +140,8 @@ namespace Aura.UI.Hud
                 _isFirstPlacement = true;
             }
 
-            bool hasTarget = _kinesis.CurrentState == Phononkinesis.State.Holding || _kinesis.HasTarget;
+            bool isHolding = _kinesis.CurrentState == Phononkinesis.State.Holding;
+            bool hasTarget = isHolding || _kinesis.HasTarget;
             if (_image != null)
             {
                 _image.color = hasTarget ? _targetingColor : _searchingColor;
@@ -124,8 +154,41 @@ namespace Aura.UI.Hud
             {
                 targetAlpha *= _noTargetAlpha;
             }
+            if (isHolding)
+            {
+                targetAlpha *= GetHoldingAlpha();
+            }
             float rate = _fadeSharpness <= 0f ? 1f : 1f - Mathf.Exp(-_fadeSharpness * Time.unscaledDeltaTime);
             _canvasGroup.alpha = Mathf.Lerp(_canvasGroup.alpha, targetAlpha, rate);
+
+            // 使い始めた瞬間は、前の大きさから変わっていかないようにすぐ合わせる
+            float targetScale = isActive && isHolding ? GetHoldingScale() : 1f;
+            Vector3 scale = _baseScale * targetScale;
+            float scaleRate = _scaleSharpness <= 0f || _isFirstPlacement || !isActive
+                ? 1f
+                : 1f - Mathf.Exp(-_scaleSharpness * Time.unscaledDeltaTime);
+            _rect.localScale = Vector3.Lerp(_rect.localScale, scale, scaleRate);
+        }
+
+        // 掴んでいる間の濃さ（いつもの濃さに掛ける）
+        private float GetHoldingAlpha()
+        {
+            switch (_holdingLook)
+            {
+                case HoldingLook.Hide:
+                    return 0f;
+                case HoldingLook.Fade:
+                case HoldingLook.ShrinkAndFade:
+                    return _holdingAlpha;
+                default:
+                    return 1f;
+            }
+        }
+
+        // 掴んでいる間の大きさ（いつもの大きさに対する割合）
+        private float GetHoldingScale()
+        {
+            return _holdingLook == HoldingLook.Shrink || _holdingLook == HoldingLook.ShrinkAndFade ? _holdingScale : 1f;
         }
 
         // Camera.main は毎フレーム呼ぶと探す分の負担がかかるので、Awake とプレイヤーが決まったときにだけ探して覚えておく
