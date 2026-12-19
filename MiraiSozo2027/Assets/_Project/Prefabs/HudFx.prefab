@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1531395718874630284
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 341708234507952551}
+  - component: {fileID: 4584465360903660131}
+  - component: {fileID: 2487946177688394035}
+  m_Layer: 0
+  m_Name: HudFx
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &341708234507952551
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531395718874630284}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4584465360903660131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531395718874630284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9073ad0b289cc7645adf634075d59a83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.HudFx.HudBootSequence
+  _hudRoot: {fileID: 0}
+  _lifeRing: {fileID: 0}
+  _lifeFill: {fileID: 0}
+  _lifeLayers: []
+  _abilityIcons: []
+  _crosshair: {fileID: 0}
+  _revealShader: {fileID: 4800000, guid: 278d38de21f613642a8b8b1f77a20f1d, type: 3}
+  _waveShader: {fileID: 4800000, guid: 1f5a9ea36b671d840910407e547d5e3e, type: 3}
+  _isPlayingOnStart: 1
+  _isLockingPlayer: 1
+  _hudWaitTimeout: 5
+  _startDelay: 0.5
+  _powerOnDuration: 0.6
+  _powerOnFlickerCount: 3
+  _centerScale: 1.8
+  _silhouetteColor: {r: 0.35, g: 0.95, b: 1, a: 0.9}
+  _ringOnDuration: 0.35
+  _holdBeforeMove: 0.2
+  _moveDuration: 0.7
+  _fillDuration: 1
+  _mainWaveSpeed: 1.5
+  _mainWaveWidth: 0.25
+  _iconOnDuration: 0.3
+  _iconFlickerCount: 2
+  _iconRippleScale: 2.2
+  _iconRippleDuration: 0.45
+  _iconResonanceScale: 1.25
+  _iconStageScale: 2.5
+  _iconStageHeight: 0.5
+  _iconHoldDuration: 0.25
+  _iconReturnDuration: 0.5
+  _rippleColor: {r: 0.35, g: 0.95, b: 1, a: 0.8}
+  _revealDuration: 1.4
+  _revealCellSize: 56
+  _revealEdgeColor: {r: 0.35, g: 0.95, b: 1, a: 1}
+  _crosshairDuration: 0.35
+  _crosshairStartScale: 1.6
+  _bgmStartTiming: 2
+  _bgmPlayers: []
+  _glitchController: {fileID: 0}
+  _onPowerOn:
+    m_PersistentCalls:
+      m_Calls: []
+  _onIconLit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onRevealStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _onFinished:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &2487946177688394035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531395718874630284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62ce3af22629c0d4caf1fbece63e540d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Aura.HudFx.HudGlitchController
+  _uiRoot: {fileID: 0}
+  _jitterTargets: []
+  _uiGlitchShader: {fileID: 4800000, guid: 743392d6021a2af458d7bdaa3c6c11eb, type: 3}
+  _screenGlitchShader: {fileID: 4800000, guid: e71de71bfc81cab41b9d5aca3f4b34ef, type: 3}
+  _hitDuration: 0.45
+  _hitStrength: 1
+  _hitScreenStrength: 0.6
+  _hitJitter: 18
+  _hitFalloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.25
+      value: 0.8
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _lowHpThreshold: 1
+  _lowHpInterval: {x: 1.2, y: 3.5}
+  _lowHpBurstDuration: {x: 0.06, y: 0.2}
+  _lowHpTarget: 1
+  _lowHpStrength: 0.45
+  _lowHpScreenStrength: 0.25
+  _lowHpJitter: 5
+  _patternRate: 24
