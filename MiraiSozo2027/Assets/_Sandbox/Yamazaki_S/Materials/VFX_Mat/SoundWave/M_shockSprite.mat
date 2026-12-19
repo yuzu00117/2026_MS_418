@@ -18,7 +18,8 @@ Material:
   - _ALPHA_TRANSITION_MAP_SECOND_TEXTURE_MODE_2D
   - _BASE_MAP_MODE_2D
   - _DISSOLVE_TRANSITION_ENABLED
-  - _EMISSION_COLOR_COLOR
+  - _EMISSION_AREA_ALL
+  - _EMISSION_COLOR_BASECOLOR
   - _EMISSION_MAP_MODE_2D
   - _PARALLAX_MAP_MODE_2D
   - _TINT_COLOR_ENABLED
@@ -248,9 +249,9 @@ Material:
     - _DissolveSharpnessSecondTexture: 0
     - _DstBlend: 0
     - _DstBlendAlpha: 0
-    - _EmissionAreaType: 0
-    - _EmissionColorType: 0
-    - _EmissionIntensity: 1
+    - _EmissionAreaType: 1
+    - _EmissionColorType: 1
+    - _EmissionIntensity: 16.09
     - _EmissionIntensityCoord: 0
     - _EmissionMapChannelsX: 0
     - _EmissionMapMode: 0

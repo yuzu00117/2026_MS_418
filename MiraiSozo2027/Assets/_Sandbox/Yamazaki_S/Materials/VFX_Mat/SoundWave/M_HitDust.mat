@@ -12,12 +12,15 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _ALPHATEST_ENABLED
+  - _ALPHA_TRANSITION_BLEND_SECOND_TEX_MULTIPLY
   - _ALPHA_TRANSITION_MAP_MODE_2D
+  - _ALPHA_TRANSITION_MAP_SECOND_TEXTURE_MODE_2D
   - _BASE_MAP_MODE_2D
   - _DISSOLVE_TRANSITION_ENABLED
+  - _EMISSION_AREA_ALL
   - _EMISSION_COLOR_BASECOLOR
   - _EMISSION_MAP_MODE_2D
+  - _FLOW_MAP_TARGET_ALPHA_TRANSITION
   - _PARALLAX_MAP_MODE_2D
   - _TINT_AREA_ALL
   - _TINT_COLOR_ENABLED
@@ -25,9 +28,9 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 2450
+  m_CustomRenderQueue: 3000
   stringTagMap:
-    RenderType: TransparentCutout
+    RenderType: Transparent
   disabledShaderPasses:
   - MOTIONVECTORS
   - SHADOWCASTER
@@ -36,7 +39,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _AlphaTransitionMap:
-        m_Texture: {fileID: 2800000, guid: 579f1b3426e682d49be28f5607481cf6, type: 3}
+        m_Texture: {fileID: 2800000, guid: da097040c364fcb478cbdf5b1b71b45f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMap2DArray:
@@ -48,7 +51,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMapSecondTexture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 6ca6ee704f47be148897e84fae297cd6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTransitionMapSecondTexture2DArray:
@@ -88,7 +91,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FlowMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 705cb69f8b91a76458e9733e6586a401, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _GradientMap:
@@ -145,16 +148,16 @@ Material:
     - _AlphaTransitionMapSecondTextureRandomRowCoord: 0
     - _AlphaTransitionMapSecondTextureRandomRowSelectionEnabled: 0
     - _AlphaTransitionMapSecondTextureRotation: 0
-    - _AlphaTransitionMapSecondTextureRotationCoord: 0
+    - _AlphaTransitionMapSecondTextureRotationCoord: 11
     - _AlphaTransitionMapSecondTextureRowCount: 1
     - _AlphaTransitionMapSecondTextureSliceCount: 4
     - _AlphaTransitionMapSliceCount: 4
     - _AlphaTransitionMode: 2
-    - _AlphaTransitionProgress: 0.5
+    - _AlphaTransitionProgress: 0.84
     - _AlphaTransitionProgressCoord: 0
-    - _AlphaTransitionProgressCoordSecondTexture: 0
+    - _AlphaTransitionProgressCoordSecondTexture: 1
     - _AlphaTransitionProgressSecondTexture: 0
-    - _AlphaTransitionSecondTextureBlendMode: 0
+    - _AlphaTransitionSecondTextureBlendMode: 2
     - _BaseMapChannel: 0
     - _BaseMapMirrorSampling: 0
     - _BaseMapMode: 0
@@ -180,8 +183,8 @@ Material:
     - _BaseMapToneMode: 0
     - _BaseMapToneShadows: 0.25
     - _BaseMapToneShadowsCoord: 0
-    - _BlendDst: 0
-    - _BlendSrc: 1
+    - _BlendDst: 10
+    - _BlendSrc: 5
     - _ColorCorrectionMode: 0
     - _Cull: 2
     - _Cutoff: 0.5
@@ -190,8 +193,8 @@ Material:
     - _DepthFadeNear: 1
     - _DepthFadeWidth: 1
     - _DissolveSharpness: 0
-    - _DissolveSharpnessSecondTexture: 0.5
-    - _EmissionAreaType: 0
+    - _DissolveSharpnessSecondTexture: 0
+    - _EmissionAreaType: 1
     - _EmissionColorType: 1
     - _EmissionIntensity: 27.5
     - _EmissionIntensityCoord: 0
@@ -207,7 +210,7 @@ Material:
     - _EmissionMapRotationCoord: 0
     - _EmissionMapRowCount: 1
     - _EmissionMapSliceCount: 4
-    - _FlowIntensity: 1
+    - _FlowIntensity: 0.03
     - _FlowIntensityCoord: 0
     - _FlowMapChannelsX: 0
     - _FlowMapChannelsY: 1
@@ -215,7 +218,7 @@ Material:
     - _FlowMapOffsetYCoord: 0
     - _FlowMapRotation: 0
     - _FlowMapRotationCoord: 0
-    - _FlowMapTarget: 1
+    - _FlowMapTarget: 4
     - _InverseLuminanceTransparency: 0
     - _InverseRimTransparency: 0
     - _InverseTintRim: 0
@@ -238,7 +241,7 @@ Material:
     - _ParallaxMapTarget: 1
     - _ParallaxStrength: 0.3
     - _QueueOffset: 0
-    - _RenderType: 1
+    - _RenderType: 2
     - _RimTransparencyEnabled: 0
     - _RimTransparencyProgress: 0.5
     - _RimTransparencyProgressCoord: 0
@@ -284,7 +287,7 @@ Material:
     - _VertexDeformationMapOffsetXCoord: 0
     - _VertexDeformationMapOffsetYCoord: 0
     - _ZTest: 4
-    - _ZWrite: 1
+    - _ZWrite: 0
     - _ZWriteOverride: -1
     m_Colors:
     - _AlphaTransitionMapRotationOffsets: {r: 0, g: 0, b: 0, a: 0}
