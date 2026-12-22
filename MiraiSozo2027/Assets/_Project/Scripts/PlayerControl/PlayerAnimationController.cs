@@ -31,6 +31,7 @@ namespace Aura.PlayerControl
         [SerializeField] private GroundChecker _groundChecker;
         [SerializeField] private WaveEmitter _waveEmitter;
         [SerializeField] private Phononkinesis _phononkinesis;
+        [SerializeField] private NewPhononkinesis _newPhononkinesis;
 
         private void Awake()
         {
@@ -74,6 +75,11 @@ namespace Aura.PlayerControl
             int kinesisState = _phononkinesis != null
                 ? (int)_phononkinesis.CurrentState
                 : InactiveKinesisStateValue;
+            // 新版は掴んでいる間だけ、旧版と同じ「保持中」の動きにする
+            if (_newPhononkinesis != null && _newPhononkinesis.IsHolding)
+            {
+                kinesisState = (int)Phononkinesis.State.Holding;
+            }
             _animator.SetInteger(AnimParamKinesisState, kinesisState);
         }
 
@@ -85,6 +91,7 @@ namespace Aura.PlayerControl
             if (_groundChecker == null) _groundChecker = GetComponentInChildren<GroundChecker>();
             if (_waveEmitter == null) _waveEmitter = GetComponent<WaveEmitter>();
             if (_phononkinesis == null) _phononkinesis = GetComponent<Phononkinesis>();
+            if (_newPhononkinesis == null) _newPhononkinesis = GetComponent<NewPhononkinesis>();
 
             if (_animator == null)
             {

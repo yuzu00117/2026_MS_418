@@ -23,6 +23,7 @@ namespace Aura.PlayerControl
 
         private EchoController _echoController;
         private Phononkinesis _phononkinesis;
+        private NewPhononkinesis _newPhononkinesis;
         private WaveEmitter _waveEmitter;
 
         /// <summary>同時に使えない能力の組み合わせ。中身は書き換えられる</summary>
@@ -32,6 +33,7 @@ namespace Aura.PlayerControl
         {
             _echoController = GetComponent<EchoController>();
             _phononkinesis = GetComponent<Phononkinesis>();
+            _newPhononkinesis = GetComponent<NewPhononkinesis>();
             _waveEmitter = GetComponent<WaveEmitter>();
         }
 
@@ -61,7 +63,8 @@ namespace Aura.PlayerControl
                     return _echoController != null && _echoController.IsScanRequested;
                 // 対象を探している間と、掴んでいる間
                 case PlayerAbility.Phononkinesis:
-                    return _phononkinesis != null && _phononkinesis.IsActive;
+                    return (_phononkinesis != null && _phononkinesis.IsActive)
+                        || (_newPhononkinesis != null && _newPhononkinesis.IsHolding);
                 // 発射ボタンを押している間だけ。扇で撃った波が飛んでいても、離せばほかの能力は使える
                 case PlayerAbility.Wave:
                     return _waveEmitter != null && _waveEmitter.IsFiring;

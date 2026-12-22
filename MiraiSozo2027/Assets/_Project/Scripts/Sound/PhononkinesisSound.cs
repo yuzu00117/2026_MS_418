@@ -9,6 +9,7 @@ namespace Aura.Sound
     {
         [SerializeField, Tooltip("音を鳴らす元の念力。空なら親から探す")]
         private Phononkinesis _kinesis;
+        private NewPhononkinesis _newKinesis;
 
         private SoundPlayer _soundPlayer;
         private bool _wasHolding;
@@ -20,11 +21,13 @@ namespace Aura.Sound
             {
                 _kinesis = GetComponentInParent<Phononkinesis>();
             }
+            _newKinesis = GetComponentInParent<NewPhononkinesis>();
         }
 
         private void Update()
         {
-            bool isHolding = _kinesis != null && _kinesis.CurrentState == Phononkinesis.State.Holding;
+            bool isHolding = (_kinesis != null && _kinesis.CurrentState == Phononkinesis.State.Holding)
+                || (_newKinesis != null && _newKinesis.IsHolding);
             if (isHolding == _wasHolding) return;
 
             _wasHolding = isHolding;

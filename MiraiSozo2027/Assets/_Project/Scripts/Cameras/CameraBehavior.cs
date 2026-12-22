@@ -120,6 +120,7 @@ namespace Aura.Cameras
 
         private Transform _cachedTarget;
         private Phononkinesis _playerPhononkinesis;
+        private NewPhononkinesis _playerNewPhononkinesis;
         private MaterialPropertyBlock _fadePropertyBlock;
         private float _currentOffsetDistance;
         private float _currentPlayerAlpha = -1f;
@@ -487,7 +488,12 @@ namespace Aura.Cameras
         // 掴んでいる物を無視する設定の時だけ、掴んでいる物を返す
         private Transform GetIgnoredHeldTarget()
         {
-            return (_isIgnoreHeldObject && _playerPhononkinesis != null && _playerPhononkinesis.HeldTarget != null)
+            if (!_isIgnoreHeldObject) return null;
+            if (_playerNewPhononkinesis != null && _playerNewPhononkinesis.HeldTarget != null)
+            {
+                return _playerNewPhononkinesis.HeldTarget.transform;
+            }
+            return (_playerPhononkinesis != null && _playerPhononkinesis.HeldTarget != null)
                 ? _playerPhononkinesis.HeldTarget.transform
                 : null;
         }
@@ -632,6 +638,7 @@ namespace Aura.Cameras
             if (_target == null) return;
 
             _playerPhononkinesis = _target.GetComponent<Phononkinesis>();
+            _playerNewPhononkinesis = _target.GetComponent<NewPhononkinesis>();
 
             Renderer[] renderers = _target.GetComponentsInChildren<Renderer>(true);
             for (int i = 0; i < renderers.Length; i++)

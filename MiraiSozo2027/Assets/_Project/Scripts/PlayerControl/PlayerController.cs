@@ -47,6 +47,7 @@ namespace Aura.PlayerControl
         private WaveEmitter _waveEmitter;
         private EchoController _echoController;
         private Phononkinesis _phononkinesis;
+        private NewPhononkinesis _newPhononkinesis;
         private CameraBehavior _cameraBehavior;
         private PlayerAbilityLock _abilityLock;
 
@@ -92,6 +93,13 @@ namespace Aura.PlayerControl
             _waveEmitter = GetComponent<WaveEmitter>();
             _echoController = GetComponent<EchoController>();
             _phononkinesis = GetComponent<Phononkinesis>();
+            _newPhononkinesis = GetComponent<NewPhononkinesis>();
+            // 新旧の念力が両方付いているときは新版だけを使う
+            if (_newPhononkinesis != null && _phononkinesis != null)
+            {
+                _phononkinesis.enabled = false;
+                _phononkinesis = null;
+            }
             _abilityLock = GetComponent<PlayerAbilityLock>();
         }
 
@@ -113,9 +121,9 @@ namespace Aura.PlayerControl
                 _cameraBehavior.SetAds(false);   
             }
             // 無効の間はボタンを離したことを検知できないので、ここで手放す
-            if (_phononkinesis != null)
+            if (_newPhononkinesis != null)
             {
-                _phononkinesis.CancelHoldControl();
+                _newPhononkinesis.Cancel();
             }
         }
 
@@ -207,11 +215,7 @@ namespace Aura.PlayerControl
             bool wasKinesisActive = _phononkinesis != null && _phononkinesis.IsActive;
 
             // フォノンキネシス
-            if (_phononkinesis != null && _phononkinesis.IsHoldMode)
-            {
-                _phononkinesis.UpdateHoldControl(_actions.Player.LayoutMode, CanUseAbility(PlayerAbility.Phononkinesis));
-            }
-            else if (_phononkinesis != null)
+            if (_phononkinesis != null)
             {
                 // 終わらせる操作はいつでも受け付け、始める操作だけ同時に使えない能力の使用中は無視する
                 bool canToggleKinesis = _phononkinesis.IsActive || CanUseAbility(PlayerAbility.Phononkinesis);
@@ -221,7 +225,15 @@ namespace Aura.PlayerControl
                 }
             }
 
-            bool isKinesisActive = wasKinesisActive || (_phononkinesis != null && _phononkinesis.IsActive);
+            // 新版は押している間だけ持つので、押した・離したの判断も新版に任せる
+            bool wasHoldingObject = _newPhononkinesis != null && _newPhononkinesis.IsHolding;
+            if (_newPhononkinesis != null)
+            {
+                _newPhononkinesis.UpdateControl(_actions.Player.LayoutMode, CanUseAbility(PlayerAbility.Phononkinesis));
+            }
+
+            bool isKinesisActive = wasKinesisActive || (_phononkinesis != null && _phononkinesis.IsActive)
+                || wasHoldingObject || (_newPhononkinesis != null && _newPhononkinesis.IsHolding);
 
             // 波照射
             if (_waveEmitter != null)
@@ -383,7 +395,11 @@ namespace Aura.PlayerControl
             if (_phononkinesis != null)
             {
                 _phononkinesis.CameraTransform = actionCameraTransform;
-                _phononkinesis.ViewCamera = cam;
+            }
+            if (_newPhononkinesis != null)
+            {
+                _newPhononkinesis.CameraTransform = actionCameraTransform;
+                _newPhononkinesis.ViewCamera = cam;
             }
         }
     }

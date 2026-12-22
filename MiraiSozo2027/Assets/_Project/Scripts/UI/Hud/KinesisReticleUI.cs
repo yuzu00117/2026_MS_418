@@ -89,6 +89,7 @@ namespace Aura.UI.Hud
         private Canvas _rootCanvas;
         private RectTransform _parentRect;
         private Phononkinesis _kinesis;
+        private NewPhononkinesis _newKinesis;
         private bool _isFirstPlacement = true;
         private Vector3 _baseScale = Vector3.one;
 
@@ -115,6 +116,7 @@ namespace Aura.UI.Hud
         protected override void BindPlayer(Player player)
         {
             _kinesis = player.GetComponentInChildren<Phononkinesis>();
+            _newKinesis = player.GetComponentInChildren<NewPhononkinesis>();
             // プレイヤーが出直すとカメラも作り直されることがあるので、ここで探し直す
             ResolveCamera();
             _isFirstPlacement = true;
@@ -123,31 +125,35 @@ namespace Aura.UI.Hud
         protected override void UnbindPlayer(Player player)
         {
             _kinesis = null;
+            _newKinesis = null;
         }
 
         private void LateUpdate()
         {
-            if (_kinesis == null)
+            bool isUsingNew = _newKinesis != null;
+            if (!isUsingNew && _kinesis == null)
             {
                 _canvasGroup.alpha = 0f;
                 return;
             }
 
-            bool isActive = _kinesis.IsActive;
+            // 新版には構えている状態が無いので、掴んでいる間だけ「使用中」とする
+            bool isActive = isUsingNew ? _newKinesis.IsHolding : _kinesis.IsActive;
             // 使い始めた瞬間は、前に消えた場所から動いてこないようにすぐ合わせる
             if (!isActive)
             {
                 _isFirstPlacement = true;
             }
 
-            bool isHolding = _kinesis.CurrentState == Phononkinesis.State.Holding;
-            bool hasTarget = isHolding || _kinesis.HasTarget;
+            bool isHolding = isUsingNew ? isActive : _kinesis.CurrentState == Phononkinesis.State.Holding;
+            bool hasTarget = isHolding || (!isUsingNew && _kinesis.HasTarget);
             if (_image != null)
             {
                 _image.color = hasTarget ? _targetingColor : _searchingColor;
             }
 
-            bool isOnScreen = isActive && _activeCamera != null && UpdatePlacement(_activeCamera, _kinesis.AimPoint);
+            bool isOnScreen = isActive && _activeCamera != null
+                && UpdatePlacement(_activeCamera, isUsingNew ? _newKinesis.AimPoint : _kinesis.AimPoint);
 
             float targetAlpha = isOnScreen ? 1f : 0f;
             if (_isFadingWhenNoTarget && !hasTarget)

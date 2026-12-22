@@ -12,7 +12,6 @@ using UnityEngine.Serialization;
 namespace Aura.Kinesis
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(Phononkinesis))]
     public class PhononkinesisHighlighter : MonoBehaviour
     {
         // 状態の番号。シェーダーの色の並びと同じ（0 は「何も無い」に使うので 1 から）。
@@ -93,6 +92,7 @@ namespace Aura.Kinesis
         [SerializeField] private bool _isThroughWalls;
 
         private Phononkinesis _kinesis;
+        private NewPhononkinesis _newKinesis;
         private Material _material;
         private PhononkinesisHighlightPass _pass;
         private readonly List<PhononkinesisHighlightItem> _items = new List<PhononkinesisHighlightItem>();
@@ -115,6 +115,7 @@ namespace Aura.Kinesis
         private void Awake()
         {
             _kinesis = GetComponent<Phononkinesis>();
+            _newKinesis = GetComponent<NewPhononkinesis>();
         }
 
         private void OnEnable()
@@ -145,19 +146,28 @@ namespace Aura.Kinesis
         {
             _items.Clear();
             _nextObjectId = 0;
-            if (_kinesis == null) return;
 
-            // 新版は能力を使っていない間も、押せば持てる物を先に見せる
-            PhononkinesisTarget holdCandidate = _kinesis.HoldCandidate;
-            if (!_kinesis.IsActive && holdCandidate == null) return;
-
-            PhononkinesisTarget held = _kinesis.CurrentState == Phononkinesis.State.Holding ? _kinesis.HeldTarget : null;
-            PhononkinesisTarget aimed = _kinesis.CurrentState == Phononkinesis.State.Searching ? _kinesis.CurrentTarget : holdCandidate;
+            PhononkinesisTarget held;
+            PhononkinesisTarget aimed;
+            if (_newKinesis != null)
+            {
+                held = _newKinesis.HeldTarget;
+                aimed = _newKinesis.Candidate;
+                if (held == null && aimed == null) return;
+            }
+            else
+            {
+                if (_kinesis == null || !_kinesis.IsActive) return;
+                held = _kinesis.CurrentState == Phononkinesis.State.Holding ? _kinesis.HeldTarget : null;
+                aimed = _kinesis.CurrentState == Phononkinesis.State.Searching ? _kinesis.CurrentTarget : null;
+            }
 
             if (held != null) AddTarget(held, HeldState);
             if (aimed != null) AddTarget(aimed, AimedState);
 
-            bool canShowNearby = _kinesis.IsActive && _nearbyRadius > 0 && (held == null || _canShowNearbyWhileHolding);
+            // 新版は候補を常に探しているので、周囲の物まで光り続けないよう掴んでいる間だけ見せる
+            bool canShowNearby = _nearbyRadius > 0
+                && (held != null ? _canShowNearbyWhileHolding : _newKinesis == null);
             if (canShowNearby)
             {
                 Vector3 center = transform.position;
