@@ -23,6 +23,6 @@ MonoBehaviour:
   _rimPower: 3
   _rimIntensity: 0.5
   _outlineColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
-  _outlineWidth: 0
+  _outlineWidth: 0.02
   _overrideOutline: 1
   _overrideStyle: 0

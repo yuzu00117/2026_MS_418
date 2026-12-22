@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 743dfee24bd3f29173bca81bfa987253, type: 3}
   m_Name: SO_ToonStyle_Main
   m_EditorClassIdentifier: 
-  _description: "ゲーム本編で使う正式な設定。PF_GameManager の ToonStyleApplier から使われる(Hard を元に作成)"
+  _description: "\u30B2\u30FC\u30E0\u672C\u7DE8\u3067\u4F7F\u3046\u6B63\u5F0F\u306A\u8A2D\u5B9A\u3002PF_GameManager \u306E ToonStyleApplier \u304B\u3089\u4F7F\u308F\u308C\u308B(Hard \u3092\u5143\u306B\u4F5C\u6210)"
   _ramp: {fileID: 2800000, guid: 128842bf20eb137d9b7112d92369aacd, type: 3}
   _smoothness: 0
   _shadowColor: {r: 0.5, g: 0.52, b: 0.78, a: 1}
@@ -23,4 +23,6 @@ MonoBehaviour:
   _rimPower: 3.5
   _rimIntensity: 0.5
   _outlineColor: {r: 0, g: 0, b: 0, a: 1}
-  _outlineWidth: 0.02
+  _outlineWidth: 0.035
+  _overrideOutline: 1
+  _overrideStyle: 0
