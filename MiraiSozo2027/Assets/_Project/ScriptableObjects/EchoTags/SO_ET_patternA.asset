@@ -128,6 +128,8 @@ MonoBehaviour:
         _scale: 1
         _speed: 1
         _rainbow: 0.1
+      _isShownWhileIrradiated: 1
+      _isFadedTowardMaterialization: 1
       _color: {r: 0.6, g: 0.9, b: 1, a: 0.6}
       _intensity: -1
       _scale: 1

@@ -56778,9 +56778,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneFlow.SceneTransitionButton
   _target:
-    _sceneAsset: {fileID: 102900000, guid: 10cc3d089ad9bad43b265daa6a919163, type: 3}
-    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_03_rework.unity
-    _sceneName: Scene_GammaStage_03_rework
+    _sceneAsset: {fileID: 102900000, guid: abc75481db745ef419173c8b7709d07e, type: 3}
+    _scenePath: Assets/_Project/Scenes/TestScenes/Scene_GammaStage_03_rework2.unity
+    _sceneName: Scene_GammaStage_03_rework2
 --- !u!1001 &667121848
 PrefabInstance:
   m_ObjectHideFlags: 0
