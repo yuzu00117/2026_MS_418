@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Aura.Core;
 using Aura.Echolocation;
@@ -39,8 +40,6 @@ namespace Aura.Kinesis
         private const float FloorOnlyNormalMinY = 0.85f;
         private const float CeilingNormalMaxY = -0.5f;
         private const float StuckAssistRampDuration = 0.25f;
-
-        private static readonly int s_baseColorId = Shader.PropertyToID("_BaseColor");
 
         [Header("物の選び方")]
         [Tooltip("掴める最大射程距離（メートル）")]
@@ -298,20 +297,21 @@ namespace Aura.Kinesis
 
             PruneParts();
 
+            AimView view = new AimView(_cameraTransform, ViewCamera, GetOrigin());
+
             // 中央で直接狙っている物は、画面上の距離が 0 なので最優先にする
-            PhononkinesisTarget directTarget = FindDirectTarget();
+            PhononkinesisTarget directTarget = FindDirectTarget(view);
             if (directTarget != null && !GetParts(directTarget).IsHiddenByEcho) return directTarget;
 
-            CollectAimCandidates();
-            return TakeNearestVisibleTarget();
+            CollectAimCandidates(view);
+            return TakeNearestVisibleTarget(view);
         }
 
         // カメラの真正面で最初に当たった物だけを調べる。基準点から届かない物は選ばない
-        private PhononkinesisTarget FindDirectTarget()
+        private PhononkinesisTarget FindDirectTarget(in AimView view)
         {
-            Vector3 viewPosition = _cameraTransform.position;
-            float viewDistance = _maxRaycastDistance + Vector3.Distance(viewPosition, GetOrigin());
-            int hitCount = Physics.RaycastNonAlloc(viewPosition, _cameraTransform.forward, _hitBuffer, viewDistance, _grabbableLayer);
+            float viewDistance = _maxRaycastDistance + Vector3.Distance(view.Position, view.Origin);
+            int hitCount = Physics.RaycastNonAlloc(view.Position, view.Forward, _hitBuffer, viewDistance, _grabbableLayer);
             if (!TryGetNearestHit(hitCount, null, false, out RaycastHit hit)) return null;
 
             if (hit.collider != _aimedCollider)
@@ -321,11 +321,11 @@ namespace Aura.Kinesis
             }
 
             bool isGrabbable = _aimedTarget != null && _aimedTarget.isActiveAndEnabled && _aimedTarget.CanBeGrabbed;
-            if (!isGrabbable || !IsInRange(hit.point)) return null;
-            return IsBlocked(_aimedTarget, GetOrigin(), hit.point) ? null : _aimedTarget;
+            if (!isGrabbable || !IsInRange(view, hit.point)) return null;
+            return IsBlocked(_aimedTarget, view.Origin, hit.point) ? null : _aimedTarget;
         }
 
-        private void CollectAimCandidates()
+        private void CollectAimCandidates(in AimView view)
         {
             _aimCandidates.Clear();
             if (_selectionRadius <= 0f) return;
@@ -342,22 +342,23 @@ namespace Aura.Kinesis
 
                 foreach (Collider targetCollider in parts.Colliders)
                 {
-                    if (TryCreateAimCandidate(target, targetCollider, out AimCandidate candidate)) _aimCandidates.Add(candidate);
+                    if (TryCreateAimCandidate(view, target, targetCollider, out AimCandidate candidate)) _aimCandidates.Add(candidate);
                 }
             }
         }
 
-        private bool TryCreateAimCandidate(PhononkinesisTarget target, Collider targetCollider, out AimCandidate candidate)
+        private bool TryCreateAimCandidate(in AimView view, PhononkinesisTarget target, Collider targetCollider, out AimCandidate candidate)
         {
             candidate = default;
             if (targetCollider == null || !targetCollider.enabled || !targetCollider.gameObject.activeInHierarchy) return false;
             if ((_grabbableLayer & (1 << targetCollider.gameObject.layer)) == 0) return false;
             // 射程外の物は、重い計算の前に外す
-            if (targetCollider.bounds.SqrDistance(GetOrigin()) > _maxRaycastDistance * _maxRaycastDistance) return false;
+            Bounds bounds = targetCollider.bounds;
+            if (bounds.SqrDistance(view.Origin) > _maxRaycastDistance * _maxRaycastDistance) return false;
 
-            Vector3 point = FindPointNearestToAim(targetCollider);
-            if (!IsInRange(point)) return false;
-            if (!TryGetScreenDistance(point, out float screenDistance, out float depth)) return false;
+            Vector3 point = FindPointNearestToAim(view, targetCollider, bounds);
+            if (!IsInRange(view, point)) return false;
+            if (!TryGetScreenDistance(view, point, out float screenDistance, out float depth)) return false;
             if (screenDistance > _selectionRadius) return false;
 
             candidate = new AimCandidate(target, targetCollider, point, screenDistance, depth);
@@ -365,7 +366,7 @@ namespace Aura.Kinesis
         }
 
         // 遮蔽のレイは負担が大きいので、近い順に調べて最初に見えた物で打ち切る
-        private PhononkinesisTarget TakeNearestVisibleTarget()
+        private PhononkinesisTarget TakeNearestVisibleTarget(in AimView view)
         {
             while (_aimCandidates.Count > 0)
             {
@@ -376,25 +377,28 @@ namespace Aura.Kinesis
                 }
 
                 AimCandidate nearest = _aimCandidates[nearestIndex];
-                if (IsVisible(nearest)) return nearest.Target;
+                if (IsVisible(view, nearest)) return nearest.Target;
                 _aimCandidates.RemoveAt(nearestIndex);
             }
             return null;
         }
 
-        private bool IsVisible(AimCandidate candidate)
+        private bool IsVisible(in AimView view, AimCandidate candidate)
         {
-            if (HasClearPath(candidate.Target, candidate.Point)) return true;
+            if (HasClearPath(view, candidate.Target, candidate.Point)) return true;
 
             // 端だけが隠れている物も選べるよう、中心でも確かめる
             Vector3 center = candidate.Collider.bounds.center;
-            return IsInRange(center) && TryGetScreenDistance(center, out _, out _) && HasClearPath(candidate.Target, center);
+            return IsInRange(view, center) && TryGetScreenDistance(view, center, out _, out _) && HasClearPath(view, candidate.Target, center);
         }
 
         // 画面から見えていて、かつビームの始点からも届く物だけを通す
-        private bool HasClearPath(PhononkinesisTarget target, Vector3 point)
+        private bool HasClearPath(in AimView view, PhononkinesisTarget target, Vector3 point)
         {
-            return !IsBlocked(target, _cameraTransform.position, point) && !IsBlocked(target, GetOrigin(), point);
+            if (IsBlocked(target, view.Position, point)) return false;
+
+            // 一人称では始点が同じなので、同じレイを 2 度飛ばさない。わずかな差も区別するため == は使わない
+            return view.Origin.Equals(view.Position) || !IsBlocked(target, view.Origin, point);
         }
 
         private bool IsBlocked(PhononkinesisTarget target, Vector3 from, Vector3 to)
@@ -408,51 +412,61 @@ namespace Aura.Kinesis
             // 見えない判定用の領域（トリガー）は遮蔽物にしない
             int hitCount = Physics.RaycastNonAlloc(from, path / pathLength, _hitBuffer, castDistance,
                 _grabbableLayer, QueryTriggerInteraction.Ignore);
-            return TryGetNearestHit(hitCount, target.transform, false, out _);
+            Transform targetTransform = target.transform;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Transform hitTransform = _hitBuffer[i].collider.transform;
+                if (!hitTransform.IsChildOf(transform) && !hitTransform.IsChildOf(targetTransform)) return true;
+            }
+            return false;
         }
 
         // 大きな物でも端が中央に近ければ選べるよう、物の中心ではなく視線に最も近い点を使う
-        private Vector3 FindPointNearestToAim(Collider targetCollider)
+        private Vector3 FindPointNearestToAim(in AimView view, Collider targetCollider, Bounds bounds)
         {
-            Vector3 viewPosition = _cameraTransform.position;
-            Vector3 viewForward = _cameraTransform.forward;
-            Vector3 point = targetCollider.bounds.center;
+            bool canUseClosestPoint = CanUseClosestPoint(targetCollider);
+            Vector3 point = bounds.center;
             // 「視線上の最も近い点」と「物の上の最も近い点」を交互に求めて近づける
             for (int i = 0; i < ClosestPointIterationCount; i++)
             {
-                float depth = Mathf.Max(0f, Vector3.Dot(point - viewPosition, viewForward));
-                point = GetClosestPoint(targetCollider, viewPosition + viewForward * depth);
+                float depth = Mathf.Max(0f, Vector3.Dot(point - view.Position, view.Forward));
+                Vector3 aimPoint = view.Position + view.Forward * depth;
+                point = canUseClosestPoint ? targetCollider.ClosestPoint(aimPoint) : bounds.ClosestPoint(aimPoint);
             }
             return point;
         }
 
         private static Vector3 GetClosestPoint(Collider targetCollider, Vector3 position)
         {
-            // Collider.ClosestPoint は凸でない形に使えないため、その場合は外接する箱で代える
-            bool isExactSupported = targetCollider is BoxCollider || targetCollider is SphereCollider
+            return CanUseClosestPoint(targetCollider) ? targetCollider.ClosestPoint(position) : targetCollider.bounds.ClosestPoint(position);
+        }
+
+        // Collider.ClosestPoint は凸でない形に使えないため、その場合は外接する箱で代える
+        private static bool CanUseClosestPoint(Collider targetCollider)
+        {
+            return targetCollider is BoxCollider || targetCollider is SphereCollider
                 || targetCollider is CapsuleCollider || (targetCollider is MeshCollider mesh && mesh.convex);
-            return isExactSupported ? targetCollider.ClosestPoint(position) : targetCollider.bounds.ClosestPoint(position);
         }
 
         // 画面中央からの距離を、画面の高さを 1 とした割合で求める。画面の外なら false。
         // 演出カメラの間も狙いがずれないよう、描画カメラの姿勢ではなく操作の基準の姿勢を使う
-        private bool TryGetScreenDistance(Vector3 point, out float distance, out float depth)
+        private static bool TryGetScreenDistance(in AimView view, Vector3 point, out float distance, out float depth)
         {
-            Vector3 toPoint = point - _cameraTransform.position;
+            Vector3 toPoint = point - view.Position;
             distance = 0f;
-            depth = Vector3.Dot(toPoint, _cameraTransform.forward);
+            depth = Vector3.Dot(toPoint, view.Forward);
             if (depth < MinViewDepth) return false;
 
-            float screenHeight = 2f * depth * Mathf.Tan(ViewCamera.fieldOfView * HalfScreen * Mathf.Deg2Rad);
-            float x = Vector3.Dot(toPoint, _cameraTransform.right) / screenHeight;
-            float y = Vector3.Dot(toPoint, _cameraTransform.up) / screenHeight;
+            float screenHeight = 2f * depth * view.HalfFovTangent;
+            float x = Vector3.Dot(toPoint, view.Right) / screenHeight;
+            float y = Vector3.Dot(toPoint, view.Up) / screenHeight;
             distance = new Vector2(x, y).magnitude;
-            return Mathf.Abs(x) <= HalfScreen * ViewCamera.aspect && Mathf.Abs(y) <= HalfScreen;
+            return Mathf.Abs(x) <= HalfScreen * view.Aspect && Mathf.Abs(y) <= HalfScreen;
         }
 
-        private bool IsInRange(Vector3 point)
+        private bool IsInRange(in AimView view, Vector3 point)
         {
-            return (point - GetOrigin()).sqrMagnitude <= _maxRaycastDistance * _maxRaycastDistance;
+            return (point - view.Origin).sqrMagnitude <= _maxRaycastDistance * _maxRaycastDistance;
         }
 
         private TargetParts GetParts(PhononkinesisTarget target)
@@ -768,7 +782,7 @@ namespace Aura.Kinesis
                 Transform hitTransform = hit.collider.transform;
                 if (hitTransform.IsChildOf(transform)) continue;
                 if (ignoredTarget != null && hitTransform.IsChildOf(ignoredTarget)) continue;
-                if (isIgnoringBeamPoints && hitTransform.name.StartsWith(BeamPointNamePrefix)) continue;
+                if (isIgnoringBeamPoints && hitTransform.name.StartsWith(BeamPointNamePrefix, StringComparison.Ordinal)) continue;
 
                 nearestHit = hit;
                 hasHit = true;
@@ -804,9 +818,7 @@ namespace Aura.Kinesis
             Color color = Color.Lerp(_lockColor, _stretchWarningColor, _stretchElapsedTime / _autoReleaseGraceDuration);
             _lineRenderer.startColor = color;
             _lineRenderer.endColor = color;
-            if (_lineMaterial == null) return;
-            _lineMaterial.color = color;
-            if (_lineMaterial.HasProperty(s_baseColorId)) _lineMaterial.SetColor(s_baseColorId, color);
+            if (_lineMaterial != null) _lineMaterial.color = color;
         }
 
         private void StopEffects()
@@ -816,6 +828,30 @@ namespace Aura.Kinesis
         }
 
         // ---- 選ぶときに使う小さなデータ ----
+
+        // カメラの値は 1 回の探索の間は変わらないので、候補ごとに取り直さず使い回す
+        private readonly struct AimView
+        {
+            public Vector3 Position { get; }
+            public Vector3 Forward { get; }
+            public Vector3 Right { get; }
+            public Vector3 Up { get; }
+            /// <summary>射程とビームの始点になる基準点。</summary>
+            public Vector3 Origin { get; }
+            public float HalfFovTangent { get; }
+            public float Aspect { get; }
+
+            public AimView(Transform cameraTransform, Camera viewCamera, Vector3 origin)
+            {
+                Position = cameraTransform.position;
+                Forward = cameraTransform.forward;
+                Right = cameraTransform.right;
+                Up = cameraTransform.up;
+                Origin = origin;
+                HalfFovTangent = Mathf.Tan(viewCamera.fieldOfView * HalfScreen * Mathf.Deg2Rad);
+                Aspect = viewCamera.aspect;
+            }
+        }
 
         private readonly struct TargetParts
         {
