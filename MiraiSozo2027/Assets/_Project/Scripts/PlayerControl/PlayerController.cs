@@ -112,6 +112,11 @@ namespace Aura.PlayerControl
             {
                 _cameraBehavior.SetAds(false);   
             }
+            // 無効の間はボタンを離したことを検知できないので、ここで手放す
+            if (_phononkinesis != null)
+            {
+                _phononkinesis.CancelHoldControl();
+            }
         }
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -202,7 +207,11 @@ namespace Aura.PlayerControl
             bool wasKinesisActive = _phononkinesis != null && _phononkinesis.IsActive;
 
             // フォノンキネシス
-            if (_phononkinesis != null)
+            if (_phononkinesis != null && _phononkinesis.IsHoldMode)
+            {
+                _phononkinesis.UpdateHoldControl(_actions.Player.LayoutMode, CanUseAbility(PlayerAbility.Phononkinesis));
+            }
+            else if (_phononkinesis != null)
             {
                 // 終わらせる操作はいつでも受け付け、始める操作だけ同時に使えない能力の使用中は無視する
                 bool canToggleKinesis = _phononkinesis.IsActive || CanUseAbility(PlayerAbility.Phononkinesis);
@@ -374,6 +383,7 @@ namespace Aura.PlayerControl
             if (_phononkinesis != null)
             {
                 _phononkinesis.CameraTransform = actionCameraTransform;
+                _phononkinesis.ViewCamera = cam;
             }
         }
     }

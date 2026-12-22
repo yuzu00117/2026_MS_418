@@ -145,15 +145,19 @@ namespace Aura.Kinesis
         {
             _items.Clear();
             _nextObjectId = 0;
-            if (_kinesis == null || !_kinesis.IsActive) return;
+            if (_kinesis == null) return;
+
+            // 新版は能力を使っていない間も、押せば持てる物を先に見せる
+            PhononkinesisTarget holdCandidate = _kinesis.HoldCandidate;
+            if (!_kinesis.IsActive && holdCandidate == null) return;
 
             PhononkinesisTarget held = _kinesis.CurrentState == Phononkinesis.State.Holding ? _kinesis.HeldTarget : null;
-            PhononkinesisTarget aimed = _kinesis.CurrentState == Phononkinesis.State.Searching ? _kinesis.CurrentTarget : null;
+            PhononkinesisTarget aimed = _kinesis.CurrentState == Phononkinesis.State.Searching ? _kinesis.CurrentTarget : holdCandidate;
 
             if (held != null) AddTarget(held, HeldState);
             if (aimed != null) AddTarget(aimed, AimedState);
 
-            bool canShowNearby = _nearbyRadius > 0 && (held == null || _canShowNearbyWhileHolding);
+            bool canShowNearby = _kinesis.IsActive && _nearbyRadius > 0 && (held == null || _canShowNearbyWhileHolding);
             if (canShowNearby)
             {
                 Vector3 center = transform.position;

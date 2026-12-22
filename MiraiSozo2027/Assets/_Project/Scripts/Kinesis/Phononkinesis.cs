@@ -23,6 +23,15 @@ namespace Aura.Kinesis
         public State CurrentState => _currentState;
         public bool IsActive => _currentState != State.Inactive;
 
+        [Header("Control Mode (操作方法)")]
+        [Tooltip("HoldToCarry：押している間だけ持つ（新版）\nLegacyToggle：狙うモードに入り、決定ボタンで掴む・離す（旧版）")]
+        [SerializeField] private PhononkinesisControlMode _controlMode = PhononkinesisControlMode.HoldToCarry;
+        [Tooltip("新版（HoldToCarry）の設定。旧版では使わない")]
+        [SerializeField] private PhononkinesisHoldControl _holdControl = new PhononkinesisHoldControl();
+        public bool IsHoldMode => _controlMode == PhononkinesisControlMode.HoldToCarry;
+        /// <summary>新版で、今ボタンを押せば持てる物（無ければ null）。</summary>
+        public PhononkinesisTarget HoldCandidate => IsHoldMode ? _holdControl.CurrentCandidate : null;
+
         [Header("Raycast & Detection")]
         [Tooltip("掴める最大射程距離（メートル）")]
         [SerializeField] private float _maxRaycastDistance = 20.0f;
@@ -127,6 +136,8 @@ namespace Aura.Kinesis
         [Tooltip("追従の基準となるカメラ（未アサイン時はメインカメラ）")]
         [SerializeField] private Transform _cameraTransform;
         public Transform CameraTransform { get => _cameraTransform; set => _cameraTransform = value; }
+        /// <summary>画角と縦横比を調べるための描画カメラ（姿勢は CameraTransform を使う）。</summary>
+        public Camera ViewCamera { get; set; }
         [Tooltip("プレイヤーの頭（三人称時の基準点）")]
         [SerializeField] private Transform _targetHeadTransform;
         [SerializeField] private Transform _playerCenter;
@@ -195,6 +206,8 @@ namespace Aura.Kinesis
 
         private void OnDisable()
         {
+            CancelHoldControl();
+
             if (_currentState == State.Holding)
             {
                 ReleaseObject();
@@ -217,6 +230,10 @@ namespace Aura.Kinesis
             if (_cameraTransform == null && Camera.main != null)
             {
                 _cameraTransform = Camera.main.transform;
+            }
+            if (ViewCamera == null)
+            {
+                ViewCamera = Camera.main;
             }
         }
 
@@ -307,31 +324,57 @@ namespace Aura.Kinesis
             }
         }
 
+        // ---- 新版（PhononkinesisHoldControl）とのつなぎ ----
+
+        internal float MaxRaycastDistance => _maxRaycastDistance;
+        internal LayerMask GrabbableLayer => _grabbableLayer;
+        internal Vector3 OriginPosition => GetOriginPosition();
+
+        /// <summary>新版の入力と候補を更新する。PlayerController が毎フレーム呼ぶ。</summary>
+        public void UpdateHoldControl(InputAction holdAction, bool canStart)
+        {
+            _holdControl.UpdateControl(this, holdAction, canStart);
+        }
+
+        /// <summary>新版で持っている物を離し、候補も消す。旧版では何もしない。</summary>
+        public void CancelHoldControl()
+        {
+            if (IsHoldMode) _holdControl.Cancel(this);
+        }
+
+        internal PhononkinesisTarget FindDirectTarget()
+        {
+            CastAimRay();
+            if (!_hasRaycastHit) return null;
+
+            PhononkinesisTarget target = _currentHit.collider.GetComponentInParent<PhononkinesisTarget>();
+            return target != null && target.CanBeGrabbed ? target : null;
+        }
+
+        internal void BeginHold(PhononkinesisTarget target)
+        {
+            _currentTarget = null;
+            _hasTarget = false;
+            GrabObject(target);
+        }
+
+        internal void EndHold()
+        {
+            if (IsActive) TogglePhononkinesis();
+        }
+
+        // 新版は押し直すまで拾わないので、探索には戻さず終える
+        private State GetStateAfterHoldLost()
+        {
+            return IsHoldMode ? State.Inactive : State.Searching;
+        }
+
         /// <summary>
         /// ① 探索状態（カメラの照準先へ向かって基準点からレイを飛ばし、LineRendererと判定を完全一致させる）
         /// </summary>
         private void UpdateSearching()
         {
-            Vector3 origin = GetOriginPosition();
-            Vector3 camPos = _cameraTransform.position;
-            Vector3 camForward = _cameraTransform.forward;
-
-            // 1. カメラから画面中央（クロスヘア方向）へレイを飛ばし、狙っている目標点 aimPoint を求める
-            float camRayDistance = _maxRaycastDistance + Vector3.Distance(camPos, origin);
-            Vector3 aimPoint = TryRaycastIgnoreSelf(camPos, camForward, camRayDistance, out RaycastHit camHit)
-                ? camHit.point
-                : camPos + (camForward * camRayDistance);
-
-            // 2. LineRendererの始点（頭 or カメラ）から aimPoint に向かう向きを計算して判定レイを飛ばす
-            Vector3 toAim = aimPoint - origin;
-            Vector3 rayDir = (toAim.sqrMagnitude > 0.0001f && Vector3.Dot(toAim, camForward) > 0f)
-                ? toAim.normalized
-                : camForward;
-
-            _hasRaycastHit = TryRaycastIgnoreSelf(origin, rayDir, _maxRaycastDistance, out _currentHit);
-            _currentAimEndPoint = _hasRaycastHit
-                ? _currentHit.point
-                : origin + (rayDir * _maxRaycastDistance);
+            CastAimRay();
 
             // 3. 当たった対象が PhononkinesisTarget を持っていればロックオン可能にする
             if (_hasRaycastHit)
@@ -354,6 +397,31 @@ namespace Aura.Kinesis
 
             _currentTarget = null;
             _hasTarget = false;
+        }
+
+        // 画面中央の狙いの先へレイを飛ばし、当たった物と到達点を記録する（新版・旧版で共用）
+        private void CastAimRay()
+        {
+            Vector3 origin = GetOriginPosition();
+            Vector3 camPos = _cameraTransform.position;
+            Vector3 camForward = _cameraTransform.forward;
+
+            // 1. カメラから画面中央（クロスヘア方向）へレイを飛ばし、狙っている目標点 aimPoint を求める
+            float camRayDistance = _maxRaycastDistance + Vector3.Distance(camPos, origin);
+            Vector3 aimPoint = TryRaycastIgnoreSelf(camPos, camForward, camRayDistance, out RaycastHit camHit)
+                ? camHit.point
+                : camPos + (camForward * camRayDistance);
+
+            // 2. LineRendererの始点（頭 or カメラ）から aimPoint に向かう向きを計算して判定レイを飛ばす
+            Vector3 toAim = aimPoint - origin;
+            Vector3 rayDir = (toAim.sqrMagnitude > 0.0001f && Vector3.Dot(toAim, camForward) > 0f)
+                ? toAim.normalized
+                : camForward;
+
+            _hasRaycastHit = TryRaycastIgnoreSelf(origin, rayDir, _maxRaycastDistance, out _currentHit);
+            _currentAimEndPoint = _hasRaycastHit
+                ? _currentHit.point
+                : origin + (rayDir * _maxRaycastDistance);
         }
 
         /// <summary>
@@ -426,7 +494,7 @@ namespace Aura.Kinesis
             if (_heldTarget == null || _heldTarget.Rb == null || _heldTarget.Rb.isKinematic)
             {
                 ReleaseObject();
-                _currentState = State.Searching;
+                _currentState = GetStateAfterHoldLost();
                 _currentTarget = null;
                 _hasTarget = false;
                 return;
@@ -449,15 +517,15 @@ namespace Aura.Kinesis
                     WaveEmitter emitter = beamPoint.Emitter;
                     ReleaseObject();
                     emitter.ResetBend();
-                    _currentState = State.Searching;
+                    _currentState = GetStateAfterHoldLost();
                     _currentTarget = null;
                     _hasTarget = false;
                     return;
                 }
             }
 
-            // 配置確定ボタン (Confirmed)
-            if (_actions.Player.Confirmed.triggered)
+            // 配置確定ボタン (Confirmed)。新版は持つボタンを離したときだけ手放すので使わない
+            if (!IsHoldMode && _actions.Player.Confirmed.triggered)
             {
                 ReleaseObject();
                 _currentState = State.Inactive;
