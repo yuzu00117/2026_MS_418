@@ -54,7 +54,7 @@ Material:
     - _GradientOffset: 0.5
     - _GradientStrength: 0.3
     - _Lite: 0
-    - _OutlineWidth: 0
+    - _OutlineWidth: 0.02
     - _OutlineZOffset: 0.02
     - _RimIntensity: 0.5
     - _RimPower: 3

@@ -29,7 +29,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _OutlineWidth: 0
+    - _OutlineWidth: 0.02
     - _UseGlobalOutline: 0
     m_Colors:
     - _BaseColor: {r: 0.9924528, g: 0.8852643, b: 0.6797365, a: 1}
